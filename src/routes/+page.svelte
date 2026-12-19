@@ -1,14 +1,16 @@
 <script lang="ts">
-	import { onMount, tick } from 'svelte';
-	import { cities, type City } from '#content/cities.ts';
+	import { onMount, tick, untrack } from 'svelte';
 	import type { HourWeather, Result } from '#lib/core/contracts.ts';
 	import { roundPoint } from '#lib/core/location.ts';
 	import { addDays, nightOf } from '#lib/core/night.ts';
 	import { night as nightAt, tonight } from '#lib/sky/engine.ts';
 	import { eveningOf, planetHours, planets, whatToSee, type ThingToSee } from '#lib/tonight/looking.ts';
 	import * as words from '#lib/tonight/words.ts';
-	import { rememberCity, rememberedCity } from '#lib/towns.ts';
-	import CityPicker from '#lib/ui/CityPicker.svelte';
+	import { nextGood, yearAhead } from '#lib/coming-up/calendar.ts';
+	import { loadClearNights, type ClearNights } from '#lib/coming-up/clear-nights.ts';
+	import { dayOnly, inSentence } from '#lib/coming-up/words.ts';
+	import Header from '#lib/ui/Header.svelte';
+	import { place } from '#lib/ui/place.svelte.ts';
 	import SkyPanel, { type Gaze } from '#lib/ui/SkyPanel.svelte';
 	import TimeSlider from '#lib/ui/TimeSlider.svelte';
 	import { judge, viewingHours } from '#lib/verdict/verdict.ts';
@@ -17,14 +19,14 @@
 	const weatherProvider = createWeatherProvider();
 	const ASK_AGAIN_AFTER = 3_600_000;
 
-	let city = $state.raw<City>(cities[0]!);
-	// Pages are built ahead of time, so the real time is only known once the page opens.
-	let now = $state.raw<Date | null>(null);
+	const city = $derived(place.city);
+	const now = $derived(place.now);
 	let chosenDate = $state<string | null>(null);
 	let chosenTime = $state.raw<Date | null>(null);
 	let chosenGaze = $state.raw<Gaze | null>(null);
 	let weather = $state.raw<Result<HourWeather[]> | null>(null); // null while asking
 	let askedAt = 0;
+	let askedFor = '';
 
 	const firstNight = $derived(now && tonight(city.at, now));
 	const hours = $derived(weather?.ok ? weather.data : []);
@@ -63,6 +65,7 @@
 	async function askWeather() {
 		askedAt = Date.now();
 		const asked = city;
+		askedFor = asked.id;
 		const answer = await weatherProvider.forecast(roundPoint(asked.at));
 		if (asked.id !== city.id) return; // the city changed while waiting
 		// Keep showing a forecast we already have if a later refresh fails.
@@ -72,38 +75,33 @@
 		weather = null;
 		void askWeather();
 	}
-	function chooseCity(next: City) {
-		city = next;
-		rememberCity(next);
-		chosenDate = chosenTime = chosenGaze = null;
-		tryAgain();
-	}
 	function chooseNight(date: string) {
 		chosenDate = date;
 		chosenTime = chosenGaze = null;
 	}
 
-	onMount(() => {
-		city = rememberedCity() ?? city;
-		now = new Date();
-		void askWeather();
-		const refresh = () => {
-			if (document.hidden) return;
-			const before = now && nightOf(now);
-			now = new Date();
-			if (before !== nightOf(now) && chosenDate && chosenDate < nightOf(now)) chooseNight(nightOf(now));
-			if (Date.now() - askedAt > ASK_AGAIN_AFTER) void askWeather();
-		};
-		const backOnline = () => void (weather?.ok || tryAgain());
-		const everyMinute = setInterval(refresh, 60_000);
-		document.addEventListener('visibilitychange', refresh);
-		window.addEventListener('online', backOnline);
-		return () => {
-			clearInterval(everyMinute);
-			document.removeEventListener('visibilitychange', refresh);
-			window.removeEventListener('online', backOnline);
-		};
+	// Runs when the page opens, when the town changes, and every minute after that.
+	$effect(() => {
+		const { city, now } = place;
+		if (!now) return;
+		untrack(() => {
+			if (city.id !== askedFor) {
+				chosenDate = chosenTime = chosenGaze = null;
+				tryAgain();
+			} else if (Date.now() - askedAt > ASK_AGAIN_AFTER) void askWeather();
+			if (chosenDate && chosenDate < nightOf(now)) chooseNight(nightOf(now));
+		});
 	});
+
+	let records = $state.raw<ClearNights | null>(null);
+	onMount(() => {
+		void loadClearNights().then((loaded) => (records = loaded), () => {});
+		const backOnline = () => void (weather?.ok || tryAgain());
+		window.addEventListener('online', backOnline);
+		return () => window.removeEventListener('online', backOnline);
+	});
+	const today = $derived(firstNight?.date);
+	const nextEvent = $derived(today && records ? nextGood(yearAhead(city.at, new Date(), records)) : null);
 
 	let top: HTMLElement;
 	async function findInSky(thing: ThingToSee) {
@@ -134,10 +132,7 @@
 		cloudPct={thisHour?.cloudPct ?? null}
 		haze={thisHour?.haze ?? null}
 	>
-		<header>
-			<p class="name">Cosmos</p>
-			<CityPicker {city} onchoose={chooseCity} />
-		</header>
+		<Header />
 		<div class="answer">
 			{#if !shown}
 				<h1>Is tonight worth it?</h1>
@@ -189,7 +184,10 @@
 			{:else if outlook && seen}
 				<h2>Why {words.verdictWord[outlook.verdict].toLowerCase()}?</h2>
 				{#each outlook.reasons as reason (reason)}
-					<p>{words.explain(reason, seen, shown.night, best)}</p>
+					<p>
+						{words.explain(reason, seen, shown.night, best)}
+						{#if reason === 'bright-moon'}<a href="/learn/milky-way">What is the Milky Way?</a>{/if}
+					</p>
 				{/each}
 				<dl class="weather">
 					<div><dt>Cloud</dt><dd>{words.range(seen.cloud)}</dd></div>
@@ -212,6 +210,7 @@
 					For {words.clock(evening.from)} to {words.clock(evening.until)}.
 					<a href={weather.provenance.url}>Weather data by Open-Meteo.com</a>, fetched {words.ago(new Date(weather.provenance.asOf), now)}.
 				</p>
+				<p><a href="/learn/good-nights">Why are some nights better?</a></p>
 				<details>
 					<summary>How Cosmos decides</summary>
 					<p>
@@ -241,6 +240,7 @@
 						</li>
 					{/each}
 				</ul>
+				<p class="more"><a href="/learn/without-a-telescope">What else can I see without a telescope?</a></p>
 			</section>
 		{/if}
 
@@ -260,7 +260,19 @@
 				{/each}
 			</dl>
 			<p class="quiet">Planet times are when each one is well clear of the horizon in a dark sky.</p>
+			<p><a href="/learn/moon-phases">Why does the Moon change shape?</a></p>
 		</section>
+
+		{#if nextEvent}
+			<section>
+				<h2>Coming up</h2>
+				<p>
+					{nextEvent.rating === 'worth-it' ? 'The next event worth planning for is' : 'The next event that might be worth it is'}
+					{inSentence(nextEvent.event)}, {dayOnly(nextEvent)}.
+				</p>
+				<p><a href="/coming-up">See the next 12 months</a></p>
+			</section>
+		{/if}
 
 		<footer>
 			<p>
@@ -278,24 +290,12 @@
 	.top:focus {
 		outline: none;
 	}
-	header,
 	.answer,
 	main {
 		width: 100%;
 		max-width: 44rem;
 		margin: 0 auto;
 		padding-inline: 1.25rem;
-	}
-	header {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		padding-top: 0.5rem;
-	}
-	.name {
-		font-family: var(--headline);
-		font-size: 1.25rem;
 	}
 	.answer {
 		text-shadow: 0 0 14px #070d22, 0 0 4px #070d22;
@@ -326,7 +326,6 @@
 	section > p + p {
 		margin-top: 0.4rem;
 	}
-	.quiet,
 	.where,
 	footer {
 		color: var(--quiet);
@@ -413,6 +412,9 @@
 		margin: 0;
 		padding: 0;
 		list-style: none;
+	}
+	.more {
+		margin-top: 1.25rem;
 	}
 	.things li + li {
 		margin-top: 1.5rem;

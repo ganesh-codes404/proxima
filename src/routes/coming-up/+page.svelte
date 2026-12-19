@@ -1,0 +1,132 @@
+<script lang="ts">
+	import { onMount } from 'svelte';
+	import { months, nextGood, yearAhead } from '#lib/coming-up/calendar.ts';
+	import { CLEAR_NIGHTS_SOURCE, loadClearNights, type ClearNights } from '#lib/coming-up/clear-nights.ts';
+	import * as words from '#lib/coming-up/words.ts';
+	import { indiaDate } from '#lib/core/night.ts';
+	import EventRow from '#lib/ui/EventRow.svelte';
+	import Header from '#lib/ui/Header.svelte';
+	import MoonStrip from '#lib/ui/MoonStrip.svelte';
+	import { place } from '#lib/ui/place.svelte.ts';
+
+	let records = $state.raw<ClearNights | null>(null);
+	let recordsFailed = $state(false);
+	onMount(async () => {
+		try {
+			records = await loadClearNights();
+		} catch {
+			recordsFailed = true;
+		}
+	});
+
+	const town = $derived(place.city.name);
+	// Once a day is often enough for a calendar, so it does not redraw every minute.
+	const today = $derived(place.now && indiaDate(place.now));
+	const entries = $derived.by(() => {
+		if (!today || !(records || recordsFailed)) return null;
+		return yearAhead(place.city.at, new Date(), records);
+	});
+	const calendar = $derived(entries && months(entries, new Date()));
+	const best = $derived(entries && nextGood(entries));
+</script>
+
+<svelte:head>
+	<title>Coming up: the next 12 months in the sky | Cosmos</title>
+	<meta name="description" content="Meteor showers, eclipses and Moon phases for the next 12 months, rated for your Indian town." />
+</svelte:head>
+
+<div class="dusk">
+	<Header />
+	<main class="page">
+		{#if !calendar || !entries}
+			<h1>What is worth waiting for?</h1>
+			<p class="lead">Working out the next 12 months…</p>
+			<noscript><p>Cosmos works out the sky in your browser, so it needs JavaScript.</p></noscript>
+		{:else}
+			{#if best}
+				<h1>{best.rating === 'worth-it' ? 'Plan for' : 'Maybe'}
+					{words.inSentence(best.event)}.</h1>
+				<p class="lead">{words.whenToLook(best)}.</p>
+				<p class="quiet">
+					{best.rating === 'worth-it' ? `It is the next event worth planning for from ${town}.` : `No shower or eclipse in the next 12 months is a sure thing from ${town}. This is the next that might be worth it.`}
+				</p>
+			{:else}
+				<h1>A quiet year ahead.</h1>
+				<p class="lead">No shower or eclipse in the next 12 months is worth planning for from {town}. The Moon and planets still are.</p>
+			{/if}
+
+			<p class="key">
+				Below is every night for a year, shown as the Moon that evening. The dark gaps are the best times for faint stars.
+			</p>
+			<p class="asks">
+				<a href="/learn/moon-phases">Why does the Moon change shape?</a>
+				<a href="/learn/meteor-showers">What is a meteor shower?</a>
+			</p>
+
+			{#each calendar as month (month.id)}
+				<section aria-labelledby="m{month.id}">
+					<h2 id="m{month.id}">{words.monthName(month.id)}</h2>
+					<MoonStrip {month} />
+					{#if month.phases.length}<p class="quiet phases">{words.phaseSentence(month.phases)}</p>{/if}
+
+					{#each month.entries as entry (entry.id)}
+						<EventRow {entry} {town} />
+					{/each}
+				</section>
+			{/each}
+
+			<section>
+				<h2>How these are rated</h2>
+				<p>
+					A meteor shower is <strong>worth planning for</strong> if it could show 30 or more an hour from {town} under a perfect sky, after allowing
+					for how high it climbs here, moonlight, and how close its peak falls to your night. Under a bright Moon it is <strong>maybe</strong> at best. Where fewer than 3 in 10
+					nights are usually clear, every rating drops a step. Where fewer than 1 in 10 are, it is <strong>skip</strong>.
+				</p>
+				<p class="quiet">
+					{#if records}
+						"Usually clear" comes from satellite records for 2021 to 2025, from <a href={CLEAR_NIGHTS_SOURCE.url}>{CLEAR_NIGHTS_SOURCE.name}</a>. It
+						is a record of the past and covers an area about 110 km wide. It is not a forecast.
+					{:else}
+						The record of how often skies are clear did not load, so ratings leave it out for now.
+					{/if}
+				</p>
+				<p class="quiet">
+					Dates and times are worked out on your device for {town}. Shower details come from the International Meteor Organization.
+					How fast showers fade comes from a 1994 study by Peter Jenniskens.
+				</p>
+			</section>
+		{/if}
+	</main>
+</div>
+
+<style>
+	.dusk {
+		background: linear-gradient(#0d1738, var(--ground) 40rem);
+	}
+	.lead {
+		margin-top: 0.6rem;
+		font-size: 1.1875rem;
+	}
+	.lead + .quiet {
+		margin-top: 0.3rem;
+	}
+	.asks {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.5rem;
+		margin-top: 0.75rem;
+	}
+	.key {
+		margin-top: 2.25rem;
+	}
+	section {
+		margin-top: 2.75rem;
+	}
+	h2 {
+		margin-bottom: 0.6rem;
+		font-size: 1.625rem;
+	}
+	section > p + p {
+		margin-top: 0.6rem;
+	}
+</style>
