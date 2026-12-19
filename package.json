@@ -1,0 +1,37 @@
+{
+  "name": "cosmos",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Is tonight worth it, and where should I go? Stargazing for ordinary people in India.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.17"
+  },
+  "imports": {
+    "#lib/*": "./src/lib/*",
+    "#content/*": "./src/content/*"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "check": "svelte-kit sync && svelte-check --fail-on-warnings",
+    "test": "vitest run",
+    "fixtures": "node scripts/fetch-jpl.mjs"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-static": "4.0.1",
+    "@sveltejs/kit": "3.5.3",
+    "@sveltejs/ts-content-mapper": "0.2.1",
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@types/node": "22.20.8",
+    "svelte": "5.62.0",
+    "svelte-check": "4.8.1",
+    "typescript": "7.1.2",
+    "vite": "8.4.4",
+    "vitest": "5.1.2"
+  },
+  "dependencies": {
+    "astronomy-engine": "2.1.19"
+  }
+}
