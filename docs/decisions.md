@@ -2,6 +2,22 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, Increment 1
+
+**The weather service is the only server code.** It stores forecasts for 10 km squares and a daily call count, and nothing about who asked. It stops at 8,000 Open-Meteo calls a day. The free limit is 10,000.
+
+**If Open-Meteo fails, a forecast up to 12 hours old is still shown, with its age.** Older than that, Cosmos says the weather is missing. The sky still works.
+
+**The Moon never lowers a verdict.** It is the easiest thing to enjoy from a city. Cosmos explains what it hides instead. See [verdict.md](verdict.md).
+
+**Any Indian town of 15,000 people or more, not only two cities.** The sky and forecasts work anywhere, so there was no reason to limit it. Places will still start with Hyderabad and Bengaluru.
+
+**"Use my location" keeps only the nearest town.** The exact position is used once on the device, then dropped.
+
+**The sky is real, with four liberties, and the page says so or shows it plainly.** The Moon and planets are drawn larger. The boulders are a drawing. Forecast cloud is an even veil, because nobody can know where each cloud will be. Haze fades all stars equally.
+
+**Stars are drawn as a few long paths.** Hundreds of separate elements would be slow on modest phones.
+
 ## December 2026, Increment 0
 
 **Static pages, no server.** Every page is built ahead of time and calculates the sky on the visitor's device. A small separate weather service comes in Increment 1, so pages keep working if it fails.
