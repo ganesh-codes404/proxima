@@ -1,0 +1,10 @@
+{
+	// Used locally only for now. Nothing is deployed.
+	"name": "cosmos",
+	"main": "worker/index.ts",
+	"compatibility_date": "2026-12-01",
+	"assets": { "directory": "build" },
+	"durable_objects": { "bindings": [{ "name": "WEATHER", "class_name": "WeatherStore" }] },
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["WeatherStore"] }],
+	"dev": { "port": 8787 }
+}
