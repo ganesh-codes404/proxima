@@ -39,7 +39,7 @@
 	<fieldset>
 		<legend>Your city</legend>
 		{#each cities as option (option.id)}
-			<label><input type="radio" bind:group={cityId} value={option.id} /> {option.name}</label>
+			<label><input type="radio" name="city" bind:group={cityId} value={option.id} /> {option.name}</label>
 		{/each}
 	</fieldset>
 
