@@ -13,12 +13,13 @@
   },
   "scripts": {
     "dev": "node scripts/dev.mjs",
-    "build": "vite build",
-    "preview": "vite build && wrangler dev",
+    "build": "vite build && node scripts/check-build.mjs",
+    "preview": "npm run build && wrangler dev",
     "check": "svelte-kit sync && svelte-check --fail-on-warnings && tsc -p worker",
     "test": "vitest run",
     "content": "node scripts/build-content.mjs",
     "clear-nights": "node scripts/build-clear-nights.mjs",
+    "sky-glow": "node scripts/build-sky-glow.mjs",
     "fixtures": "node scripts/fetch-jpl.mjs"
   },
   "devDependencies": {
@@ -38,7 +39,8 @@
   "dependencies": {
     "@fontsource-variable/anek-latin": "5.3.1",
     "@fontsource-variable/eczar": "5.3.1",
-    "astronomy-engine": "2.1.19"
+    "astronomy-engine": "2.1.19",
+    "maplibre-gl": "6.22.0"
   },
   "allowScripts": {
     "workerd@1.20261216.1": true,

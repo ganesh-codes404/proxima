@@ -26,6 +26,16 @@ describe('outside services stay behind providers', () => {
 		for (const { path, text } of files) expect(text, path).not.toMatch(/api\.open-meteo|air-quality-api/);
 	});
 
+	test('only the map uses the map library and contacts the map service', () => {
+		const users = (pattern: RegExp) => files.filter(({ text }) => pattern.test(text)).map(({ path }) => path).toSorted();
+		expect(users(/(from|import\() ?'maplibre-gl/)).toEqual(['lib/map/style.ts', 'lib/ui/PlaceMap.svelte']);
+		expect(users(/tiles\.openfreemap\.org/)).toEqual(['lib/map/openfreemap.ts']);
+	});
+
+	test('only the server side reads the place list, so drafts cannot slip into the finished site', () => {
+		expect(files.filter(({ text }) => /content\/places\.ts'/.test(text)).map(({ path }) => path)).toEqual(['lib/server/places.ts']);
+	});
+
 	test('nothing reads candidate research into the app', () => {
 		for (const { path, text } of files) expect(text, path).not.toMatch(/from '.*research\//);
 	});

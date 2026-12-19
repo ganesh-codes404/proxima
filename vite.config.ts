@@ -3,7 +3,18 @@ import { sveltekit } from '@sveltejs/kit/vite';
 import { defineConfig } from 'vitest/config';
 
 export default defineConfig({
-	plugins: [sveltekit({ adapter: adapter() })],
+	plugins: [
+		sveltekit({
+			adapter: adapter(),
+			prerender: {
+				// Until the first place is published there are no place pages to build. Any other missing page is a mistake.
+				handleUnseenRoutes: ({ routes, message }) => {
+					if (routes.some((route) => route !== '/places/[id]')) throw new Error(message);
+				}
+			}
+		})
+	],
+	build: { chunkSizeWarningLimit: 1200 }, // the map library, loaded only on Places
 	// The weather service runs beside the site during development. See scripts/dev.mjs
 	server: { proxy: { '/api': 'http://localhost:8787' } },
 	test: { include: ['tests/**/*.test.ts'] }

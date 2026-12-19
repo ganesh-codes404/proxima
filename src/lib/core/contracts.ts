@@ -65,9 +65,10 @@ export interface PlaceRepository {
 export interface EventRepository {
 	meteorShowers(): MeteorShower[];
 }
+/** Background map data. Cosmos draws it in its own style, so a provider can be swapped. */
 export interface MapProvider {
-	styleUrl: string;
-	attribution: string;
+	tilesUrl: string;
+	lettersUrl: string;
 }
 
 export type Confirmed<T> = {
@@ -85,8 +86,13 @@ type PlaceBase = {
 	id: string;
 	name: string;
 	at: GeoPoint;
+	/** Whether `at` is the place itself, or only the village or lake it belongs to. */
+	pin: 'exact' | 'area';
 	cityId: string;
+	about: Fact<string>;
 	visitorsWelcome: 'public-land' | 'private-accepts-bookings';
+	/** An open area where visitors may look at the sky late at night. Being allowed to stay does not prove it. */
+	openSky: Fact<boolean>;
 	road: Fact<'paved' | 'rough' | 'walk-required'>;
 	toilets: Fact<boolean>;
 	food: Fact<boolean>;
@@ -94,17 +100,21 @@ type PlaceBase = {
 	phoneSignal: Fact<'good' | 'patchy' | 'none'>;
 	safetyNotes: Fact<string[]>;
 	skyGlow: SkyGlow | null;
+	/** From the middle of the city, on empty roads. */
 	drive: { km: number; minutes: number; source: string; checkedOn: string } | null;
 };
-/** Will not compile unless night access is confirmed. */
+/** Will not compile unless night access is confirmed and a second person has read the evidence. */
 export type PublishedPlace = PlaceBase & {
 	status: 'published';
 	nightAccess: Confirmed<NightAccess>;
 	recheckBy: string;
+	/** The day someone other than the author read the evidence, YYYY-MM-DD. */
+	secondReview: string;
 };
 export type DraftPlace = PlaceBase & {
 	status: 'draft' | 'paused' | 'rejected';
 	nightAccess: Fact<NightAccess | 'closed'>;
+	recheckBy?: string;
 	reason?: string;
 };
 export type Place = PublishedPlace | DraftPlace;

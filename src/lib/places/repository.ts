@@ -53,6 +53,10 @@ export function problems(place: Place, today: Date): string[] {
 			}
 		}
 	}
+	if (place.openSky.value === false) found.push('openSky: there is no open view of the sky');
+	if (!isDate(place.secondReview)) found.push('secondReview: nobody else has read the evidence');
+	else if (place.secondReview > date) found.push('secondReview: dated in the future');
+	else if (access.value !== null && place.secondReview < access.checkedOn) found.push('secondReview: older than the check');
 	if (!['public-land', 'private-accepts-bookings'].includes(place.visitorsWelcome)) {
 		found.push('visitorsWelcome: visitors are not openly welcome');
 	}
@@ -60,8 +64,8 @@ export function problems(place: Place, today: Date): string[] {
 }
 
 function factsOf(place: Place): [string, Fact<unknown>][] {
-	const { nightAccess, road, toilets, food, stay, phoneSignal, safetyNotes } = place;
-	return Object.entries({ nightAccess, road, toilets, food, stay, phoneSignal, safetyNotes });
+	const { about, nightAccess, openSky, road, toilets, food, stay, phoneSignal, safetyNotes } = place;
+	return Object.entries({ about, nightAccess, openSky, road, toilets, food, stay, phoneSignal, safetyNotes });
 }
 
 function isDate(text: string): boolean {

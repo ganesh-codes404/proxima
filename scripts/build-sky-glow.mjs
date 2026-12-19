@@ -1,0 +1,85 @@
+// Draws the map's sky glow and prints the level at each place. Run by hand, only when the atlas changes:
+//   npm run sky-glow -- path/to/World_Atlas_2015.tif
+// The atlas is a 3 GB file from https://doi.org/10.5880/GFZ.1.4.2016.001 (CC BY-NC 4.0). Keep it out of the project.
+import { closeSync, openSync, readSync, writeFileSync } from 'node:fs';
+import { crc32, deflateSync } from 'node:zlib';
+import { places } from '../src/content/places.ts';
+import { GLOW_RAMP, glowBand, glowShade, NATURAL_SKY } from '../src/lib/map/glow.ts';
+import { REGION } from '../src/lib/map/region.ts';
+
+const file = process.argv[2];
+if (!file) throw new Error('Give the path to World_Atlas_2015.tif');
+const atlas = openSync(file, 'r');
+const read = (at, length) => {
+	const bytes = Buffer.alloc(length);
+	if (readSync(atlas, bytes, 0, length, at) !== length) throw new Error('The atlas file is cut short');
+	return bytes;
+};
+
+// The file is a plain grid of uncompressed 128 by 128 tiles. Check that before trusting any number from it.
+const tags = {};
+const directory = read(4, 4).readUInt32LE();
+const count = read(directory, 2).readUInt16LE();
+for (let i = 0; i < count; i++) {
+	const entry = read(directory + 2 + i * 12, 12);
+	const short = entry.readUInt16LE(2) === 3 && entry.readUInt32LE(4) === 1;
+	tags[entry.readUInt16LE(0)] = short ? entry.readUInt16LE(8) : entry.readUInt32LE(8);
+}
+const [WIDTH, HEIGHT, TILE] = [43200, 17406, 128];
+if (tags[256] !== WIDTH || tags[257] !== HEIGHT || tags[258] !== 32 || tags[259] !== 1 || tags[322] !== TILE || tags[339] !== 3) {
+	throw new Error('This is not the 2015 atlas this script understands');
+}
+const CELL = 0.00833333;
+const [LEFT, TOP] = [-180, 85.0541668645];
+const tiles = new Map();
+function pixel(column, row) {
+	const index = Math.floor(row / TILE) * Math.ceil(WIDTH / TILE) + Math.floor(column / TILE);
+	if (!tiles.has(index)) tiles.set(index, read(read(tags[324] + 4 * index, 4).readUInt32LE(), TILE * TILE * 4));
+	return tiles.get(index).readFloatLE(4 * ((row % TILE) * TILE + (column % TILE)));
+}
+const brightness = ({ lat, lon }) => pixel(Math.floor((lon - LEFT) / CELL), Math.floor((TOP - lat) / CELL));
+
+// Web maps stretch north and south, so rows are spaced the way the map draws them.
+const stretch = (lat) => Math.asinh(Math.tan((lat * Math.PI) / 180));
+const flatten = (y) => (Math.atan(Math.sinh(y)) * 180) / Math.PI;
+const [top, bottom] = [stretch(REGION.north), stretch(REGION.south)];
+const width = Math.round((REGION.east - REGION.west) / CELL);
+const height = Math.round((width * (top - bottom)) / (((REGION.east - REGION.west) * Math.PI) / 180));
+const SHADES = 64;
+const rows = Buffer.alloc(height * (width + 1));
+for (let y = 0; y < height; y++) {
+	const lat = flatten(top - ((y + 0.5) / height) * (top - bottom));
+	for (let x = 0; x < width; x++) {
+		const value = brightness({ lat, lon: REGION.west + (x + 0.5) * CELL });
+		rows[y * (width + 1) + 1 + x] = Math.round(glowShade(value / NATURAL_SKY) * (SHADES - 1));
+	}
+}
+
+const chunk = (type, data) => {
+	const body = Buffer.concat([Buffer.from(type), data]);
+	const ends = [Buffer.alloc(4), Buffer.alloc(4)];
+	ends[0].writeUInt32BE(data.length);
+	ends[1].writeUInt32BE(crc32(body));
+	return Buffer.concat([ends[0], body, ends[1]]);
+};
+const header = Buffer.alloc(13);
+header.writeUInt32BE(width, 0);
+header.writeUInt32BE(height, 4);
+header.set([8, 3, 0, 0, 0], 8); // 8 bits, colours from a palette
+const shades = Array.from({ length: SHADES }, (_, i) => i / (SHADES - 1));
+const { from, to } = GLOW_RAMP;
+const picture = Buffer.concat([
+	Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]),
+	chunk('IHDR', header),
+	chunk('PLTE', Buffer.from(shades.flatMap((s) => from.map((c, i) => Math.round(c + (to[i] - c) * s))))),
+	chunk('tRNS', Buffer.from(shades.map((s) => Math.round(225 * Math.min(1, s * 1.6))))),
+	chunk('IDAT', deflateSync(rows, { level: 9 })),
+	chunk('IEND', Buffer.alloc(0))
+]);
+writeFileSync(new URL('../src/content/sky-glow.png', import.meta.url), picture);
+console.log(`Drew ${width} by ${height}, ${Math.round(picture.length / 1024)} KB`);
+for (const { id, at } of places) {
+	const value = brightness(at);
+	console.log(`${id}: level ${glowBand(value)}, ${(value / NATURAL_SKY).toFixed(2)} times a natural sky`);
+}
+closeSync(atlas);
