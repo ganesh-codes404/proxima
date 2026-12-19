@@ -53,8 +53,9 @@ export function eveningOf(night: Night, best: Span | null, now: Date): Span | nu
 	const viewing = best ?? viewingHours(night);
 	if (!viewing) return null;
 	const from = new Date(Math.max(viewing.from.getTime(), now.getTime()));
-	const late = lateAfter(night.date);
-	const until = from < late && late < viewing.until ? late : viewing.until;
+	// Usually until 1 am. Later if that is when the sky clears, or if it is already late.
+	const late = new Date(Math.max(lateAfter(night.date).getTime(), from.getTime() + 2 * 60 * MINUTE));
+	const until = late < viewing.until ? late : viewing.until;
 	return from < until ? { from, until } : null;
 }
 

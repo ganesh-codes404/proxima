@@ -29,7 +29,7 @@ export const sights: Sight[] = [
 		lines: [],
 		rank: 2,
 		what: 'The brightest star in the night sky.',
-		find: "Follow the line of Orion's belt down and to the left as you face it in the south."
+		find: "Follow the line of Orion's belt to the brightest star nearby."
 	},
 	{
 		id: 'scorpius',
@@ -38,7 +38,7 @@ export const sights: Sight[] = [
 		lines: [[78820, 78401], [78401, 78265], [78401, 80112], [80112, 80763], [80763, 81266], [81266, 82396], [82396, 82514], [82514, 82729], [82729, 84143], [84143, 86228], [86228, 87073], [87073, 86670], [86670, 85927]],
 		rank: 2,
 		what: 'A long curling tail of stars that really does look like its name. The orange star at its heart is Antares.',
-		find: 'Look for one orange star, then trace the hook of stars below it.'
+		find: 'Look for one orange star, then trace the long hook of stars curling away from it.'
 	},
 	{
 		id: 'big-dipper',
@@ -73,7 +73,7 @@ export const sights: Sight[] = [
 		anchor: 60718,
 		lines: [[60718, 61084], [62434, 59747]],
 		rank: 4,
-		what: 'A small, famous cross that people in Europe never get to see. Southern India can.',
+		what: 'A small, famous cross that people in mainland Europe never get to see. Southern India can.',
 		find: 'Look very low in the south, where nothing blocks the horizon.'
 	},
 	{

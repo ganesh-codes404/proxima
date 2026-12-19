@@ -1,0 +1,67 @@
+@import '@fontsource-variable/eczar/wght.css';
+@import '@fontsource-variable/anek-latin/wght.css';
+
+:root {
+	--night: #0a1330;
+	--ground: #0b0f1c;
+	--raised: #171e36;
+	--line: #2a3352;
+	--text: #f4efe4;
+	--quiet: #b3bbd3;
+	--amber: #f0b458; /* only for things a person can press */
+	--headline: 'Eczar Variable', Georgia, serif;
+}
+* {
+	box-sizing: border-box;
+}
+html {
+	background: var(--ground);
+	color-scheme: dark;
+	-webkit-text-size-adjust: 100%;
+}
+body {
+	margin: 0;
+	color: var(--text);
+	font: 1.0625rem/1.55 'Anek Latin Variable', system-ui, sans-serif;
+}
+h1,
+h2,
+h3,
+p {
+	margin: 0;
+}
+h1,
+h2,
+h3 {
+	font-family: var(--headline);
+	font-weight: 500;
+	line-height: 1.2;
+	text-wrap: balance;
+}
+button,
+input {
+	font: inherit;
+	color: inherit;
+}
+button {
+	cursor: pointer;
+}
+a {
+	color: var(--amber);
+	text-underline-offset: 0.2em;
+}
+:focus-visible {
+	outline: 3px solid var(--amber);
+	outline-offset: 3px;
+	border-radius: 4px;
+}
+.text-button {
+	min-height: 2.75rem;
+	padding: 0;
+	border: 0;
+	background: none;
+	color: var(--amber);
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.25em;
+}

@@ -46,6 +46,11 @@ export function headline(outlook: Outlook, things: ThingToSee[], { date, isTonig
 	return `${verdictWord[outlook.verdict]} ${when}${names.length ? `, for ${names.join(' and ')}` : ''}.`;
 }
 
+export const bestHours = ({ from, until }: Span, now: Date) =>
+	from.getTime() - now.getTime() < 15 * 60_000
+		? `Best from now until ${roughly(until)}.`
+		: `Best from ${roughly(from)} to ${roughly(until)}.`;
+
 export type Conditions = { cloud: [number, number]; rain: number; haze: number | null; pm25: number | null };
 
 /** The range of weather across some hours, or null if none are forecast. */
@@ -110,7 +115,7 @@ export function betterNight(nights: NightOutlook[], date: string): string | null
 }
 
 export function weatherTrouble(reason: 'offline' | 'limit-reached' | 'too-far-ahead' | 'unavailable'): string {
-	const still = 'The Moon, planets and stars below are still right, because Cosmos works them out on your device.';
+	const still = 'The Moon, planets and stars shown here are still right, because Cosmos works them out on your device.';
 	switch (reason) {
 		case 'offline':
 			return `You are offline, so there is no cloud forecast. ${still}`;
@@ -119,4 +124,12 @@ export function weatherTrouble(reason: 'offline' | 'limit-reached' | 'too-far-ah
 		default:
 			return `The weather service is not answering, so Cosmos cannot say if tonight is worth it. Look up before you head out. ${still}`;
 	}
+}
+
+export function ago(then: Date, now: Date): string {
+	const minutes = Math.round((now.getTime() - then.getTime()) / 60_000);
+	if (minutes < 2) return 'just now';
+	if (minutes < 60) return `${minutes} minutes ago`;
+	const hours = Math.round(minutes / 60);
+	return hours === 1 ? 'an hour ago' : `${hours} hours ago`;
 }

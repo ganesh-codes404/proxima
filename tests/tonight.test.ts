@@ -6,7 +6,8 @@ import { angleTowards, project } from '#lib/sky/projection.ts';
 import { night as nightAt, position } from '#lib/sky/engine.ts';
 import { starPlacer } from '#lib/sky/stars.ts';
 import { eveningOf, planetHours, starById, stars, whatToSee } from '#lib/tonight/looking.ts';
-import { betterNight, clock, compass, explain, headline, whereabouts } from '#lib/tonight/words.ts';
+import { nearestTown, searchTowns, type Town } from '#lib/towns.ts';
+import { ago, bestHours, betterNight, clock, compass, explain, headline, whereabouts } from '#lib/tonight/words.ts';
 
 const hyderabad = { lat: 17.38405, lon: 78.45636 };
 const ist = (text: string) => new Date(`${text}:00+05:30`);
@@ -83,6 +84,13 @@ describe('what to look for', () => {
 			}
 		}
 	});
+	test('suggestions fit the hours the sky is clear', () => {
+		const late = { from: ist('2026-12-20T00:30'), until: ist('2026-12-20T05:30') };
+		expect(eveningOf(night, late, ist('2026-12-19T20:00'))).toEqual({ from: late.from, until: ist('2026-12-20T02:30') });
+		const early = { from: ist('2026-12-19T18:30'), until: ist('2026-12-20T05:30') };
+		expect(eveningOf(night, early, ist('2026-12-19T12:00'))).toEqual({ from: early.from, until: ist('2026-12-20T01:00') });
+		expect(eveningOf(night, null, ist('2026-12-20T06:30'))).toBeNull();
+	});
 	test('a planet near the Sun is not listed as visible', () => {
 		for (const planet of ['Venus', 'Mercury', 'Mars', 'Jupiter', 'Saturn'] as const) {
 			const seen = planetHours(planet, hyderabad, night);
@@ -113,6 +121,13 @@ describe('words', () => {
 		expect(whereabouts({ altitude: 12, azimuth: 225 })).toBe('low in the south-west');
 		expect(whereabouts({ altitude: 85, azimuth: 225 })).toBe('almost overhead');
 	});
+	test('best hours and forecast age', () => {
+		const best = { from: ist('2026-12-19T22:33'), until: ist('2026-12-20T00:30') };
+		expect(bestHours(best, ist('2026-12-19T22:33'))).toBe('Best from now until 12:30\u00a0am.');
+		expect(bestHours(best, ist('2026-12-19T18:00'))).toBe('Best from 10:30\u00a0pm to 12:30\u00a0am.');
+		expect(ago(ist('2026-12-19T18:00'), ist('2026-12-19T18:01'))).toBe('just now');
+		expect(ago(ist('2026-12-19T18:00'), ist('2026-12-19T21:10'))).toBe('3 hours ago');
+	});
 	test('a night to skip points to the next good one', () => {
 		const week = [
 			{ date: '2026-12-19', isTonight: true, outlook: known('skip') },
@@ -127,6 +142,26 @@ describe('words', () => {
 		const night = nightAt(hyderabad, '2026-12-19');
 		expect(explain('clear', seen, night, null)).toBe('Little cloud is expected, 5% to 20% of the sky.');
 		expect(explain('bright-moon', seen, night, null)).toContain(`${Math.round(night.moonLit * 100)}% lit`);
+	});
+});
+
+describe('finding a town', () => {
+	const all = (towns as [number, string, string, number, number, string?][]).map(
+		([id, name, state, lat, lon, formerName]): Town => ({ id: String(id), name, state, at: { lat, lon }, formerName })
+	);
+	test.each([
+		['hyder', 'Hyderabad'],
+		['Bangalore', 'Bengaluru'],
+		['  MYSORE ', 'Mysuru'],
+		['trivandrum', 'Thiruvananthapuram']
+	])('"%s" finds %s', (text, name) => expect(searchTowns(all, text)[0]!.name).toBe(name));
+	test('nonsense finds nothing', () => {
+		expect(searchTowns(all, 'zzzz')).toEqual([]);
+		expect(searchTowns(all, ' ')).toEqual([]);
+	});
+	test('a position becomes a nearby town, and only in India', () => {
+		expect(nearestTown(all, { lat: 17.973, lon: 79.601 })!.name).toBe('Warangal');
+		expect(nearestTown(all, { lat: 51.5, lon: 0 })).toBeNull();
 	});
 });
 
