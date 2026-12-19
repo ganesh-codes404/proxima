@@ -2,6 +2,20 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, Increment 2
+
+**Showers fade at their published speed.** The first version used the peak rate all night and told people to plan for the 2027 Quadrantids. Their peak lasts hours and falls at 9 am in India, so about a quarter of the advertised rate is left by dark. Five showers have no fade figure yet.
+
+**"Worth planning for" needs 30 meteors an hour under a perfect sky.** People see perhaps half of that from a good rural spot. A lower bar would send them out at 4 am for very little.
+
+**Dates after midnight use the date on the clock.** "Early Monday, 4 January" is clear. "The night of 3 January" is not.
+
+**Usual cloud comes from satellites, not a weather model.** The MVP plan used Open-Meteo's model for two cities. NASA's record covers all of India and is an observation. It is clearer than the model for Bengaluru in January (64% against 43%), so treat either as a rough guide. Each square is about 110 km wide.
+
+**The clear-night record lowers event ratings.** It is the main reason most monsoon events say skip.
+
+**All screens share one town and one clock,** in `place.svelte.ts`.
+
 ## December 2026, Increment 1
 
 **The weather service is the only server code.** It stores forecasts for 10 km squares and a daily call count, and nothing about who asked. It stops at 8,000 Open-Meteo calls a day. The free limit is 10,000.

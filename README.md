@@ -2,7 +2,7 @@
 
 Is tonight worth it, and where should I go? Cosmos helps ordinary people in India enjoy the night sky.
 
-This is a private project in early development. It has one screen, Tonight: the real sky over your Indian town, a cloud forecast, a verdict with reasons, and what to look for. It has no stargazing places yet.
+This is a private project in early development. It has three screens, for any Indian town. **Tonight** shows the real sky, a cloud forecast, a verdict with reasons, and what to look for. **Coming up** rates meteor showers and eclipses for the next 12 months. **Learn** answers five questions beginners ask. It has no stargazing places yet.
 
 ## Run it
 
@@ -27,11 +27,13 @@ Both run entirely on your computer. Only the weather service goes online, to ask
 | `src/lib/core` | Shared data formats, what counts as a night, location rounding |
 | `src/lib/sky` | Moon, planets, darkness and events. The only code that uses astronomy-engine |
 | `src/lib/weather` | Asks the weather service for a forecast |
-| `src/lib/verdict` | Worth it, maybe or skip. See [docs/verdict.md](docs/verdict.md) |
+| `src/lib/verdict` | Worth it, maybe or skip, for nights and for events. See [docs/verdict.md](docs/verdict.md) |
+| `src/lib/coming-up` | The next 12 months, how often skies are clear, and what that screen says |
+| `src/lib/learn` | The five questions and the frame around each answer |
 | `src/lib/tonight` | What to look for, and everything the screen says |
 | `src/lib/ui` | The sky panel, time slider and town picker |
 | `src/lib/places` | Rules that decide whether a place may be shown |
-| `src/content` | Stars, star patterns, towns, meteor showers and places |
+| `src/content` | Stars, star patterns, towns, how often skies are clear, meteor showers and places |
 | `worker` | The weather service: saves forecasts for three hours and stays under the free limit |
 | `research` | Unconfirmed place leads, never shown in the app |
 | `tests/fixtures` | Reference data from NASA JPL and others |
