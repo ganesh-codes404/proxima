@@ -11,13 +11,19 @@ describe('outside services stay behind providers', () => {
 
 	test('only the sky engine uses the astronomy library', () => {
 		const users = files.filter(({ text }) => /from 'astronomy-engine'/.test(text)).map(({ path }) => path);
-		expect(users.toSorted()).toEqual(['lib/sky/engine.ts', 'lib/sky/events.ts']);
+		expect(users.toSorted()).toEqual(['lib/sky/engine.ts', 'lib/sky/events.ts', 'lib/sky/stars.ts']);
 	});
 
 	test('pages never contact another website', () => {
 		const pages = files.filter(({ path }) => path.startsWith('routes/'));
 		expect(pages.length).toBeGreaterThan(0);
 		for (const { path, text } of pages) expect(text, path).not.toMatch(/\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket/);
+	});
+
+	test('only the weather provider asks for weather, and only from Cosmos itself', () => {
+		const askers = files.filter(({ text }) => /\/api\/|request\(/.test(text)).map(({ path }) => path);
+		expect(askers).toEqual(['lib/weather/client.ts']);
+		for (const { path, text } of files) expect(text, path).not.toMatch(/api\.open-meteo|air-quality-api/);
 	});
 
 	test('nothing reads candidate research into the app', () => {
