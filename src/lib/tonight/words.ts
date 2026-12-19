@@ -1,0 +1,122 @@
+import type { HourWeather, Night } from '../core/contracts.ts';
+import type { Outlook, Reason, Span } from '../verdict/verdict.ts';
+import type { ThingToSee } from './looking.ts';
+
+// Everything Cosmos says about a night, in one place, so the tone stays consistent.
+
+const india = { timeZone: 'Asia/Kolkata' } as const;
+
+/** "7:05 pm", or "7 pm" on the hour. */
+export const clock = (time: Date) =>
+	time
+		.toLocaleTimeString('en-IN', { ...india, hour: 'numeric', minute: '2-digit', hour12: true })
+		.toLowerCase() // browsers disagree on "pm" or "PM"
+		.replace(':00', '')
+		.replace(/\s/g, '\u00a0');
+/** Rounded to the nearest quarter hour, for advice that should not sound exact. */
+export const roughly = (time: Date) => clock(new Date(Math.round(time.getTime() / 900_000) * 900_000));
+export const weekday = (date: string, style: 'long' | 'short' = 'long') =>
+	new Date(`${date}T12:00:00Z`).toLocaleDateString('en-IN', { ...india, weekday: style });
+export const fullDate = (date: string) =>
+	new Date(`${date}T12:00:00Z`).toLocaleDateString('en-IN', { ...india, weekday: 'long', day: 'numeric', month: 'long' });
+
+const directions = ['north', 'north-east', 'east', 'south-east', 'south', 'south-west', 'west', 'north-west'];
+export const compass = (azimuth: number) => directions[Math.round(azimuth / 45) % 8]!;
+
+export function height(altitude: number): string {
+	if (altitude < 20) return 'low';
+	if (altitude < 45) return 'partway up';
+	if (altitude < 70) return 'high up';
+	return 'almost overhead';
+}
+/** "low in the south-west", or "almost overhead". */
+export const whereabouts = ({ altitude, azimuth }: { altitude: number; azimuth: number }) =>
+	altitude >= 70 ? height(altitude) : `${height(altitude)} in the ${compass(azimuth)}`;
+
+export type NightName = { date: string; isTonight: boolean };
+export const verdictWord = { 'worth-it': 'Worth it', maybe: 'Maybe', skip: 'Skip' } as const;
+
+export function headline(outlook: Outlook, things: ThingToSee[], { date, isTonight }: NightName): string {
+	const when = isTonight ? 'tonight' : `on ${weekday(date)}`;
+	if (!outlook.known) {
+		return outlook.reason === 'nearly-over' ? 'The night is nearly over.' : `No cloud forecast for ${isTonight ? 'tonight' : weekday(date)}.`;
+	}
+	if (outlook.verdict === 'skip') return `Skip ${isTonight ? 'tonight' : weekday(date)}.`;
+	const names = things.slice(0, 2).map((thing) => thing.name.split(',')[0]!.replace(/^The /, 'the '));
+	return `${verdictWord[outlook.verdict]} ${when}${names.length ? `, for ${names.join(' and ')}` : ''}.`;
+}
+
+export type Conditions = { cloud: [number, number]; rain: number; haze: number | null; pm25: number | null };
+
+/** The range of weather across some hours, or null if none are forecast. */
+export function conditions(weather: HourWeather[], { from, until }: Span): Conditions | null {
+	const hours = weather.filter(({ time }) => Date.parse(time) + 3_600_000 > from.getTime() && Date.parse(time) < until.getTime());
+	if (!hours.length) return null;
+	const highest = (pick: (hour: HourWeather) => number | null) => {
+		const values = hours.map(pick).filter((value) => value !== null);
+		return values.length ? Math.max(...values) : null;
+	};
+	const cloud = hours.map((hour) => hour.cloudPct);
+	return {
+		cloud: [Math.min(...cloud), Math.max(...cloud)],
+		rain: highest((hour) => hour.rainChancePct)!,
+		haze: highest((hour) => hour.haze),
+		pm25: highest((hour) => hour.pm25)
+	};
+}
+
+export const range = ([low, high]: [number, number]) => (low === high ? `${low}%` : `${low}% to ${high}%`);
+
+/** Plain names for aerosol optical depth, matched to the verdict's own cut-offs. */
+export function hazeWord(haze: number): string {
+	if (haze < 0.3) return 'Clear air';
+	if (haze < 0.6) return 'Slight haze';
+	if (haze < 1.2) return 'Hazy';
+	return 'Thick haze';
+}
+
+export function explain(reason: Reason, seen: Conditions, night: Night, best: Span | null): string {
+	switch (reason) {
+		case 'clear':
+			return seen.cloud[1] === 0 ? 'No cloud is expected.' : `Little cloud is expected, ${range(seen.cloud)} of the sky.`;
+		case 'patchy-cloud':
+			return `Cloud will come and go, covering up to ${seen.cloud[1]}% of the sky.`;
+		case 'cloudy':
+			return `Cloud is expected to cover up to ${seen.cloud[1]}% of the sky.`;
+		case 'rain':
+			return `The chance of rain reaches ${seen.rain}%.`;
+		case 'hazy':
+			return 'The air is hazy, so only the brighter things will show.';
+		case 'late':
+			return `The evening is poor, and the sky only clears around ${roughly(best!.from)}.`;
+		case 'bright-moon':
+			return `The Moon is ${Math.round(night.moonLit * 100)}% lit. It is lovely to look at, but its light hides faint stars and the Milky Way.`;
+		case 'moonless':
+			return 'Moonlight will not get in the way, so fainter stars have a better chance.';
+	}
+}
+
+export type NightOutlook = NightName & { outlook: Outlook };
+
+/** For a night to skip: which coming night to wait for. */
+export function betterNight(nights: NightOutlook[], date: string): string | null {
+	const later = nights.filter((night) => night.date > date && night.outlook.known);
+	const first = (verdict: string) => later.find(({ outlook }) => outlook.known && outlook.verdict === verdict);
+	const clear = first('worth-it');
+	if (clear) return `${weekday(clear.date)} looks better.`;
+	const mixed = first('maybe');
+	if (mixed) return `${weekday(mixed.date)} might be better.`;
+	return later.length ? 'The nights after it do not look better yet.' : null;
+}
+
+export function weatherTrouble(reason: 'offline' | 'limit-reached' | 'too-far-ahead' | 'unavailable'): string {
+	const still = 'The Moon, planets and stars below are still right, because Cosmos works them out on your device.';
+	switch (reason) {
+		case 'offline':
+			return `You are offline, so there is no cloud forecast. ${still}`;
+		case 'limit-reached':
+			return `Cosmos has used up today's free weather requests. They start again at 5:30 am. ${still}`;
+		default:
+			return `The weather service is not answering, so Cosmos cannot say if tonight is worth it. Look up before you head out. ${still}`;
+	}
+}
