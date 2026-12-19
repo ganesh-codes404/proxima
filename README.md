@@ -2,7 +2,7 @@
 
 Is tonight worth it, and where should I go? Cosmos helps ordinary people in India enjoy the night sky.
 
-This is a private project in early development. It has three screens, for any Indian town. **Tonight** shows the real sky, a cloud forecast, a verdict with reasons, and what to look for. **Coming up** rates meteor showers and eclipses for the next 12 months. **Learn** answers five questions beginners ask. It has no stargazing places yet.
+This is a private project in early development. It has four screens, for any Indian town. **Tonight** shows the real sky, a cloud forecast, a verdict with reasons, and what to look for. **Places** is built, with nine places near Hyderabad waiting for a [second review](docs/reviews/hyderabad.md), so it lists none yet. **Coming up** rates meteor showers and eclipses for the next 12 months. **Learn** answers five questions beginners ask.
 
 ## Run it
 
@@ -10,14 +10,14 @@ You need Node 22.17 or newer.
 
 ```sh
 npm install
-npm run dev       # the site on http://localhost:5173, plus the weather service
+npm run dev       # the site on http://localhost:5173, plus the weather service. Shows draft places
 npm test          # all tests, offline
 npm run check     # type checks
-npm run build     # static site in build/
+npm run build     # static site in build/, refused if a draft place is in it
 npm run preview   # builds, then serves the finished site and weather on http://localhost:8787
 ```
 
-Both run entirely on your computer. Only the weather service goes online, to ask Open-Meteo for forecasts. No account or key is needed.
+Both run entirely on your computer. Two things go online: the weather service asks Open-Meteo for forecasts, and the Places map loads roads and names from OpenFreeMap. No account or key is needed.
 
 ## Where things are
 
@@ -32,8 +32,10 @@ Both run entirely on your computer. Only the weather service goes online, to ask
 | `src/lib/learn` | The five questions and the frame around each answer |
 | `src/lib/tonight` | What to look for, and everything the screen says |
 | `src/lib/ui` | The sky panel, time slider and town picker |
-| `src/lib/places` | Rules that decide whether a place may be shown |
-| `src/content` | Stars, star patterns, towns, how often skies are clear, meteor showers and places |
+| `src/lib/places` | Rules that decide whether a place may be shown, and what is said about it |
+| `src/lib/map` | The map's area, style, provider and town light |
+| `src/lib/server` | Keeps draft places out of the finished site |
+| `src/content` | Stars, star patterns, towns, how often skies are clear, meteor showers, town light and places |
 | `worker` | The weather service: saves forecasts for three hours and stays under the free limit |
 | `research` | Unconfirmed place leads, never shown in the app |
 | `tests/fixtures` | Reference data from NASA JPL and others |

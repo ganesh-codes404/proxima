@@ -1,5 +1,7 @@
 # Hyderabad: places to check
 
+Nine of these are now drafts with official proof of overnight access. See the [review sheet](../docs/reviews/hyderabad.md). The rest of this page is the original list of leads.
+
 **Leads, not recommendations.** No night access has been confirmed for anyone arriving to stargaze. Pages were read on 19 December 2026. Nothing here appears in the app.
 
 This list is weaker than Bengaluru's. Fewer official pages were available, and several leads are private operators.

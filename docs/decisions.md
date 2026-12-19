@@ -2,6 +2,24 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, Increment 3
+
+**Official pages were found, but no place is published.** They prove that guests can stay overnight. None says guests may watch the sky, and the rules ask for a second person to read the evidence. That date is now a required field. See [the review sheet](reviews/hyderabad.md).
+
+**Drafts show only in `npm run dev`, clearly marked.** The finished site is built without them, and `scripts/check-build.mjs` fails the build if a draft's name appears in it.
+
+**"Open sky" is its own fact.** A hotel room does not prove there is anywhere to look up. While it is unknown, the list tells people to ask.
+
+**The map cannot show any national border.** It stops inside India, between 75.5 and 81.5 degrees east and 15 and 20.5 degrees north. It also draws its own short list of layers, with no borders, countries or states, so a change at the map provider cannot add one. Bengaluru will need a second area, also inside India. Checks are in `tests/map.test.ts`.
+
+**The map is an extra. The list is the page.** The map library is large (308 KB compressed), so it loads only here and only when there are places to show. If it fails, the list still has everything.
+
+**Drive times are "at least".** They assume empty roads, and 1 hour 55 minutes to Munnanur looks optimistic. Places within 5 km of each other share a pin.
+
+**Town light is from 2015** because it is the only world map with a licence we can use. The words for each level follow the atlas authors' own limits, such as where the Milky Way is lost.
+
+**Towns within 50 km of a listed city use its places.** Farther away, drive times from that city would mislead.
+
 ## December 2026, Increment 2
 
 **Showers fade at their published speed.** The first version used the peak rate all night and told people to plan for the 2027 Quadrantids. Their peak lasts hours and falls at 9 am in India, so about a quarter of the advertised rate is left by dark. Five showers have no fade figure yet.
