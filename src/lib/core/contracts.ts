@@ -38,6 +38,7 @@ export type Night = {
 export interface SkyEngine {
 	night(at: GeoPoint, date: string): Night;
 	position(body: BodyName, at: GeoPoint, time: Date): BodyPosition;
+	phases(from: Date, to: Date): Extract<SkyEvent, { kind: 'moon-phase' }>[];
 	events(from: Date, to: Date, at: GeoPoint): SkyEvent[];
 }
 
@@ -116,18 +117,46 @@ export type MeteorShower = {
 	activeSolarLongitudeJ2000: [number, number];
 	radiant: { ra: number; dec: number }; // degrees
 	hourlyRate: number; // ideal-sky rate, never shown as a promise
+	/**
+	 * How fast the shower fades on either side of its peak: the published slope B, where the rate falls
+	 * by 10^(-B) for each degree Earth travels, about a day. Left out where no figure was found.
+	 */
+	fadesPerDegree?: number;
 	sourceUrl: string;
 };
 
 export type SkyEvent =
 	| { kind: 'moon-phase'; phase: 'new' | 'first-quarter' | 'full' | 'last-quarter'; time: Date }
-	| { kind: 'lunar-eclipse'; type: 'penumbral' | 'partial' | 'total'; peak: Date; visible: boolean }
-	| { kind: 'solar-eclipse'; coveredPct: number; peak: Date; visible: boolean; eyeSafety: true }
+	| {
+			kind: 'lunar-eclipse';
+			type: 'penumbral' | 'partial' | 'total';
+			begins: Date; // of the part people would look for
+			peak: Date;
+			ends: Date;
+			visible: boolean; // the Moon is up for some of it
+			/** While it can be seen from this place. Null if it cannot. */
+			seen: { from: Date; until: Date } | null;
+		}
+	| {
+			kind: 'solar-eclipse';
+			coveredPct: number; // at the deepest point, even if the Sun is down then
+			begins: Date;
+			peak: Date;
+			ends: Date;
+			visible: boolean;
+			seen: { from: Date; until: Date } | null;
+			eyeSafety: true;
+		}
 	| {
 			kind: 'meteor-shower';
 			showerId: string;
 			peak: Date;
 			bestNight: string; // the evening's date, YYYY-MM-DD
+			/** The hours of that night with the most meteors, allowing for moonlight. */
+			best: { from: Date; until: Date };
 			moonLit: number; // at the best moment of that night
+			moonUp: boolean; // at the best moment of that night
 			radiantAltitude: number; // degrees, at the best moment of that night
+			/** The most meteors an hour a person could hope for, under a perfect dark sky. An upper limit, not a forecast. */
+			mostPerHour: number;
 		};

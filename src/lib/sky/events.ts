@@ -21,6 +21,7 @@ export function createSkyEngine(repository: EventRepository): SkyEngine {
 	return {
 		night,
 		position,
+		phases: moonPhases,
 		events: (from, to, at) =>
 			[
 				...moonPhases(from, to),
@@ -33,9 +34,9 @@ export function createSkyEngine(repository: EventRepository): SkyEngine {
 
 export const timeOf = (event: SkyEvent): Date => (event.kind === 'moon-phase' ? event.time : event.peak);
 
-function moonPhases(from: Date, to: Date): SkyEvent[] {
+function moonPhases(from: Date, to: Date): Extract<SkyEvent, { kind: 'moon-phase' }>[] {
 	const names = ['new', 'first-quarter', 'full', 'last-quarter'] as const;
-	const found: SkyEvent[] = [];
+	const found: Extract<SkyEvent, { kind: 'moon-phase' }>[] = [];
 	for (let q = SearchMoonQuarter(from); q.time.date < to; q = NextMoonQuarter(q)) {
 		found.push({ kind: 'moon-phase', phase: names[q.quarter]!, time: q.time.date });
 	}
@@ -49,15 +50,29 @@ function lunarEclipses(from: Date, to: Date, at: GeoPoint): SkyEvent[] {
 		const type = e.kind as 'penumbral' | 'partial' | 'total';
 		// Half the length of the part people would look for. Penumbral eclipses only have the faint part.
 		const halfLength = (type === 'penumbral' ? e.sd_penum : e.sd_partial) * MINUTE;
-		const visible = [-halfLength, 0, halfLength].some(
-			(offset) => position('Moon', at, new Date(e.peak.date.getTime() + offset)).altitude > 0
-		);
-		found.push({ kind: 'lunar-eclipse', type, peak: e.peak.date, visible });
+		const begins = new Date(e.peak.date.getTime() - halfLength);
+		const ends = new Date(e.peak.date.getTime() + halfLength);
+		const seen = whileUp('Moon', at, begins, ends);
+		found.push({ kind: 'lunar-eclipse', type, begins, peak: e.peak.date, ends, visible: seen !== null, seen });
 	}
 	return found;
 }
 
-/** Solar eclipses that touch this place. `coveredPct` is at the deepest point, even if the Sun is down then. */
+/** The part of a time span when a body is above the horizon, to the nearest minute. */
+function whileUp(body: 'Sun' | 'Moon', at: GeoPoint, from: Date, until: Date) {
+	let first: Date | null = null;
+	let last: Date | null = null;
+	for (let t = from.getTime(); t <= until.getTime(); t += MINUTE) {
+		const time = new Date(t);
+		if (position(body, at, time).altitude <= 0) continue;
+		first ??= time;
+		last = time;
+	}
+	if (last && position(body, at, until).altitude > 0) last = until;
+	return first && last && last > first ? { from: first, until: last } : null;
+}
+
+/** Solar eclipses that touch this place. */
 function solarEclipses(from: Date, to: Date, at: GeoPoint): SkyEvent[] {
 	const observer = observerAt(at);
 	const found: SkyEvent[] = [];
@@ -67,11 +82,15 @@ function solarEclipses(from: Date, to: Date, at: GeoPoint): SkyEvent[] {
 		e = NextLocalSolarEclipse(e.peak.time, observer)
 	) {
 		if (e.peak.time.date < from) continue;
+		const seen = whileUp('Sun', at, e.partial_begin.time.date, e.partial_end.time.date);
 		found.push({
 			kind: 'solar-eclipse',
 			coveredPct: e.obscuration * 100,
+			begins: e.partial_begin.time.date,
 			peak: e.peak.time.date,
-			visible: [e.partial_begin, e.peak, e.partial_end].some((phase) => phase.altitude > 0),
+			ends: e.partial_end.time.date,
+			visible: seen !== null,
+			seen,
 			eyeSafety: true
 		});
 	}
@@ -109,31 +128,64 @@ function meteorPeaks(shower: MeteorShower, from: Date, to: Date, at: GeoPoint): 
 }
 
 /** The night whose best viewing moment falls closest to the peak. */
-export function bestNight(shower: Pick<MeteorShower, 'radiant'>, peak: Date, at: GeoPoint) {
+export function bestNight(shower: Pick<MeteorShower, 'radiant' | 'hourlyRate' | 'fadesPerDegree'>, peak: Date, at: GeoPoint) {
 	const options = [-1, 0, 1].flatMap((offset) => {
 		const date = addDays(nightOf(peak), offset);
-		const best = highestInDarkness(shower.radiant, date, at);
-		return best ? [{ date, ...best }] : [];
+		const best = bestHours(shower, peak, date, at);
+		return best ? [{ bestNight: date, ...best }] : [];
 	});
 	const distance = (option: { time: Date }) => Math.abs(option.time.getTime() - peak.getTime());
 	const closest = options.toSorted((a, b) => distance(a) - distance(b))[0];
 	if (!closest) throw new Error('No dark hours near the peak');
-	return {
-		bestNight: closest.date,
-		moonLit: position('Moon', at, closest.time).lit,
-		radiantAltitude: closest.altitude
-	};
+	const { time: _, ...result } = closest;
+	return result;
 }
 
-function highestInDarkness(radiant: MeteorShower['radiant'], date: string, at: GeoPoint) {
+/**
+ * How much of a meteor shower is left under moonlight, from 1 (no Moon) to about 0.17 (full Moon).
+ * A rule of thumb, not a measurement. A full Moon hides stars and meteors about two magnitudes
+ * brighter than the faintest seen in a dark sky, and showers lose roughly half per magnitude.
+ */
+export const leftByMoonlight = (lit: number, isUp: boolean) => (isUp ? 1 / (1 + 5 * lit * lit) : 1);
+
+/**
+ * How much of the peak rate is left at another time. Some showers fade in hours, so a peak during the
+ * day in India can leave little for either night.
+ */
+export const leftAwayFromPeak = (peak: Date, time: Date, fadesPerDegree = 0) =>
+	10 ** ((-fadesPerDegree * Math.abs(time.getTime() - peak.getTime())) / (365.25 * DAY / 360));
+
+/** When one night's darkness shows the most meteors. The published rate assumes a radiant straight overhead. */
+function bestHours(
+	{ radiant, hourlyRate, fadesPerDegree }: Pick<MeteorShower, 'radiant' | 'hourlyRate' | 'fadesPerDegree'>,
+	peak: Date,
+	date: string,
+	at: GeoPoint
+) {
 	const { darkFrom, darkUntil } = night(at, date);
 	if (!darkFrom || !darkUntil) return null;
 	const observer = observerAt(at);
-	let best = { time: darkFrom, altitude: -90 };
+	const moments: { time: Date; radiantAltitude: number; moonLit: number; moonUp: boolean; mostPerHour: number }[] = [];
 	for (let t = darkFrom.getTime(); t <= darkUntil.getTime(); t += 10 * MINUTE) {
 		const time = new Date(t);
 		const { altitude } = Horizon(new AstroTime(time), observer, radiant.ra / 15, radiant.dec);
-		if (altitude > best.altitude) best = { time, altitude };
+		const moon = position('Moon', at, time);
+		const moonUp = moon.altitude > 0;
+		const reach = Math.max(0, Math.sin((altitude * Math.PI) / 180));
+		moments.push({
+			time,
+			radiantAltitude: altitude,
+			moonLit: moon.lit,
+			moonUp,
+			mostPerHour: hourlyRate * reach * leftByMoonlight(moon.lit, moonUp) * leftAwayFromPeak(peak, time, fadesPerDegree)
+		});
 	}
-	return best;
+	const top = moments.reduce((a, b) => (b.mostPerHour > a.mostPerHour ? b : a));
+	// The unbroken stretch around the top moment that stays at least 60% as good.
+	const good = (i: number) => i in moments && moments[i]!.mostPerHour >= 0.6 * top.mostPerHour;
+	let first = moments.indexOf(top);
+	let last = first;
+	while (good(first - 1)) first--;
+	while (good(last + 1)) last++;
+	return { ...top, best: { from: moments[first]!.time, until: moments[last]!.time } };
 }

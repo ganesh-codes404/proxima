@@ -6,6 +6,10 @@ import type { MeteorShower } from '#lib/core/contracts.ts';
 // 2027 Meteor Shower Calendar, edited by Jürgen Rendtel.
 // Active range: worked out from the start and end dates in the same calendar.
 //
+// How fast a shower fades: Jenniskens 1994, Astronomy and Astrophysics 287, 990-1013, as listed by the
+// Dutch Meteor Society. The copy found has no usable figure for the other five, so they are left without
+// one and may be rated slightly too high when their peak falls in daytime.
+//
 // No dates are stored here. The sky engine calculates them for any year.
 // Check these values against the new IMO calendar once a year.
 const imo2027 = 'https://www.imo.net/meteor-shower-calendar-2027/';
@@ -18,6 +22,7 @@ export const meteorShowers: MeteorShower[] = [
 		activeSolarLongitudeJ2000: [276.4, 291.7],
 		radiant: { ra: 230, dec: 49 },
 		hourlyRate: 80,
+		fadesPerDegree: 1.8,
 		sourceUrl: imo2027
 	},
 	{
@@ -56,6 +61,7 @@ export const meteorShowers: MeteorShower[] = [
 		activeSolarLongitudeJ2000: [114.3, 150.7],
 		radiant: { ra: 48, dec: 58 },
 		hourlyRate: 110,
+		fadesPerDegree: 0.35,
 		sourceUrl: imo2027
 	},
 	{
@@ -83,6 +89,7 @@ export const meteorShowers: MeteorShower[] = [
 		activeSolarLongitudeJ2000: [251.7, 268],
 		radiant: { ra: 112, dec: 33 },
 		hourlyRate: 150,
+		fadesPerDegree: 0.59,
 		sourceUrl: imo2027
 	},
 	{
@@ -92,6 +99,7 @@ export const meteorShowers: MeteorShower[] = [
 		activeSolarLongitudeJ2000: [264.9, 274.1],
 		radiant: { ra: 217, dec: 76 },
 		hourlyRate: 10,
+		fadesPerDegree: 0.9,
 		sourceUrl: imo2027
 	}
 ];

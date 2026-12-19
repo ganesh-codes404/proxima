@@ -101,10 +101,10 @@ describe('meteor showers', () => {
 		expect(moonLit['eta-aquariids']).toBeLessThan(0.05);
 	});
 
-	test('the radiant height is the highest point reached in darkness', () => {
+	test('the radiant is near its highest point at the best moment', () => {
 		const geminids = ofKind(events2027, 'meteor-shower').find((e) => e.showerId === 'geminids')!;
 		// From Hyderabad it passes almost overhead: 90 - |33 - 17.4| is about 74 degrees.
-		expect(geminids.radiantAltitude).toBeGreaterThan(72);
+		expect(geminids.radiantAltitude).toBeGreaterThan(70);
 		expect(geminids.radiantAltitude).toBeLessThan(76);
 	});
 });
