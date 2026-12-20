@@ -27,7 +27,7 @@ export function mapStyle({ tilesUrl, lettersUrl }: MapProvider, glowUrl: string)
 		minzoom,
 		filter: ['in', ['get', 'class'], ['literal', classes]],
 		layout: { 'text-field': english, 'text-font': ['Noto Sans Regular'], 'text-size': size, 'text-max-width': 8, 'text-padding': 12, 'text-anchor': 'top', 'text-offset': [0, 0.5] },
-		paint: { 'text-color': '#d5daeb', 'text-halo-color': '#0a1330', 'text-halo-width': 1.5 }
+		paint: { 'text-color': '#d8d6d0', 'text-halo-color': '#0e0f10', 'text-halo-width': 1.5 }
 	});
 	return {
 		version: 8,
@@ -37,12 +37,12 @@ export function mapStyle({ tilesUrl, lettersUrl }: MapProvider, glowUrl: string)
 			glow: { type: 'image', url: glowUrl, coordinates: [[west, north], [east, north], [east, south], [west, south]] }
 		},
 		layers: [
-			{ id: 'land', type: 'background', paint: { 'background-color': '#0b1126' } },
+			{ id: 'land', type: 'background', paint: { 'background-color': '#0e0f10' } },
 			{ id: 'glow', type: 'raster', source: 'glow', paint: { 'raster-opacity': 0.8, 'raster-fade-duration': 0 } },
-			{ id: 'water', type: 'fill', source: 'map', 'source-layer': 'water', paint: { 'fill-color': '#16306a', 'fill-opacity': 0.85 } },
-			roads('main-roads', ['motorway', 'trunk', 'primary'], '#7c88b4', 1.2, 5),
-			roads('small-roads', ['secondary', 'tertiary'], '#4d598a', 0.8, 9),
-			roads('lanes', ['minor', 'service', 'track'], '#3b466f', 0.6, 12),
+			{ id: 'water', type: 'fill', source: 'map', 'source-layer': 'water', paint: { 'fill-color': '#1b2a44', 'fill-opacity': 0.85 } },
+			roads('main-roads', ['motorway', 'trunk', 'primary'], '#85888d', 1.2, 5),
+			roads('small-roads', ['secondary', 'tertiary'], '#55585e', 0.8, 9),
+			roads('lanes', ['minor', 'service', 'track'], '#3a3c42', 0.6, 12),
 			names('villages', ['village'], 12, 10),
 			names('towns', ['town'], 12.5, 8),
 			names('cities', ['city'], 14, 5)

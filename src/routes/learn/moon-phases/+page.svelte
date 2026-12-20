@@ -4,7 +4,7 @@
 	import { indiaDate } from '#lib/core/night.ts';
 	import Explainer from '#lib/learn/Explainer.svelte';
 	import { fullDate } from '#lib/tonight/words.ts';
-	import { litPath } from '#lib/ui/moon.ts';
+	import MoonFace from '#lib/ui/MoonFace.svelte';
 	import { place } from '#lib/ui/place.svelte.ts';
 
 	const CYCLE = 29.5;
@@ -51,18 +51,15 @@
 	{#snippet figure()}
 		<div class="views">
 			<div>
-				<svg viewBox="-120 -120 240 240" role="img" aria-label="The Moon as seen from India: {name}, {Math.round(lit * 100)}% lit">
-					<circle r="80" fill="#202a4e" />
-					<path d={litPath(80, lit)} fill="#f4efe4" transform={growing ? undefined : 'scale(-1 1)'} />
-				</svg>
+				<MoonFace {lit} {growing} label="The Moon as seen from India: {name}, {Math.round(lit * 100)}% lit" />
 				<p>From Earth</p>
 			</div>
 			<div>
 				<svg viewBox="0 0 300 240" role="img" aria-label="From above: the Moon circles Earth, and the half facing the Sun is always lit.">
-					<circle cx="150" cy="120" r="95" fill="none" stroke="#b3bbd3" stroke-dasharray="3 6" />
+					<circle cx="150" cy="120" r="95" fill="none" stroke="#94979c" stroke-dasharray="3 6" />
 					{#each [60, 120, 180] as y (y)}<path d="M296 {y}h-26m7 -5l-7 5l7 5" fill="none" stroke="#ffe7b0" stroke-width="2" />{/each}
-					<circle cx="150" cy="120" r="20" fill="#24376f" /><path d="M150 100a20 20 0 0 1 0 40z" fill="#6d8fd8" />
-					<g transform="translate({spot.x} {spot.y})"><circle r="13" fill="#3a466f" /><path d="M0 -13a13 13 0 0 1 0 26z" fill="#f4efe4" /></g>
+					<circle cx="150" cy="120" r="20" fill="#23252b" /><path d="M150 100a20 20 0 0 1 0 40z" fill="#8fb0f0" />
+					<g transform="translate({spot.x} {spot.y})"><circle r="13" fill="#34363b" /><path d="M0 -13a13 13 0 0 1 0 26z" fill="#eeebe4" /></g>
 				</svg>
 				<p>From above, with sunlight from the right</p>
 			</div>
@@ -134,6 +131,6 @@
 		width: 100%;
 		height: 2.75rem;
 		margin: 0;
-		accent-color: var(--amber);
+		accent-color: var(--accent);
 	}
 </style>

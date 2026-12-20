@@ -1,11 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import { meteorShowers } from '#content/meteor-showers.ts';
 	import { months, nextGood, yearAhead } from '#lib/coming-up/calendar.ts';
 	import { CLEAR_NIGHTS_SOURCE, loadClearNights, type ClearNights } from '#lib/coming-up/clear-nights.ts';
 	import * as words from '#lib/coming-up/words.ts';
 	import { indiaDate } from '#lib/core/night.ts';
 	import EventRow from '#lib/ui/EventRow.svelte';
 	import Header from '#lib/ui/Header.svelte';
+	import SkyPanel from '#lib/ui/SkyPanel.svelte';
 	import MoonStrip from '#lib/ui/MoonStrip.svelte';
 	import { place } from '#lib/ui/place.svelte.ts';
 
@@ -28,6 +30,10 @@
 	});
 	const calendar = $derived(entries && months(entries, new Date()));
 	const best = $derived(entries && nextGood(entries));
+	// The sky for that night, at the middle of the best hours.
+	const shower = $derived(best?.event.kind === 'meteor-shower' ? meteorShowers.find(({ id }) => best.event.kind === 'meteor-shower' && id === best.event.showerId) : undefined);
+	const bestTime = $derived(best ? new Date((best.from.getTime() + best.until.getTime()) / 2) : null);
+	const gaze = { ids: ['radiant', 'Moon'] };
 </script>
 
 <svelte:head>
@@ -35,8 +41,18 @@
 	<meta name="description" content="Meteor showers, eclipses and Moon phases for the next 12 months, rated for your Indian town." />
 </svelte:head>
 
-<div class="dusk">
+{#if best && bestTime}
+	<SkyPanel city={place.city} time={bestTime} things={[]} {gaze} cloudPct={null} haze={null} radiant={shower?.radiant}>
+		<Header />
+		<div class="lead-in">
+			<h1>{best.rating === 'worth-it' ? 'Plan for' : 'Maybe'} <span class="outline">{words.inSentence(best.event)}.</span></h1>
+			<p class="when">{words.whenToLook(best)}.</p>
+		</div>
+	</SkyPanel>
+{:else}
 	<Header />
+{/if}
+<div>
 	<main class="page">
 		{#if !calendar || !entries}
 			<h1>What is worth waiting for?</h1>
@@ -44,11 +60,9 @@
 			<noscript><p>Cosmos works out the sky in your browser, so it needs JavaScript.</p></noscript>
 		{:else}
 			{#if best}
-				<h1>{best.rating === 'worth-it' ? 'Plan for' : 'Maybe'}
-					{words.inSentence(best.event)}.</h1>
-				<p class="lead">{words.whenToLook(best)}.</p>
 				<p class="quiet">
 					{best.rating === 'worth-it' ? `It is the next event worth planning for from ${town}.` : `No shower or eclipse in the next 12 months is a sure thing from ${town}. This is the next that might be worth it.`}
+					{#if shower}The sky above is right for that night. The meteors are drawn, and come far more often than real ones.{/if}
 				</p>
 			{:else}
 				<h1>A quiet year ahead.</h1>
@@ -100,31 +114,45 @@
 </div>
 
 <style>
-	.dusk {
-		background: linear-gradient(#0d1738, var(--ground) 40rem);
+	.lead-in {
+		width: 100%;
+		max-width: 46rem;
+		margin: 0 auto;
+		padding: 0.35rem 1.25rem 0;
+		text-shadow: 0 0 18px rgb(5 7 12 / 0.75);
+	}
+	h1 .outline {
+		text-shadow: none;
+	}
+	.lead-in .when {
+		margin-top: 0.6rem;
+		font-size: 0.9375rem;
 	}
 	.lead {
 		margin-top: 0.6rem;
 		font-size: 1.1875rem;
 	}
-	.lead + .quiet {
-		margin-top: 0.3rem;
-	}
 	.asks {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.5rem 1.5rem;
-		margin-top: 0.75rem;
+		gap: 0 1.5rem;
+		margin-top: 0.5rem;
+	}
+	.asks a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
 	}
 	.key {
-		margin-top: 2.25rem;
+		margin-top: 1.5rem;
 	}
 	section {
 		margin-top: 2.75rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--line);
 	}
 	h2 {
-		margin-bottom: 0.6rem;
-		font-size: 1.625rem;
+		margin-bottom: 0.9rem;
 	}
 	section > p + p {
 		margin-top: 0.6rem;

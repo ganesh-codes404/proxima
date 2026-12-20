@@ -1,22 +1,29 @@
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
+	import band from '#content/art/milky-way-heart.webp';
 	import type { HourWeather, Result } from '#lib/core/contracts.ts';
 	import { roundPoint } from '#lib/core/location.ts';
 	import { addDays, nightOf } from '#lib/core/night.ts';
 	import { night as nightAt, tonight } from '#lib/sky/engine.ts';
 	import { eveningOf, planetHours, planets, whatToSee, type ThingToSee } from '#lib/tonight/looking.ts';
 	import * as words from '#lib/tonight/words.ts';
-	import { nextGood, yearAhead } from '#lib/coming-up/calendar.ts';
+	import { nextGood, nextMilkyWay, yearAhead } from '#lib/coming-up/calendar.ts';
 	import { loadClearNights, type ClearNights } from '#lib/coming-up/clear-nights.ts';
 	import { dayOnly, inSentence } from '#lib/coming-up/words.ts';
+	import { isApp } from '#lib/app.ts';
+	import { closerTo, worldFor } from '#lib/closer/worlds.ts';
+	import { litAt } from '#lib/coming-up/calendar.ts';
+	import GlobeThumb from '#lib/ui/GlobeThumb.svelte';
 	import Header from '#lib/ui/Header.svelte';
+	import MoonFace from '#lib/ui/MoonFace.svelte';
 	import { place } from '#lib/ui/place.svelte.ts';
 	import SkyPanel, { type Gaze } from '#lib/ui/SkyPanel.svelte';
 	import TimeSlider from '#lib/ui/TimeSlider.svelte';
 	import { judge, viewingHours } from '#lib/verdict/verdict.ts';
 	import { createWeatherProvider } from '#lib/weather/client.ts';
+	import { createPhoneWeatherProvider } from '#lib/weather/on-phone.ts';
 
-	const weatherProvider = createWeatherProvider();
+	const weatherProvider = isApp ? createPhoneWeatherProvider() : createWeatherProvider();
 	const ASK_AGAIN_AFTER = 3_600_000;
 
 	const city = $derived(place.city);
@@ -28,6 +35,7 @@
 	let askedAt = 0;
 	let askedFor = '';
 
+	const addHours = (date: string, hours: number) => new Date(Date.parse(`${date}T15:00:00Z`) + hours * 3_600_000);
 	const firstNight = $derived(now && tonight(city.at, now));
 	const hours = $derived(weather?.ok ? weather.data : []);
 	const week = $derived.by(() => {
@@ -35,7 +43,7 @@
 		const time = now;
 		return Array.from({ length: 7 }, (_, i) => {
 			const night = i ? nightAt(city.at, addDays(firstNight.date, i)) : firstNight;
-			return { night, date: night.date, isTonight: i === 0, outlook: judge(night, hours, time) };
+			return { night, date: night.date, isTonight: i === 0, outlook: judge(night, hours, time), growing: litAt(addHours(night.date, 1)) > litAt(addHours(night.date, 0)) };
 		});
 	});
 	const shown = $derived(week.find(({ date }) => date === chosenDate) ?? week[0]);
@@ -44,6 +52,7 @@
 	const planetTimes = $derived(shown ? planets.map((planet) => ({ planet, up: planetHours(planet, city.at, shown.night) })) : []);
 	const evening = $derived(shown && now && eveningOf(shown.night, best, now));
 	const things = $derived(evening ? whatToSee(city.at, evening) : []);
+	const headline = $derived(shown ? words.headlineParts(shown.outlook, things, shown) : []);
 	const seen = $derived(evening && words.conditions(hours, evening));
 
 	const time = $derived.by(() => {
@@ -76,6 +85,7 @@
 		void askWeather();
 	}
 	function chooseNight(date: string) {
+		stop();
 		chosenDate = date;
 		chosenTime = chosenGaze = null;
 	}
@@ -103,8 +113,36 @@
 	const today = $derived(firstNight?.date);
 	const nextEvent = $derived(today && records ? nextGood(yearAhead(city.at, new Date(), records)) : null);
 
+	// Playing runs from now, or from sunset, to sunrise in about half a minute.
+	let playing = $state(false);
+	let playFrame = 0;
+	function stop() {
+		playing = false;
+		cancelAnimationFrame(playFrame);
+	}
+	function play() {
+		if (playing) return stop();
+		if (!shown?.night.sunset || !shown.night.sunrise || !time) return;
+		const [from, until] = [shown.night.sunset.getTime(), shown.night.sunrise.getTime()];
+		let at = time.getTime() > until - 1_800_000 ? from : Math.max(from, time.getTime());
+		playing = true;
+		let before = performance.now();
+		const step = (now: number) => {
+			at += (Math.min(60, now - before) / 28_000) * (until - from);
+			before = now;
+			chosenTime = new Date(Math.min(at, until));
+			if (at >= until) stop();
+			else playFrame = requestAnimationFrame(step);
+		};
+		playFrame = requestAnimationFrame(step);
+	}
+	onMount(() => stop);
+
+	const galaxyNight = $derived(today ? nextMilkyWay(city.at, new Date()) : null);
+
 	let top: HTMLElement;
 	async function findInSky(thing: ThingToSee) {
+		stop();
 		chosenTime = thing.time;
 		chosenGaze = { ids: [thing.id] };
 		await tick();
@@ -120,7 +158,7 @@
 <svelte:head>
 	<title>Cosmos: is tonight worth it?</title>
 	<meta name="description" content="Find out if tonight's sky over your Indian town is worth stepping out for, and what to look for." />
-	<meta name="theme-color" content="#070d22" />
+	<meta name="theme-color" content="#0e0f10" />
 </svelte:head>
 
 <div class="top" bind:this={top} tabindex="-1">
@@ -131,6 +169,7 @@
 		gaze={chosenGaze ?? opening}
 		cloudPct={thisHour?.cloudPct ?? null}
 		haze={thisHour?.haze ?? null}
+		opening
 	>
 		<Header />
 		<div class="answer">
@@ -142,7 +181,7 @@
 				<h1>Is {shown.isTonight ? 'tonight' : words.weekday(shown.date)} worth it?</h1>
 				<p role="status">Checking the clouds over {city.name}…</p>
 			{:else}
-				<h1>{words.headline(shown.outlook, things, shown)}</h1>
+				<h1>{headline[0]} {#if headline[1]}<span class="outline">{headline[1]}</span>{/if}</h1>
 				<p role="status">
 					{#if shown.outlook.known && best}
 						{words.bestHours(best, now!)}
@@ -156,20 +195,34 @@
 				</p>
 			{/if}
 		</div>
+		{#snippet tools()}
+			{#if shown && time}
+				<TimeSlider
+					night={shown.night}
+					{time}
+					weather={hours}
+					{playing}
+					onplay={play}
+					onchange={(next) => {
+						stop();
+						chosenTime = next;
+					}}
+				/>
+			{/if}
+		{/snippet}
 	</SkyPanel>
 </div>
 
 <main>
 	{#if shown && time && now}
-		<TimeSlider night={shown.night} {time} weather={hours} onchange={(next) => (chosenTime = next)} />
-
 		<fieldset class="nights">
 			<legend>Choose a night</legend>
 			<div>
-				{#each week as { date, isTonight, outlook } (date)}
-					<label>
+				{#each week as { date, isTonight, outlook, night, growing } (date)}
+					<label class={outlook.known ? outlook.verdict : ''}>
 						<input type="radio" name="night" value={date} checked={date === shown.date} onchange={() => chooseNight(date)} />
 						<span>{isTonight ? 'Tonight' : words.weekday(date, 'short')}</span>
+						<i><MoonFace lit={night.moonLit} {growing} /></i>
 						<small>{outlook.known ? words.verdictWord[outlook.verdict] : weather ? 'Unknown' : '…'}</small>
 					</label>
 				{/each}
@@ -232,11 +285,15 @@
 					{#each things as thing (thing.id)}
 						<li>
 							<h3>{thing.name}</h3>
-							<p class="where">Around {words.roughly(thing.time)}, {words.whereabouts(thing)}</p>
-							<p>{thing.what} {thing.find}</p>
-							<button type="button" class="text-button" aria-label="Show {thing.name} in the sky" onclick={() => findInSky(thing)}>
-								Show in the sky
-							</button>
+							<p class="when">{words.roughly(thing.time)}, {words.whereabouts(thing)}</p>
+							<p class="about">{thing.what} {thing.find}</p>
+							<p class="actions">
+								<button type="button" class="text-button" aria-label="Show {thing.name} in the sky" onclick={() => findInSky(thing)}>
+									Show in the sky
+								</button>
+								{#if closerTo(thing.id)}<a href={closerTo(thing.id)}>{thing.id === 'orion' ? 'See the nebula inside it' : 'See it up close'}</a>{/if}
+							</p>
+							{#if worldFor(thing.id)}<a class="globe" href={closerTo(thing.id)} tabindex="-1" aria-hidden="true"><GlobeThumb world={worldFor(thing.id)!} {city} time={thing.time} /></a>{/if}
 						</li>
 					{/each}
 				</ul>
@@ -263,6 +320,16 @@
 			<p><a href="/learn/moon-phases">Why does the Moon change shape?</a></p>
 		</section>
 
+		{#if galaxyNight}
+			<section class="galaxy">
+				<a href="/learn/milky-way">
+					<img src={band} alt="" loading="lazy" />
+					<span class="display">The heart of the galaxy rises {dayOnly(galaxyNight)}</span>
+					<span class="quiet">See the Milky Way as it will look that night</span>
+				</a>
+			</section>
+		{/if}
+
 		{#if nextEvent}
 			<section>
 				<h2>Coming up</h2>
@@ -276,11 +343,11 @@
 
 		<footer>
 			<p>
-				The sky is worked out on your device for {city.name} on {words.fullDate(shown.date)}. The Moon and planets are drawn larger than they look,
-				and the boulders are only a drawing. From a bright city street you will see fewer stars than this.
+				The sky is worked out on your device for {city.name} on {words.fullDate(shown.date)}. The Moon and planets are drawn larger than they look, and the
+				Milky Way brighter, closer to what a camera sees than what eyes do. The boulders, the shapes of the clouds and the city's lights are only drawings.
 			</p>
 			<p>
-				Stars: <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>. Towns: <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+				Milky Way and Moon: <a href="https://svs.gsfc.nasa.gov/4851">NASA's Scientific Visualization Studio</a>, with star data from ESA/Gaia/DPAC. Stars: <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>. Towns: <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
 			</p>
 		</footer>
 	{/if}
@@ -293,67 +360,84 @@
 	.answer,
 	main {
 		width: 100%;
-		max-width: 44rem;
+		max-width: 46rem;
 		margin: 0 auto;
 		padding-inline: 1.25rem;
 	}
 	.answer {
-		text-shadow: 0 0 14px #070d22, 0 0 4px #070d22;
+		padding-top: 0.35rem;
+		text-shadow: 0 0 18px rgb(5 7 12 / 0.75);
 	}
-	h1 {
-		max-width: 15em;
-		margin-top: 0.25rem;
-		font-size: clamp(2.1rem, 1.4rem + 3.2vw, 3.25rem);
-		line-height: 1.08;
+	h1 span {
+		display: block;
+		margin-top: 0.08em;
+		font-size: 0.6em;
+		text-shadow: none;
 	}
 	.answer p {
-		margin-top: 0.5rem;
-		font-size: 1.1875rem;
+		margin-top: 0.6rem;
+		font: 400 0.9375rem/1.4 var(--numbers);
+	}
+	/* Beside the sky on wide screens, above it on phones. */
+	@media (min-width: 64rem) {
+		.answer {
+			max-width: 80rem;
+		}
 	}
 	main {
-		padding-block: 1rem 3rem;
+		padding-block: 1.25rem 3rem;
 	}
 	section {
-		margin-top: 2.75rem;
+		margin-top: 3.25rem;
+		padding-top: 1.1rem;
+		border-top: 1px solid var(--line);
 	}
 	h2 {
-		margin-bottom: 0.6rem;
-		font-size: 1.625rem;
-	}
-	h3 {
-		font-size: 1.25rem;
+		margin-bottom: 0.8rem;
 	}
 	section > p + p {
 		margin-top: 0.4rem;
 	}
-	.where,
 	footer {
 		color: var(--quiet);
 	}
 	.nights {
 		min-width: 0;
-		margin: 1.75rem 0 0;
+		margin: 0;
 		padding: 0;
 		border: 0;
 	}
 	.nights legend {
-		padding: 0;
+		padding: 0 0 0.5rem;
 		color: var(--quiet);
+		font-size: 0.9375rem;
 	}
 	.nights div {
-		display: flex;
+		display: grid;
+		grid-template-columns: repeat(7, minmax(4.9rem, 1fr));
 		margin-inline: -1.25rem;
-		padding: 0.4rem 1.25rem;
+		padding: 2px 1.25rem;
 		overflow-x: auto;
 		scrollbar-width: none;
 	}
 	.nights label {
 		position: relative;
-		flex: 1 0 4.6rem;
-		padding: 0.35rem 0.25rem 0.5rem;
-		border-bottom: 2px solid var(--line);
-		text-align: center;
+		display: grid;
+		justify-items: center;
+		gap: 0.45rem;
+		padding: 0.7rem 0.25rem 0.75rem;
+		border: 1px solid var(--line-soft);
+		border-left-width: 0;
+		color: var(--quiet);
+		font-size: 0.9375rem;
+		line-height: 1.2;
 		cursor: pointer;
+	}
+	.nights label:first-child {
+		border-left-width: 1px;
+	}
+	.nights i {
+		width: 1.9rem;
 	}
 	.nights input {
 		position: absolute;
@@ -364,66 +448,126 @@
 		opacity: 0;
 		cursor: pointer;
 	}
-	.nights span,
 	.nights small {
-		display: block;
-		line-height: 1.35;
+		font-size: 0.8125rem;
 	}
-	.nights small {
-		color: var(--quiet);
-		font-size: 0.875rem;
-	}
-	.nights label:has(:checked) {
-		border-color: var(--amber);
-	}
-	.nights label:has(:checked) span {
+	.nights .worth-it small {
+		color: var(--text);
 		font-weight: 600;
 	}
+	.nights label:has(:checked) {
+		color: var(--text);
+		background: var(--accent-soft);
+		box-shadow: inset 0 0 0 1px var(--accent);
+	}
 	.nights label:has(:focus-visible) {
-		outline: 3px solid var(--amber);
-		outline-offset: -3px;
-		border-radius: 6px;
+		outline: 2px solid var(--accent-ink);
+		outline-offset: -4px;
 	}
 	dl {
 		margin: 0.9rem 0;
 	}
 	dl div {
 		display: flex;
+		align-items: baseline;
 		justify-content: space-between;
 		gap: 1rem;
-		padding: 0.5rem 0;
-		border-bottom: 1px solid var(--line);
+		padding: 0.6rem 0;
+		border-bottom: 1px solid var(--line-soft);
 	}
 	dt {
 		color: var(--quiet);
 	}
 	dd {
 		margin: 0;
+		font-size: 0.9375rem;
 		text-align: right;
-		font-variant-numeric: tabular-nums;
 	}
 	summary {
 		min-height: 2.75rem;
 		padding-top: 0.6rem;
-		color: var(--amber);
+		color: var(--accent-ink);
 		cursor: pointer;
 	}
 	.things {
-		margin: 0;
+		margin: 1.4rem 0 0;
 		padding: 0;
 		list-style: none;
 	}
 	.more {
 		margin-top: 1.25rem;
 	}
-	.things li + li {
-		margin-top: 1.5rem;
+	.things li {
+		position: relative;
+		padding: 1.1rem 0 0.7rem;
+		border-top: 1px solid var(--line-soft);
+	}
+	.things li:first-child {
+		padding-top: 0;
+		border: 0;
+	}
+	.when {
+		margin: 0.15rem 0 0.4rem;
+		color: var(--quiet);
+		font-size: 0.875rem;
+	}
+	.about {
+		max-width: 34rem;
+	}
+	.globe {
+		position: absolute;
+		top: 0.4rem;
+		right: 0;
+	}
+	.things li:has(.globe) > :is(h3, .when, .about) {
+		margin-right: 6.2rem;
+	}
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0 1.5rem;
+	}
+	.actions a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 2.75rem;
+	}
+	.galaxy {
+		padding: 0;
+		border: 0;
+	}
+	.galaxy a {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
+		gap: 0.6rem;
+		min-height: 27rem;
+		margin-inline: -1.25rem;
+		padding: 1.25rem;
+		overflow: hidden;
+		color: var(--text);
+		text-decoration: none;
+		text-shadow: 0 0 16px #000;
+	}
+	.galaxy img {
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		mask-image: linear-gradient(transparent, #000 22%, #000 70%, rgb(0 0 0 / 0.35));
+	}
+	.galaxy .display {
+		max-width: 9em;
+		font-size: clamp(2.9rem, 1.9rem + 4vw, 4.5rem);
 	}
 	footer {
 		margin-top: 3rem;
 		padding-top: 1.25rem;
 		border-top: 1px solid var(--line);
-		font-size: 0.9375rem;
+		font-size: 0.875rem;
 	}
 	footer p + p {
 		margin-top: 0.6rem;

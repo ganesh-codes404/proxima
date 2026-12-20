@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import { isApp } from '#lib/app.ts';
 	import { rememberedCity } from '#lib/towns.ts';
 	import { place } from '#lib/ui/place.svelte.ts';
 	import '../app.css';
@@ -15,6 +16,8 @@
 	const isHere = (path: string) => (path === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(path));
 
 	onMount(() => {
+		// iOS can reload an app left in the background. The app's files always start from the first screen, so go there.
+		if (isApp && location.pathname !== '/') location.replace('/');
 		place.city = rememberedCity() ?? place.city;
 		const tick = () => {
 			if (!document.hidden) place.now = new Date();
@@ -40,26 +43,39 @@
 <style>
 	nav {
 		position: fixed;
-		z-index: 1;
+		z-index: 4;
 		inset: auto 0 0;
 		display: flex;
 		justify-content: center;
 		padding-bottom: env(safe-area-inset-bottom);
-		border-top: 1px solid var(--line);
+		border-top: 1px solid var(--line-soft);
 		background: var(--ground);
 	}
 	a {
+		position: relative;
 		flex: 0 1 8rem;
 		display: grid;
 		place-items: center;
-		min-height: 3.25rem;
+		min-height: 3.4rem;
 		color: var(--quiet);
+		font-size: 0.875rem;
+		font-weight: 500;
 		text-decoration: none;
+	}
+	a::after {
+		content: '';
+		position: absolute;
+		inset: -1px 18% auto;
+		height: 2px;
+		background: var(--accent);
+		transform: scaleX(0);
+		transition: transform 0.45s var(--ease);
 	}
 	a[aria-current] {
 		color: var(--text);
-		font-weight: 600;
-		box-shadow: inset 0 2px var(--amber);
+	}
+	a[aria-current]::after {
+		transform: none;
 	}
 	a:focus-visible {
 		outline-offset: -4px;
@@ -68,7 +84,7 @@
 	@media (min-width: 48rem) {
 		nav {
 			position: absolute;
-			inset: 0.5rem auto auto 50%;
+			inset: 0.75rem auto auto 50%;
 			padding: 0;
 			border: 0;
 			background: none;
@@ -79,8 +95,13 @@
 			min-height: 2.75rem;
 			padding: 0 0.9rem;
 		}
-		a[aria-current] {
-			box-shadow: inset 0 -2px var(--amber);
+		a::after {
+			inset: auto 0.9rem 0.3rem;
+		}
+	}
+	@media (prefers-reduced-motion: reduce) {
+		a::after {
+			transition: none;
 		}
 	}
 </style>

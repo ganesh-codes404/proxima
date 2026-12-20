@@ -15,14 +15,17 @@
     "dev": "node scripts/dev.mjs",
     "build": "vite build && node scripts/check-build.mjs",
     "preview": "npm run build && wrangler dev",
+    "iphone": "npm run build && cap sync ios && cap open ios",
     "check": "svelte-kit sync && svelte-check --fail-on-warnings && tsc -p worker",
     "test": "vitest run",
     "content": "node scripts/build-content.mjs",
     "clear-nights": "node scripts/build-clear-nights.mjs",
     "sky-glow": "node scripts/build-sky-glow.mjs",
+    "sky-art": "node scripts/build-sky-art.mjs",
     "fixtures": "node scripts/fetch-jpl.mjs"
   },
   "devDependencies": {
+    "@capacitor/cli": "9.2.0",
     "@cloudflare/workers-types": "5.20261217.1",
     "@sveltejs/adapter-static": "4.0.1",
     "@sveltejs/kit": "3.5.3",
@@ -37,8 +40,14 @@
     "wrangler": "4.176.0"
   },
   "dependencies": {
+    "@capacitor/core": "9.2.0",
+    "@capacitor/haptics": "9.0.0",
+    "@capacitor/ios": "9.2.0",
     "@fontsource-variable/anek-latin": "5.3.1",
+    "@fontsource-variable/archivo": "5.3.1",
     "@fontsource-variable/eczar": "5.3.1",
+    "@fontsource/ibm-plex-mono": "5.3.2",
+    "@fontsource/ibm-plex-sans": "5.3.1",
     "astronomy-engine": "2.1.19",
     "maplibre-gl": "6.22.0"
   },

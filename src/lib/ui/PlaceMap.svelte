@@ -100,7 +100,7 @@
 	.map {
 		position: relative;
 		height: 100%;
-		background: #0b1126;
+		background: #0e0f10;
 	}
 	.box {
 		position: absolute;
@@ -120,7 +120,7 @@
 		right: 0;
 		bottom: var(--credit-up, 0);
 		padding: 0.15rem 0.5rem;
-		background: rgb(11 15 28 / 0.75);
+		background: rgb(14 15 16 / 0.75);
 		color: var(--quiet);
 		font-size: 0.8125rem;
 	}
@@ -154,10 +154,9 @@
 		min-width: 1.75rem;
 		padding: 0.1rem 0.5rem;
 		border: 2px solid var(--ground);
-		border-radius: 1rem;
-		background: var(--amber);
-		color: var(--ground);
-		font: 600 1rem/1.4 'Anek Latin Variable', system-ui, sans-serif;
+		background: var(--accent);
+		color: #fff;
+		font: 500 0.9375rem/1.5 var(--numbers);
 		text-align: center;
 	}
 	.box :global(.pin.chosen) {
@@ -165,6 +164,7 @@
 	}
 	.box :global(.pin.chosen span) {
 		background: var(--text);
-		outline: 3px solid var(--amber);
+		color: var(--ground);
+		outline: 3px solid var(--accent);
 	}
 </style>

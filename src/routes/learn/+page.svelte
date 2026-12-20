@@ -1,4 +1,5 @@
 <script lang="ts">
+	import heart from '#content/art/milky-way-heart.webp';
 	import { topics } from '#lib/learn/topics.ts';
 	import Header from '#lib/ui/Header.svelte';
 </script>
@@ -8,9 +9,12 @@
 	<meta name="description" content="Five short answers for anyone who looks up and wonders. No astronomy knowledge needed." />
 </svelte:head>
 
-<Header />
+<div class="sky">
+	<img src={heart} alt="" />
+	<Header />
+	<h1>Five questions <span class="outline">people ask under the stars.</span></h1>
+</div>
 <main class="page">
-	<h1>Five questions people ask under the stars.</h1>
 	<ul>
 		{#each topics as { slug, question, answer } (slug)}
 			<li>
@@ -22,20 +26,48 @@
 </main>
 
 <style>
+	.sky {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		height: min(72svh, 44rem);
+		overflow: hidden;
+	}
+	img {
+		position: absolute;
+		z-index: -1;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		mask-image: linear-gradient(#000 60%, transparent);
+	}
+	h1 {
+		width: 100%;
+		max-width: 46rem;
+		margin: 0 auto;
+		padding: 0 1.25rem;
+		text-shadow: 0 0 20px rgb(0 0 0 / 0.8);
+	}
+	h1 .outline {
+		text-shadow: none;
+	}
 	ul {
-		margin: 2.25rem 0 0;
+		margin: 0;
 		padding: 0;
 		list-style: none;
 	}
-	li + li {
-		margin-top: 1.9rem;
+	li {
+		padding: 1.2rem 0 1.4rem;
+		border-top: 1px solid var(--line);
 	}
 	h2 {
-		font-size: 1.5rem;
+		margin-bottom: 0.5rem;
 	}
 	h2 a {
-		display: inline-block;
-		padding: 0.25rem 0;
-		text-decoration-thickness: 1px;
+		display: block;
+		padding: 0.4rem 0;
+		text-decoration: none;
 	}
 </style>

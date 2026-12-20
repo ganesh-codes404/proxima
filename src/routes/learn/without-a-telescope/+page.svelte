@@ -26,18 +26,18 @@
 			{#each ['Your eyes', 'Steady binoculars', 'A small telescope'] as label, i (label)}
 				<div>
 					<svg viewBox="-100 -100 200 200" aria-hidden="true">
-						<circle r="98" fill="#0d1738" stroke="#2a3352" />
+						<circle r="98" fill="#14161d" stroke="#34363b" />
 						{#if i === 0}
 							<circle r="11" fill="#ffeccb" opacity="0.15" /><circle r="4" fill="#ffeccb" />
 						{:else if i === 1}
 							<circle r="6" fill="#ffeccb" />
-							{#each moons as x (x)}<circle cx={x * 0.55} cy={x * 0.12} r="1.6" fill="#f4efe4" />{/each}
+							{#each moons as x (x)}<circle cx={x * 0.55} cy={x * 0.12} r="1.6" fill="#eeebe4" />{/each}
 						{:else}
 							<clipPath id="disc"><ellipse rx="25" ry="23.5" /></clipPath>
 							<g transform="rotate(12)">
 								<ellipse rx="25" ry="23.5" fill="#f3dfbf" />
 								<g clip-path="url(#disc)" fill="#b98a63"><rect x="-26" y="-11" width="52" height="5" /><rect x="-26" y="5" width="52" height="6" /></g>
-								{#each moons as x (x)}<circle cx={x} r="2.4" fill="#f4efe4" />{/each}
+								{#each moons as x (x)}<circle cx={x} r="2.4" fill="#eeebe4" />{/each}
 							</g>
 						{/if}
 					</svg>

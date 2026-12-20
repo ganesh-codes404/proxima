@@ -33,21 +33,27 @@
 </article>
 
 <style>
-	h3 {
-		font-size: 1.25rem;
-	}
 	article {
 		display: grid;
 		grid-template-columns: 1fr auto;
 		gap: 0.15rem 1rem;
-		margin-top: 1.5rem;
+		margin-top: 1.1rem;
+		padding-top: 1rem;
+		border-top: 1px solid var(--line-soft);
 	}
 	article > :not(h3, .rating) {
 		grid-column: 1 / -1;
 	}
 	.rating {
 		align-self: baseline;
-		font-weight: 600;
+		padding: 0.15rem 0.5rem;
+		border: 1px solid var(--line);
+		font: 500 0.75rem var(--numbers);
+	}
+	.worth-it .rating {
+		border-color: var(--text);
+		background: var(--text);
+		color: var(--ground);
 	}
 	.skip h3,
 	.skip .rating {
@@ -55,12 +61,13 @@
 		font-weight: 400;
 	}
 	.when {
-		font-variant-numeric: tabular-nums;
+		color: var(--quiet);
+		font-size: 0.875rem;
 	}
 	.warning {
 		margin: 0.5rem 0;
 		padding-left: 1rem;
-		border-left: 3px solid #e58b73;
+		border-left: 3px solid var(--warn);
 	}
 	.links {
 		display: flex;

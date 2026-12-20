@@ -173,7 +173,7 @@
 		margin-top: 0.5rem;
 	}
 	.verdict {
-		font: 500 1.375rem/1.3 var(--headline);
+		font: 500 1.375rem/1.3 var(--body);
 	}
 	dl {
 		margin: 0 0 0.75rem;

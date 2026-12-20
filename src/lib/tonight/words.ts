@@ -36,6 +36,12 @@ export const whereabouts = ({ altitude, azimuth }: { altitude: number; azimuth: 
 export type NightName = { date: string; isTonight: boolean };
 export const verdictWord = { 'worth-it': 'Worth it', maybe: 'Maybe', skip: 'Skip' } as const;
 
+/** The answer in two parts: the verdict, and what it is for. */
+export function headlineParts(outlook: Outlook, things: ThingToSee[], night: NightName): [string, string?] {
+	const [verdict, what] = headline(outlook, things, night).split(', for ');
+	return what ? [`${verdict},`, `for ${what}`] : [verdict!];
+}
+
 export function headline(outlook: Outlook, things: ThingToSee[], { date, isTonight }: NightName): string {
 	const when = isTonight ? 'tonight' : `on ${weekday(date)}`;
 	if (!outlook.known) {

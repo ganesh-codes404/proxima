@@ -49,3 +49,13 @@ const direction = ([n, e, up]: [number, number, number]): Direction => ({
 	altitude: Math.atan2(up, Math.hypot(n, e)) / RAD,
 	azimuth: (Math.atan2(e, n) / RAD + 360) % 360
 });
+
+/** The direction a given angle away from `from`, setting off at `bearing` degrees clockwise from straight up. */
+export function awayFrom(from: Direction, bearing: number, degrees: number): Direction {
+	const [n, e, up] = unit(from);
+	const ahead = unit({ altitude: from.altitude + 90, azimuth: from.azimuth });
+	const side: [number, number, number] = [-Math.sin(from.azimuth * RAD), Math.cos(from.azimuth * RAD), 0];
+	const [c, s, cb, sb] = [Math.cos(degrees * RAD), Math.sin(degrees * RAD), Math.cos(bearing * RAD), Math.sin(bearing * RAD)];
+	const [a, b, d] = [n, e, up].map((value, i) => value * c + (ahead[i]! * cb + side[i]! * sb) * s) as [number, number, number];
+	return direction([a, b, d]);
+}

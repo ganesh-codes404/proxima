@@ -2,8 +2,8 @@
 	import type { HourWeather, Night } from '#lib/core/contracts.ts';
 	import { clock, hazeWord } from '#lib/tonight/words.ts';
 
-	type Props = { night: Night; time: Date; weather: HourWeather[]; onchange: (time: Date) => void };
-	let { night, time, weather, onchange }: Props = $props();
+	type Props = { night: Night; time: Date; weather: HourWeather[]; onchange: (time: Date) => void; playing: boolean; onplay: () => void };
+	let { night, time, weather, onchange, playing, onplay }: Props = $props();
 
 	const STEP = 600_000;
 	const from = $derived(Math.ceil(night.sunset!.getTime() / STEP) * STEP);
@@ -27,14 +27,20 @@
 		for (let at = from; at <= until; at += 1_800_000) {
 			const hour = hourAt(at);
 			if (!hour) return null;
-			stops.push(`color-mix(in oklab, #202b55, #c3cae0 ${hour.cloudPct}%) ${(((at - from) / (until - from)) * 100).toFixed(1)}%`);
+			stops.push(`color-mix(in oklab, #23252b, #c9cbd2 ${hour.cloudPct}%) ${(((at - from) / (until - from)) * 100).toFixed(1)}%`);
 		}
 		return `linear-gradient(to right, ${stops.join(',')})`;
 	});
 </script>
 
 <div class="slider">
-	<p class="reading"><strong>{clock(time)}</strong> {reading}</p>
+	<div class="top">
+		<p class="reading"><strong>{clock(time)}</strong> <span>{reading}</span></p>
+		<button type="button" class="play" aria-label={playing ? 'Stop' : 'Play the whole night'} onclick={onplay}>
+			<svg viewBox="0 0 24 24" aria-hidden="true">{#if playing}<path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" />{:else}<path d="M7 4.5l12 7.5-12 7.5z" />{/if}</svg>
+			<span>{playing ? 'Stop' : 'Play the night'}</span>
+		</button>
+	</div>
 	<input
 		type="range"
 		min={from}
@@ -44,22 +50,48 @@
 		oninput={(event) => onchange(new Date(Number(event.currentTarget.value)))}
 		aria-label="Time of night"
 		aria-valuetext="{clock(time)}, {reading}"
-		style:--strip={strip ?? '#202b55'}
+		style:--strip={strip ?? '#23252b'}
 	/>
 	<p class="ends">
 		<span>Sunset {clock(night.sunset!)}</span>
-		{#if strip}<span>Paler means more cloud</span>{/if}
 		<span>Sunrise {clock(night.sunrise!)}</span>
 	</p>
 </div>
 
 <style>
+	.top {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+	}
+	.reading {
+		display: grid;
+		color: var(--quiet);
+		font-size: 0.875rem;
+		line-height: 1.35;
+	}
 	.reading strong {
-		display: inline-block;
-		min-width: 5.2rem;
-		font-size: 1.25rem;
-		font-weight: 600;
+		color: var(--text);
+		font: 500 1.375rem/1.15 var(--numbers);
 		font-variant-numeric: tabular-nums;
+	}
+	.play {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		gap: 0.5rem;
+		min-height: 2.75rem;
+		padding: 0 1.3rem 0 0.8rem;
+		border: 0;
+		background: var(--accent);
+		color: #fff;
+		font: 600 0.875rem/1 var(--body);
+		clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 0 100%);
+	}
+	.play svg {
+		width: 1rem;
+		fill: currentColor;
 	}
 	input {
 		display: block;
@@ -70,48 +102,42 @@
 		appearance: none;
 		-webkit-appearance: none;
 		cursor: pointer;
+		touch-action: pan-y;
 	}
 	input::-webkit-slider-runnable-track {
-		height: 0.75rem;
-		border-radius: 1rem;
+		height: 0.5rem;
 		background: var(--strip);
-		box-shadow: inset 0 0 0 1px rgb(179 187 211 / 0.35);
+		box-shadow: 0 0 0 1px var(--line);
 	}
 	input::-moz-range-track {
-		height: 0.75rem;
-		border-radius: 1rem;
+		height: 0.5rem;
 		background: var(--strip);
-		box-shadow: inset 0 0 0 1px rgb(179 187 211 / 0.35);
+		box-shadow: 0 0 0 1px var(--line);
 	}
 	input::-webkit-slider-thumb {
-		width: 1.75rem;
-		height: 1.75rem;
-		margin-top: -0.5rem;
+		width: 1.35rem;
+		height: 1.9rem;
+		margin-top: -0.7rem;
 		border: 4px solid var(--ground);
-		border-radius: 50%;
-		background: var(--amber);
+		border-radius: 0;
+		background: var(--text);
+		box-shadow: 0 0 0 1px var(--accent-ink);
 		appearance: none;
 		-webkit-appearance: none;
 	}
 	input::-moz-range-thumb {
-		width: 1.25rem;
-		height: 1.25rem;
+		width: 0.85rem;
+		height: 1.4rem;
 		border: 4px solid var(--ground);
-		border-radius: 50%;
-		background: var(--amber);
+		border-radius: 0;
+		background: var(--text);
+		box-shadow: 0 0 0 1px var(--accent-ink);
 	}
 	.ends {
 		display: flex;
 		justify-content: space-between;
 		gap: 0.75rem;
-		color: var(--quiet);
-		font-size: 0.875rem;
-		line-height: 1.3;
-	}
-	.ends span:nth-child(2):not(:last-child) {
-		text-align: center;
-	}
-	.ends span:last-child {
-		text-align: right;
+		color: var(--faint);
+		font: 400 0.75rem/1.3 var(--numbers);
 	}
 </style>

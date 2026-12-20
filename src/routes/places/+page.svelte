@@ -34,7 +34,7 @@
 		const { now } = place;
 		return now ? cities.filter(({ id }) => id !== home?.id && shownPlaces(data.places, id, now).length) : [];
 	});
-	const ramp = `linear-gradient(90deg, #0b1126, rgb(${GLOW_RAMP.from.join(' ')}) 25%, rgb(${GLOW_RAMP.to.join(' ')}))`;
+	const ramp = `linear-gradient(90deg, #0e0f10, rgb(${GLOW_RAMP.from.join(' ')}) 25%, rgb(${GLOW_RAMP.to.join(' ')}))`;
 
 	async function showInList(ids: string[]) {
 		chosen = ids[0]!;
@@ -140,13 +140,11 @@
 		font-size: 1.1875rem;
 	}
 	h1 {
-		font-size: clamp(2rem, 1.5rem + 2vw, 2.75rem);
-		line-height: 1.1;
+		font-size: clamp(2.8rem, 2.2rem + 2.6vw, 4.5rem);
 	}
 	.page h2,
 	.about h2 {
-		margin-bottom: 0.6rem;
-		font-size: 1.625rem;
+		margin-bottom: 0.7rem;
 	}
 	section {
 		margin-top: 2.75rem;
@@ -172,7 +170,7 @@
 		position: relative;
 		margin-top: -1rem;
 		padding: 1.5rem 1.25rem 3rem;
-		border-radius: 1rem 1rem 0 0;
+		border-top: 1px solid var(--line);
 		background: var(--ground);
 	}
 	fieldset {
@@ -200,7 +198,7 @@
 		width: 1.15rem;
 		height: 1.15rem;
 		margin: 0;
-		accent-color: var(--amber);
+		accent-color: var(--accent);
 	}
 	ol {
 		margin: 0.5rem 0 0;
@@ -214,10 +212,10 @@
 		border-bottom: 1px solid var(--line);
 	}
 	ol li.chosen {
-		box-shadow: -0.75rem 0 0 var(--ground), -0.95rem 0 0 var(--amber);
+		box-shadow: -0.75rem 0 0 var(--ground), -0.95rem 0 0 var(--accent);
 	}
 	ol h2 {
-		font-size: 1.3125rem;
+		font-size: 1.6rem;
 	}
 	ol h2 a {
 		display: inline-block;
@@ -227,13 +225,12 @@
 		flex: none;
 		min-width: 1.5rem;
 		color: var(--quiet);
-		font: 500 1.3125rem/1.5 var(--headline);
+		font: 500 1rem/2 var(--numbers);
 		text-align: right;
 	}
 	.ramp {
 		height: 0.75rem;
 		border: 1px solid var(--line);
-		border-radius: 1rem;
 	}
 	.ends {
 		display: flex;
@@ -258,7 +255,7 @@
 		.panel {
 			margin: 0;
 			padding: 1.5rem 2rem 3rem;
-			border-radius: 0;
+			border: 0;
 		}
 	}
 </style>

@@ -11,7 +11,7 @@ describe('outside services stay behind providers', () => {
 
 	test('only the sky engine uses the astronomy library', () => {
 		const users = files.filter(({ text }) => /from 'astronomy-engine'/.test(text)).map(({ path }) => path);
-		expect(users.toSorted()).toEqual(['lib/sky/engine.ts', 'lib/sky/events.ts', 'lib/sky/stars.ts']);
+		expect(users.toSorted()).toEqual(['lib/sky/engine.ts', 'lib/sky/events.ts', 'lib/sky/globe.ts', 'lib/sky/stars.ts']);
 	});
 
 	test('pages never contact another website', () => {
@@ -24,6 +24,19 @@ describe('outside services stay behind providers', () => {
 		const askers = files.filter(({ text }) => /\/api\/|request\(/.test(text)).map(({ path }) => path);
 		expect(askers).toEqual(['lib/weather/client.ts']);
 		for (const { path, text } of files) expect(text, path).not.toMatch(/api\.open-meteo|air-quality-api/);
+	});
+
+	test('only the phone app does the weather service\'s job itself, and by the same rules', () => {
+		const users = files.filter(({ text }) => /worker\/forecast/.test(text)).map(({ path }) => path);
+		expect(users).toEqual(['lib/weather/on-phone.ts']);
+		expect(files.find(({ path }) => path === 'routes/+page.svelte')!.text).toMatch(/isApp \? createPhoneWeatherProvider\(\) : createWeatherProvider\(\)/);
+	});
+
+	test('only the fonts of the chosen design are used', () => {
+		const css = readFileSync(new URL('app.css', root), 'utf8');
+		const fonts = new Set([...css.matchAll(/@import '(@fontsource[^/]*\/[^/]+)/g)].map(([, name]) => name));
+		expect([...fonts].toSorted()).toEqual(['@fontsource-variable/archivo', '@fontsource/ibm-plex-mono', '@fontsource/ibm-plex-sans']);
+		for (const { path, text } of files) expect(text, path).not.toMatch(/Eczar|Anek/);
 	});
 
 	test('only the map uses the map library and contacts the map service', () => {

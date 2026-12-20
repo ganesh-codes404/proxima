@@ -6,7 +6,6 @@
 	.draft {
 		margin: 1rem 0;
 		padding: 0.75rem 1rem;
-		border: 2px dashed #e58a7b;
-		border-radius: 8px;
+		border: 2px dashed var(--warn);
 	}
 </style>

@@ -56,8 +56,7 @@
 	}
 	.text :global(h2),
 	h2 {
-		margin: 2rem 0 0.5rem;
-		font-size: 1.5rem;
+		margin: 2.5rem 0 0.7rem;
 	}
 	section {
 		padding-bottom: 0.5rem;

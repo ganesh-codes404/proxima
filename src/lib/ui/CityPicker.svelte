@@ -56,7 +56,7 @@
 	}
 </script>
 
-<button type="button" class="text-button" onclick={open} aria-haspopup="dialog" aria-label="{city.name}. Change city">{city.name}</button>
+<button type="button" class="text-button town" onclick={open} aria-haspopup="dialog" aria-label="{city.name}. Change city">{city.name}</button>
 
 <dialog bind:this={dialog} aria-labelledby="pick-city">
 	<form method="dialog">
@@ -79,19 +79,22 @@
 </dialog>
 
 <style>
+	.town {
+		min-width: 2.75rem;
+		text-align: right;
+	}
 	dialog {
-		width: min(26rem, calc(100vw - 1.5rem));
+		width: min(28rem, calc(100vw - 1.5rem));
 		max-height: 85svh;
-		margin: 6svh auto auto;
+		margin: calc(4svh + env(safe-area-inset-top)) auto auto;
 		padding: 1.25rem;
 		border: 1px solid var(--line);
-		border-radius: 14px;
 		background: var(--raised);
 		color: var(--text);
 		text-shadow: none;
 	}
 	dialog::backdrop {
-		background: rgb(5 8 20 / 0.7);
+		background: rgb(5 6 8 / 0.8);
 	}
 	form {
 		display: flex;
@@ -99,15 +102,14 @@
 		justify-content: space-between;
 	}
 	h2 {
-		font-size: 1.5rem;
+		font-size: 2rem;
 	}
 	input {
 		width: 100%;
 		min-height: 3rem;
 		margin-top: 0.5rem;
 		padding: 0 0.9rem;
-		border: 1px solid #66719a;
-		border-radius: 8px;
+		border: 1px solid #6b6e75;
 		background: var(--ground);
 	}
 	input::placeholder {

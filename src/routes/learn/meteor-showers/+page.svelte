@@ -35,10 +35,10 @@
 			</defs>
 			<circle cx="60" cy="150" r="75" fill="url(#sun)" />
 			<circle cx="60" cy="150" r="24" fill="#ffe7b0" />
-			<circle cx="60" cy="150" r="363" fill="none" stroke="#b3bbd3" stroke-dasharray="3 6" />
+			<circle cx="60" cy="150" r="363" fill="none" stroke="#94979c" stroke-dasharray="3 6" />
 			{#each dust as { x, y, r }, i (i)}<circle cx={x} cy={y} {r} fill="#d8c7a8" />{/each}
-			<circle cx="423" cy="150" r="13" fill="#6d8fd8" />
-			<path d="M423 137a13 13 0 0 1 0 26z" fill="#24376f" />
+			<circle cx="423" cy="150" r="13" fill="#8fb0f0" />
+			<path d="M423 137a13 13 0 0 1 0 26z" fill="#23252b" />
 			<text x="60" y="206" text-anchor="middle">Sun</text>
 			<text x="446" y="140">Earth</text>
 			<text x="244" y="32" text-anchor="end">Comet dust</text>

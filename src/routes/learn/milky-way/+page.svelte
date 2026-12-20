@@ -6,8 +6,10 @@
 	import { indiaDate } from '#lib/core/night.ts';
 	import Explainer from '#lib/learn/Explainer.svelte';
 	import { roughly } from '#lib/tonight/words.ts';
+	import SkyPanel from '#lib/ui/SkyPanel.svelte';
 	import { place } from '#lib/ui/place.svelte.ts';
 
+	const gaze = { ids: ['galaxy'] };
 	let records = $state.raw<ClearNights | null>(null);
 	onMount(async () => {
 		records = await loadClearNights().catch(() => null);
@@ -32,24 +34,14 @@
 	]}
 >
 	{#snippet figure()}
-		<svg viewBox="0 0 640 260" role="img" aria-label="Drawing: our galaxy from the side, a thin disc with a bulge in the middle. The Sun and Earth are about halfway out.">
-			<defs>
-				<radialGradient id="bulge"><stop offset="0" stop-color="#ffe9c9" stop-opacity="0.9" /><stop offset="1" stop-color="#ffe9c9" stop-opacity="0" /></radialGradient>
-				<radialGradient id="disc"><stop offset="0" stop-color="#b9c4ee" stop-opacity="0.75" /><stop offset="1" stop-color="#b9c4ee" stop-opacity="0" /></radialGradient>
-			</defs>
-			<ellipse cx="320" cy="130" rx="290" ry="17" fill="url(#disc)" />
-			<ellipse cx="320" cy="130" rx="85" ry="44" fill="url(#bulge)" />
-			{#each scatter as { x, y, r }, i (i)}<circle cx={x} cy={y} {r} fill="#fff6e4" opacity="0.8" />{/each}
-			<circle cx="465" cy="130" r="5" fill="#f4efe4" stroke="#0b0f1c" stroke-width="2" />
-			<g fill="none" stroke="#f4efe4" stroke-width="1.5">
-				<path d="M465 120V66" /><path d="M453 130H398m8 -5l-8 5l8 5" /><path d="M465 66m-5 8l5 -8l5 8" />
-			</g>
-			<text x="474" y="164">You are here</text>
-			<text x="465" y="42" text-anchor="middle">Looking out: few stars</text>
-			<text x="320" y="218" text-anchor="middle">Looking along it: the Milky Way</text>
-			<path d="M380 196L418 140" stroke="#b3bbd3" />
-		</svg>
-		<p class="quiet caption">Our galaxy from the side. A drawing, not a photo.</p>
+		{#if chance}
+			<div class="sky">
+				<SkyPanel city={place.city} time={new Date((chance.from.getTime() + chance.until.getTime()) / 2)} things={[]} {gaze} cloudPct={null} haze={null} />
+			</div>
+			<p class="quiet caption">
+				The sky from a dark place near {place.city.name}, {dayOnly(chance)}. It is brighter than eyes see, more like a long photo. Press "In the city" to see what street lights hide.
+			</p>
+		{/if}
 	{/snippet}
 
 	<p>
@@ -60,6 +52,26 @@
 		Because we live inside the disc, we see it edge-on. Look along the disc and countless distant stars blur into a pale band across the sky. That
 		band is what people mean when they say they saw the Milky Way. In India it is also called Akash Ganga, the river in the sky.
 	</p>
+	<div class="drawing">
+		<svg viewBox="0 0 640 260" role="img" aria-label="Drawing: our galaxy from the side, a thin disc with a bulge in the middle. The Sun and Earth are about halfway out.">
+			<defs>
+				<radialGradient id="bulge"><stop offset="0" stop-color="#ffe9c9" stop-opacity="0.9" /><stop offset="1" stop-color="#ffe9c9" stop-opacity="0" /></radialGradient>
+				<radialGradient id="disc"><stop offset="0" stop-color="#b9c4ee" stop-opacity="0.75" /><stop offset="1" stop-color="#b9c4ee" stop-opacity="0" /></radialGradient>
+			</defs>
+			<ellipse cx="320" cy="130" rx="290" ry="17" fill="url(#disc)" />
+			<ellipse cx="320" cy="130" rx="85" ry="44" fill="url(#bulge)" />
+			{#each scatter as { x, y, r }, i (i)}<circle cx={x} cy={y} {r} fill="#fff6e4" opacity="0.8" />{/each}
+			<circle cx="465" cy="130" r="5" fill="#eeebe4" stroke="#0e0f10" stroke-width="2" />
+			<g fill="none" stroke="#eeebe4" stroke-width="1.5">
+				<path d="M465 120V66" /><path d="M453 130H398m8 -5l-8 5l8 5" /><path d="M465 66m-5 8l5 -8l5 8" />
+			</g>
+			<text x="474" y="164">You are here</text>
+			<text x="465" y="42" text-anchor="middle">Looking out: few stars</text>
+			<text x="320" y="218" text-anchor="middle">Looking along it: the Milky Way</text>
+			<path d="M380 196L418 140" stroke="#94979c" />
+		</svg>
+		<p class="quiet caption">Our galaxy from the side. A drawing, not a photo.</p>
+	</div>
 	<h2>What to expect</h2>
 	<p>
 		It looks like a faint, cloudy glow. Photos show more colour than eyes can, because cameras collect light for longer. City lights, haze or a bright
@@ -79,6 +91,12 @@
 </Explainer>
 
 <style>
+	.sky {
+		margin-inline: -1.25rem;
+	}
+	.drawing {
+		margin: 2rem 0;
+	}
 	svg {
 		display: block;
 		width: 100%;

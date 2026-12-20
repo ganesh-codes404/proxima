@@ -37,7 +37,7 @@
 >
 	{#snippet figure()}
 		<svg viewBox="0 0 640 300" role="img" aria-label="Stars around Orion. {left} of {patch.length} showing.">
-			<rect width="640" height="300" rx="10" fill="color-mix(in oklab, #070d22, #7c86a8 {glow * 100}%)" />
+			<rect width="640" height="300" fill="color-mix(in oklab, #05070c, #8a7f78 {glow * 100}%)" />
 			{#each patch as { id, x, y, magnitude, colour } (id)}
 				<circle
 					cx={x}
@@ -113,7 +113,7 @@
 	input {
 		width: 1.25rem;
 		height: 1.25rem;
-		accent-color: var(--amber);
+		accent-color: var(--accent);
 	}
 	@media (prefers-reduced-motion: reduce) {
 		rect,
