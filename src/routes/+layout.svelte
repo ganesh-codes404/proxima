@@ -13,7 +13,9 @@
 		{ path: '/coming-up', name: 'Coming up' },
 		{ path: '/learn', name: 'Learn' }
 	];
-	const isHere = (path: string) => (path === '/' ? page.url.pathname === '/' : page.url.pathname.startsWith(path));
+	// The iPhone app opens at an address with no path at all, which is also the first screen.
+	const here = $derived(page.url.pathname || '/');
+	const isHere = (path: string) => (path === '/' ? here === '/' : here.startsWith(path));
 
 	onMount(() => {
 		// iOS can reload an app left in the background. The app's files always start from the first screen, so go there.

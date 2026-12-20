@@ -58,13 +58,15 @@
 	const scale = $derived(everyday * zoom.current);
 	const levelTilt = $derived((2 * Math.atan((open.size * 0.44) / (2 * scale))) / RAD);
 	const lowest = $derived(full ? -levelTilt : 0); // when filling the screen you can look at the ground too
+	// Looking straight up must not bring the ground behind you over the top of the screen. Boulders reach about 12 degrees.
+	const highest = $derived(Math.min(90, 168 - (2 * Math.atan(Math.hypot(width / 2, open.top + open.size * 0.5) / (2 * scale))) / RAD));
 	const tiltFor = (altitude: number) => Math.max(levelTilt, altitude - (2 * Math.atan((open.size * 0.3) / (2 * scale))) / RAD);
 
 	const facing = new Tween(180, { easing: cubicInOut });
 	const lift = new Tween(0, { easing: cubicInOut }); // degrees above the level view
 	const view: View = $derived({
 		facing: facing.current,
-		tilt: levelTilt + lift.current,
+		tilt: Math.min(highest, levelTilt + lift.current),
 		scale,
 		x: width / 2,
 		y: open.top + open.size * 0.5
@@ -74,7 +76,7 @@
 		const duration = instantly || prefersReducedMotion.current ? 0 : 900;
 		const turn = ((azimuth - facing.target + 540) % 360) - 180;
 		facing.set(facing.target + (turn < -180 ? turn + 360 : turn), { duration });
-		lift.set(Math.max(lowest, Math.min(90 - levelTilt, newLift)), { duration });
+		lift.set(Math.max(lowest, Math.min(highest - levelTilt, newLift)), { duration });
 	}
 	let settled = false;
 	$effect(() => {
@@ -295,7 +297,7 @@
 			stopAiming();
 			const degrees = 1 / (scale * RAD);
 			facing.set(facing.current - ((x - last.x) * degrees) / Math.cos(Math.min(view.tilt, 70) * RAD), { duration: 0 });
-			lift.set(Math.max(lowest, Math.min(90 - levelTilt, lift.current + (y - last.y) * degrees)), { duration: 0 });
+			lift.set(Math.max(lowest, Math.min(highest - levelTilt, lift.current + (y - last.y) * degrees)), { duration: 0 });
 		};
 		const up = (event: Event) => void fingers.delete((event as PointerEvent).pointerId);
 		const wheel = (event: Event) => {
@@ -350,7 +352,7 @@
 			const ease = heard ? 0.18 : 1;
 			const steady = altitude > 80 ? 0 : 1; // straight up, "which way" stops meaning anything
 			facing.set(facing.current + turn * ease * steady, { duration: 0 });
-			const rise = Math.max(lowest, Math.min(90 - levelTilt, altitude - levelTilt));
+			const rise = Math.max(lowest, Math.min(highest - levelTilt, altitude - levelTilt));
 			lift.set(lift.current + (rise - lift.current) * ease, { duration: 0 });
 			heard = true;
 			aimNote = foundNorth ? '' : 'Hold the phone flat for a moment so it can find north.';
@@ -765,6 +767,12 @@
 	.gap {
 		flex: 1;
 	}
+	.turn .btn {
+		flex: none;
+		margin-right: 0.75rem;
+		padding-inline: 0.9rem;
+		white-space: nowrap;
+	}
 	.arrow {
 		display: grid;
 		flex: none;
@@ -828,6 +836,11 @@
 		}
 	}
 	@media (max-width: 22rem) {
+		.turn .btn {
+			flex-shrink: 1;
+			margin-right: 1rem;
+			white-space: normal;
+		}
 		.turn {
 			margin-inline: -1rem;
 		}

@@ -27,6 +27,8 @@ You need a Mac with [Xcode](https://apps.apple.com/app/xcode/id497799835), which
 4. In Xcode, choose the App project, then the App target, then Signing & Capabilities. Tick "Automatically manage signing" and pick your name as the team. If Xcode says the identifier is taken, change `app.cosmos.stargazing` to something of your own.
 5. Choose your iPhone at the top and press the play button. The first time, the phone asks you to trust yourself in Settings, General, VPN & Device Management.
 
+To try the app without an iPhone, pick a simulated one at the top of Xcode's window instead and press play. It needs no Apple Account. It cannot feel movement, so "Hold up to the sky" only works on a real phone.
+
 With a free account the app stops opening after 7 days. Press play in Xcode again to renew it.
 
 Both the site and the app's drawings run entirely on your device. Two things go online: the weather service asks Open-Meteo for forecasts, and the Places map loads roads and names from OpenFreeMap. No account or key is needed.

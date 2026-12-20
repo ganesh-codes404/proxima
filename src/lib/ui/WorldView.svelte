@@ -92,8 +92,10 @@
 <div bind:clientWidth={width} bind:clientHeight={height} {@attach turn} role="img" aria-label="{world.name}, drawn from spacecraft maps. Drag to turn it.">
 	<canvas bind:this={canvas}></canvas>
 	<svg {width} {height} aria-hidden="true" opacity={Math.max(0, near.current * 4 - 3)}>
-		<circle cx={earthAt.x} cy={earthAt.y} r={earth} />
-		<text x="20" y={height - 20}>Circle: Earth, to scale</text>
+		{#if earth < Math.max(width, height) / 2}
+			<circle cx={earthAt.x} cy={earthAt.y} r={earth} />
+			<text x="20" y={height - 20}>Circle: Earth, to scale</text>
+		{/if}
 		<text x={width - 20} y={height - 20} text-anchor="end">Drag to turn</text>
 	</svg>
 	{#if cannot}<p>This device cannot draw {world.name.replace('The', 'the')} in 3D.</p>{/if}
