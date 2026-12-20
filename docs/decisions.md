@@ -2,6 +2,17 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, iPhone app and new look
+
+- **One codebase.** The iPhone app is the same site inside Capacitor. A separate Swift app would mean writing and checking everything twice.
+- **The look comes from Squat Check.** Its three fonts, graphite, warm off-white, one violet, square corners and hairline rules replace midnight blue and amber. Violet now marks what can be pressed. The old look is on the `main` branch.
+- **The sky is drawn on the graphics chip.** It uses NASA's Milky Way, 8,874 stars and the real Moon, in their calculated places. A device that cannot do this gets the earlier, simpler sky.
+- **Three steps show what hides the stars:** in the city, away from it, above the clouds. The app opens on the clearest one, so a cloudy night is still beautiful. The headline still says to skip it.
+- **The Milky Way is drawn brighter than eyes see.** The screen says so. Cloud shapes, city lights, boulders and meteors are drawings. The amount of cloud follows the forecast.
+- **The phone app asks Open-Meteo itself**, because there is no public Cosmos server. It uses the same rounded place, rules and limits as the weather service, from the same file.
+- **Draft places stay out of the phone app** too. It is made from the finished site.
+- **Holding the phone up** finds north while the phone is low, then keeps that correction when it is raised, because compasses flip near upright. This needs trying on a real phone.
+
 ## December 2026, Increment 3
 
 **Official pages were found, but no place is published.** They prove that guests can stay overnight. None says guests may watch the sky, and the rules ask for a second person to read the evidence. That date is now a required field. See [the review sheet](reviews/hyderabad.md).

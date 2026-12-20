@@ -2,7 +2,7 @@
 
 Is tonight worth it, and where should I go? Cosmos helps ordinary people in India enjoy the night sky.
 
-This is a private project in early development. It has four screens, for any Indian town. **Tonight** shows the real sky, a cloud forecast, a verdict with reasons, and what to look for. **Places** is built, with nine places near Hyderabad waiting for a [second review](docs/reviews/hyderabad.md), so it lists none yet. **Coming up** rates meteor showers and eclipses for the next 12 months. **Learn** answers five questions beginners ask.
+This is a private project in early development. It is a website and an iPhone app built from the same code. It has four screens, for any Indian town. **Tonight** shows the real sky as it looks in the city, away from it and above the clouds, with a cloud forecast, a verdict with reasons, and what to look for. **Places** is built, with nine places near Hyderabad waiting for a [second review](docs/reviews/hyderabad.md), so it lists none yet. **Coming up** rates meteor showers and eclipses for the next 12 months. **Learn** answers five questions beginners ask. The Moon, five planets and the Orion Nebula can also be seen up close.
 
 ## Run it
 
@@ -17,7 +17,19 @@ npm run build     # static site in build/, refused if a draft place is in it
 npm run preview   # builds, then serves the finished site and weather on http://localhost:8787
 ```
 
-Both run entirely on your computer. Two things go online: the weather service asks Open-Meteo for forecasts, and the Places map loads roads and names from OpenFreeMap. No account or key is needed.
+## Put it on an iPhone
+
+You need a Mac with [Xcode](https://apps.apple.com/app/xcode/id497799835), which is free and large, Node 24 or newer, and an ordinary Apple Account. No paid developer account is needed.
+
+1. Install Xcode, open it once, and let it add iOS support. In Xcode's Settings, under Accounts, sign in with your Apple Account.
+2. On the iPhone, turn on Developer Mode in Settings, Privacy & Security. Connect it to the Mac with a cable and tap Trust.
+3. Run `npm run iphone`. It builds Cosmos, copies it into the app and opens Xcode.
+4. In Xcode, choose the App project, then the App target, then Signing & Capabilities. Tick "Automatically manage signing" and pick your name as the team. If Xcode says the identifier is taken, change `app.cosmos.stargazing` to something of your own.
+5. Choose your iPhone at the top and press the play button. The first time, the phone asks you to trust yourself in Settings, General, VPN & Device Management.
+
+With a free account the app stops opening after 7 days. Press play in Xcode again to renew it.
+
+Both the site and the app's drawings run entirely on your device. Two things go online: the weather service asks Open-Meteo for forecasts, and the Places map loads roads and names from OpenFreeMap. No account or key is needed.
 
 ## Where things are
 
@@ -25,8 +37,10 @@ Both run entirely on your computer. Two things go online: the weather service as
 | --- | --- |
 | `src/routes` | Pages only. They never call outside services |
 | `src/lib/core` | Shared data formats, what counts as a night, location rounding |
-| `src/lib/sky` | Moon, planets, darkness and events. The only code that uses astronomy-engine |
-| `src/lib/weather` | Asks the weather service for a forecast |
+| `src/lib/sky` | Moon, planets, darkness, events, and which way each world is turned. The only code that uses astronomy-engine |
+| `src/lib/weather` | Asks the weather service for a forecast. In the phone app, does its job on the phone |
+| `src/lib/draw` | Draws the sky, the Moon and the planets on the graphics chip |
+| `src/lib/closer` | The worlds you can see up close, and what is said about them |
 | `src/lib/verdict` | Worth it, maybe or skip, for nights and for events. See [docs/verdict.md](docs/verdict.md) |
 | `src/lib/coming-up` | The next 12 months, how often skies are clear, and what that screen says |
 | `src/lib/learn` | The five questions and the frame around each answer |
@@ -36,6 +50,8 @@ Both run entirely on your computer. Two things go online: the weather service as
 | `src/lib/map` | The map's area, style, provider and town light |
 | `src/lib/server` | Keeps draft places out of the finished site |
 | `src/content` | Stars, star patterns, towns, how often skies are clear, meteor showers, town light and places |
+| `src/content/art` | NASA's Milky Way and Moon, planet maps and 8,874 stars, made small by `npm run sky-art` |
+| `ios` | The iPhone app around the same screens. `npm run iphone` refreshes it |
 | `worker` | The weather service: saves forecasts for three hours and stays under the free limit |
 | `research` | Unconfirmed place leads, never shown in the app |
 | `tests/fixtures` | Reference data from NASA JPL and others |

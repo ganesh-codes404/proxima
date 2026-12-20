@@ -17,14 +17,21 @@ Terms checked on 19 December 2026. Check again before relying on a source for so
 | [World Atlas 2015](https://doi.org/10.5880/GFZ.1.4.2016.001) | Town light on the map and at each place | CC BY-NC 4.0, so non-commercial only. A 2016 note inside the download forbids sharing the files. The current record replaces it with this licence. Credit the dataset and [the paper](https://doi.org/10.1126/sciadv.1600377) |
 | [OSRM by FOSSGIS](https://routing.openstreetmap.de/about.html) | Drive times, asked for once and saved | OpenStreetMap data, ODbL. One request a second, no heavy use, credit and a "fix the map" link. The app never calls it |
 | [OpenStreetMap](https://www.openstreetmap.org/copyright) | Where each place is | ODbL, credit required |
-| [Eczar](https://github.com/rosettatype/eczar) and [Anek Latin](https://github.com/EkType/Anek) | Fonts, served by Cosmos itself | SIL Open Font License 1.1 |
+| [NASA Deep Star Maps 2020](https://svs.gsfc.nasa.gov/4851) | The Milky Way (`milkyway_2020_4k.exr`) | Free to use. Credit NASA/Goddard Space Flight Center Scientific Visualization Studio, with Gaia DR2: ESA/Gaia/DPAC |
+| [NASA CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) | The Moon's colour (`lroc_color_16bit_srgb_4k.tif`) and heights (`ldem_16_uint.tif`), from the Lunar Reconnaissance Orbiter | Free to use. Credit NASA's Scientific Visualization Studio |
+| [Solar System Scope](https://www.solarsystemscope.com/textures/) | Maps of Mercury, Venus, Mars, Jupiter, Saturn and its rings. Based on NASA pictures, with colours tuned by its makers | CC BY 4.0, credit required |
+| [Hubble, heic0601a](https://esahubble.org/images/heic0601a/) | The Orion Nebula | CC BY 4.0. Credit NASA, ESA, M. Robberto and the Hubble Space Telescope Orion Treasury Project Team |
+| [d3-celestial](https://github.com/ofrohn/d3-celestial) `stars.8.json` | The 8,874 stars drawn behind the labelled ones | BSD 3-Clause, see `docs/licences/d3-celestial.txt` |
+| NASA planet pages and [fact sheets](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) | Facts and sizes on the close-up screens | Cited on each screen |
+| [Capacitor](https://capacitorjs.com/) 9.2.0 | Wraps the screens as an iPhone app | MIT |
+| [Archivo](https://github.com/Omnibus-Type/Archivo), [IBM Plex Sans and Mono](https://github.com/IBM/plex) | Fonts, the same as Squat Check, served by Cosmos itself | SIL Open Font License 1.1 |
 | [IMO 2027 Meteor Shower Calendar](https://www.imo.net/meteor-shower-calendar-2027/) | Shower positions and rates | No reuse terms found. Values are credited, the wording is ours, and permission should be requested |
 
 ## Used only to test our calculations
 
 | Source | Checks | Terms |
 | --- | --- | --- |
-| [NASA JPL Horizons](https://ssd-api.jpl.nasa.gov/) | Positions, darkness, rise and set times | One request at a time, with contact details. Never call it from a website |
+| [NASA JPL Horizons](https://ssd-api.jpl.nasa.gov/) | Positions, darkness, rise and set times, and how the Moon and planets are turned | One request at a time, with contact details. Never call it from a website |
 | [Yale Bright Star Catalogue](https://vizier.cds.unistra.fr/viz-bin/VizieR?-source=V/50) | Star positions and the identity of every star in a pattern, checked once by hand | Public catalogue |
 | [US Naval Observatory](https://aa.usno.navy.mil/data/MoonPhases) | Moon phases | Public data service |
 | [NASA eclipse pages](https://eclipse.gsfc.nasa.gov/LEdecade/LEdecade2021.html) | Lunar eclipses | Public reference pages |
