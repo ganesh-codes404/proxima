@@ -173,7 +173,7 @@ The record grows out of today's `Place` type, keeping its rule that every fact i
 | Name and coordinates | `name`, `at`, `pin` (exact place, or only the village or lake it belongs to) |
 | Type of location | `kind`: state-run stay, camp, observatory, viewpoint, private stay, public open space |
 | Access permissions | `nightAccess`: open, stay required, booking required or closed. `hours` and `closedMonths`. Also `visitorsWelcome` |
-| Safety information | `safetyNotes`: list of confirmed notes |
+| Safety information | `safetyNotes`: list of confirmed notes. `afterDarkWarning`: a confirmed warning not to be there after dark, which hides the place |
 | Parking | `parking`: on site, roadside, none |
 | Facilities | `toilets`, `food`, `water`, `stay`, `phoneSignal` |
 | Horizon quality | Calculated profile, plus `horizonNotes` from visits |

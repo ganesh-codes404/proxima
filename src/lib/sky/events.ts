@@ -7,7 +7,8 @@ import {
 	SearchLocalSolarEclipse,
 	SearchLunarEclipse,
 	SearchMoonQuarter,
-	SearchSunLongitude
+	SearchSunLongitude,
+	SunPosition
 } from 'astronomy-engine';
 import type { EventRepository, GeoPoint, MeteorShower, SkyEngine, SkyEvent } from '../core/contracts.ts';
 import { addDays, nightOf } from '../core/night.ts';
@@ -103,18 +104,19 @@ function solarEclipses(from: Date, to: Date, at: GeoPoint): SkyEvent[] {
  * Published shower peaks use that fixed reference, but the astronomy library measures from a
  * reference that drifts by 50.29 arcseconds a year. Skipping this correction puts peaks about
  * 9 hours early.
+ *
+ * The search window holds only one crossing. A year-long window can hold two when the date is a day or so away,
+ * and the library may then return next year's, so the date is first estimated from the Sun's average speed.
  */
 export function whenEarthReaches(solarLongitudeJ2000: number, from: Date): Date {
-	const search = (start: Date, near: Date, days: number) => {
-		const years = (near.getTime() - YEAR_2000) / (365.25 * DAY);
-		const longitude = (solarLongitudeJ2000 + (50.29 / 3600) * years) % 360;
-		return SearchSunLongitude(longitude, start, days)?.date;
-	};
-	const rough = search(from, from, 367);
-	// The drift changes slightly within the year, so search again close to the answer.
-	const exact = rough && search(new Date(rough.getTime() - 2 * DAY), rough, 4);
-	if (!exact) throw new Error(`No date found for solar longitude ${solarLongitudeJ2000}`);
-	return exact;
+	const longitudeNear = (near: Date) => (solarLongitudeJ2000 + (50.29 / 3600) * ((near.getTime() - YEAR_2000) / (365.25 * DAY))) % 360;
+	const ahead = (((longitudeNear(from) - SunPosition(from).elon) % 360) + 360) % 360;
+	const guess = new Date(from.getTime() + (ahead / 360) * 365.2422 * DAY);
+	// The Sun's speed changes by about 3% over the year, which moves the date at most about 2 days from the guess.
+	const start = new Date(Math.max(from.getTime(), guess.getTime() - 5 * DAY));
+	const found = SearchSunLongitude(longitudeNear(guess), start, 10)?.date;
+	if (!found) throw new Error(`No date found for solar longitude ${solarLongitudeJ2000}`);
+	return found;
 }
 
 function meteorPeaks(shower: MeteorShower, from: Date, to: Date, at: GeoPoint): SkyEvent[] {

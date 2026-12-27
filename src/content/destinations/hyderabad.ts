@@ -52,6 +52,7 @@ const draft = {
 	water: unknown,
 	phoneSignal: unknown,
 	safetyNotes: unknown,
+	afterDarkWarning: unknown,
 	horizonNotes: unknown,
 	skySeen: unknown,
 	reports: []

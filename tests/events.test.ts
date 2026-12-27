@@ -78,6 +78,15 @@ describe('meteor showers', () => {
 		expect(minutesApart(calculated, utc(published))).toBeLessThan(60);
 	});
 
+	test('a peak a day away is found, not the one a year later', () => {
+		for (const [, longitude, published] of meteorPeaks2027) {
+			for (const hours of [1, 12, 30, 47, 200]) {
+				const calculated = whenEarthReaches(longitude, new Date(utc(published).getTime() - hours * 3_600_000));
+				expect(minutesApart(calculated, utc(published))).toBeLessThan(60);
+			}
+		}
+	});
+
 	test('every shower appears once a year, with no dates stored', () => {
 		for (const year of [2027, 2028, 2035]) {
 			const found = ofKind(engine.events(utc(`${year}-01-01T00:00Z`), utc(`${year + 1}-01-01T00:00Z`), hyderabad), 'meteor-shower');

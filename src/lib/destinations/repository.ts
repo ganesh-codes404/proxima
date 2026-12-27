@@ -59,6 +59,8 @@ export function problems(destination: Destination, today: Date): string[] {
 		} else if (day > date) found.push(`${name}: the calculation is dated in the future`);
 	}
 
+	if (destination.afterDarkWarning.value !== null) found.push('afterDarkWarning: a confirmed source advises against being here after dark');
+
 	for (const report of destination.reports) {
 		if (!isDate(report.date) || report.date > date) found.push('reports: a report has no valid date');
 		else if (report.status === 'open') found.push(`reports: a problem reported on ${report.date} is being looked into`);
@@ -92,8 +94,8 @@ export function problems(destination: Destination, today: Date): string[] {
 }
 
 function factsOf(d: Destination): [string, Fact<unknown>][] {
-	const { about, hours, closedMonths, nightAccess, openSky, road, parking, toilets, food, water, stay, phoneSignal, safetyNotes, horizonNotes, skySeen } = d;
-	return Object.entries({ about, hours, closedMonths, nightAccess, openSky, road, parking, toilets, food, water, stay, phoneSignal, safetyNotes, horizonNotes, skySeen });
+	const { about, hours, closedMonths, nightAccess, openSky, road, parking, toilets, food, water, stay, phoneSignal, safetyNotes, afterDarkWarning, horizonNotes, skySeen } = d;
+	return Object.entries({ about, hours, closedMonths, nightAccess, openSky, road, parking, toilets, food, water, stay, phoneSignal, safetyNotes, afterDarkWarning, horizonNotes, skySeen });
 }
 
 function calculatedOf({ skyGlow, drive }: Destination): [string, Calculated<unknown> | null][] {

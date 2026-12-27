@@ -58,17 +58,18 @@ Both the site and the app's drawings run entirely on your device. Two things go 
 | `src/lib/ui` | The sky panel, time slider and town picker |
 | `src/lib/destinations` | Rules that decide whether a destination may be shown, and the check that keeps unpublished ones and leads out of the build |
 | `src/lib/regions` | Stargazing regions: the rules each must pass, and which region a town uses |
+| `src/lib/planner` | The trip planner: darkness, weather, travel, horizon and events for each place and night, ranked with ranges, with an itinerary in plain words. Pure functions, no screen yet. See [PLANNING_ENGINE.md](docs/PLANNING_ENGINE.md) |
 | `src/lib/places` | What the Places screen says about a destination, and how near it is |
 | `src/lib/map` | The map's area, style, provider and town light |
 | `src/lib/server` | Keeps candidates and drafts out of the finished site |
-| `src/content` | Stars, star patterns, towns, how often skies are clear, meteor showers, town light, regions and destinations (`destinations/`, one file per region) |
+| `src/content` | Stars, star patterns, star counts for the planner (`npm run star-counts`), towns, how often skies are clear, meteor showers, town light, regions and destinations (`destinations/`, one file per region) |
 | `src/content/regions` | Each region's data made by the pipeline: starting neighbourhoods, map area, reachable areas, closures, darkness and its overlay, horizons, with `provenance.json`. Never edited by hand |
 | `src/content/art` | NASA's Milky Way and Moon, planet maps and 8,874 stars, made small by `npm run sky-art` |
 | `ios` | The iPhone app around the same screens. `npm run iphone` refreshes it |
 | `worker` | The weather service: saves forecasts for three hours and stays under the free limit |
 | `research` | Unconfirmed place leads, and travel times, darkness, horizons, the protected-area screen and map candidates for them in `research/generated`, never shown in the app |
 | `pipeline` | Offline Python that makes each region's data from OpenStreetMap with Valhalla, the light-pollution atlas, NASA's night lights and Copernicus elevation. See the [Phase 2](docs/reports/bengaluru-travel.md), [Phase 3](docs/reports/bengaluru-darkness.md), [Phase 4](docs/reports/bengaluru-horizon.md) and [Phase 5](docs/reports/bengaluru-leads.md) reports |
-| `tests/fixtures` | Reference data from NASA JPL and others |
+| `tests/fixtures` | Reference data from NASA JPL and others, and an invented region with invented places for testing the planner |
 
 ## Rules that matter most
 

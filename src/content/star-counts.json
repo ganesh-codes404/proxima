@@ -1,0 +1,18 @@
+{
+	"about": "Made by scripts/build-star-counts.mjs. Do not edit by hand.",
+	"source": "https://raw.githubusercontent.com/ofrohn/d3-celestial/master/data/stars.8.json",
+	"licence": "BSD-3-Clause, d3-celestial by Olaf Frohn",
+	"checksum": "sha256:e3ec6cde89bae0dde064d91c1edb9ec53c3c40d5c12fdf5d30f9a4de5dbc2143",
+	"retrieved": "2026-12-28",
+	"completeTo": 7.3,
+	"from": -1.5,
+	"step": 0.1,
+	"counts": [
+		0, 1, 1, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2, 2, 2, 4,
+		6, 7, 7, 8, 10, 10, 11, 13, 14, 15, 16, 18, 20, 22, 23, 25,
+		30, 36, 42, 49, 62, 65, 79, 85, 93, 102, 115, 132, 159, 177, 190, 212,
+		233, 257, 288, 327, 361, 411, 468, 519, 579, 632, 726, 815, 921, 1018, 1136, 1289,
+		1439, 1627, 1828, 2061, 2309, 2557, 2851, 3232, 3596, 4086, 4509, 5044, 5601, 6283, 7040, 7930,
+		8874, 9931, 11178, 12443, 13910, 15544, 17217, 19054, 21115, 23287, 25723, 28424, 31399, 34505, 37809, 41411
+	]
+}

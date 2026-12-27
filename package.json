@@ -22,6 +22,7 @@
     "clear-nights": "node scripts/build-clear-nights.mjs",
     "sky-glow": "node scripts/build-sky-glow.mjs",
     "sky-art": "node scripts/build-sky-art.mjs",
+    "star-counts": "node scripts/build-star-counts.mjs",
     "fixtures": "node scripts/fetch-jpl.mjs",
     "pipeline-test": "cd pipeline && uv run pytest"
   },

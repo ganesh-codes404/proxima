@@ -1,6 +1,6 @@
 # Planning engine
 
-> **Status: proposal for review, 27 December 2026.** Nothing here is built. Every number described as *by judgement* is a starting point. It lives in one `PLAN_RULES` object, as the verdict rules do today ([verdict.md](verdict.md)), and changes only together with its tests.
+> **Status: built in Phase 6, 28 December 2026, in `src/lib/planner/`.** Approved as a proposal on 27 December 2026. Where the build differs from the proposal, or fills in what it left open, section 15 says so. Every number described as *by judgement* is a starting point. It lives in one `PLAN_RULES` object ([rules.ts](../src/lib/planner/rules.ts)), as the verdict rules do ([verdict.md](verdict.md)), and changes only together with its tests. No screen uses the planner yet.
 
 ## 1. Principles
 
@@ -243,6 +243,54 @@ Technical terms, such as limiting magnitude, mag/arcsec² and aerosol optical de
   - every recommendation has at least one reason,
   - every unknown factor appears as a limitation,
   - no technical term appears outside "Details".
+
+## 15. As built
+
+### Models, checked against the papers on 28 December 2026
+
+- **Krisciunas and Schaefer.** The code follows their equations 1 to 3, 15 and 19 to 21. Below 10° from the Moon, their aureole term replaces the large-particle term, and the Rayleigh term stays. All 20 values in their table 2 come out within 1%, or half a nanolambert where the table rounds to whole numbers ([darkness.test.ts](../tests/darkness.test.ts)). In table 2, a sky point 5° from the Moon lies between the Moon and the zenith.
+- **How much the air dims light, k = 0.30 magnitudes per airmass.** This is their own example for a dark-sky site. Their table uses 0.172, from Mauna Kea at 2,800 m, which is far clearer air than the low, often hazy country around Indian cities. The ±23% error is applied both ways. Within 7° of full Moon, the low end also allows their opposition effect, up to 35% brighter.
+- **The sky is judged overhead,** where the atlas measures town light. Moonlight closer than 5° to that point is taken as 5° away, where their aureole formula still holds.
+- **Crumey.** The code uses his equation 53, the formula his equations 54 and 55 approximate: F(6.505×10⁻⁴ B^¼ − 8.461×10⁻⁴ B^½)² lux, with zero magnitude at 2.54×10⁻⁶ lux. The proposal's 0.426 μ − 2.365 is his equation 55, valid from 21 to 25 magnitudes per square arcsecond. Moonlit skies are brighter than that range. The tests reproduce his worked example (6.93 − 2.5 log F), and agree with equations 54 and 55 to within their stated errors.
+- **F = 2,** his "notional value". It gives a faintest star of 6.24 under a natural sky.
+- **Skies brighter than 18.9 magnitudes per square arcsecond are past the model,** because eyes stop working in the way his formula assumes. A high, nearly full Moon causes this, and so does city glow. There, the low end of the darkness range is 0, and the high end is the value at 18.9.
+- **Star counts** come from a new table, [star-counts.json](../src/content/star-counts.json), built by `npm run star-counts` from d3-celestial's `stars.8.json`: 41,411 stars. Hipparcos is complete to about magnitude 7.3, and the planner never needs fainter than 6.6. The table agrees with the app's catalogues: 632 stars at magnitude 4.2 and 8,874 at 6.5.
+
+### The darkness words were too generous
+
+With these models, the proposal's thresholds called a sky "Excellent" after the Milky Way was lost (atlas level 3). The words now sit where the atlas authors' levels end, for a sky with no Moon:
+
+| Darkness factor, low end, no Moon | Says | Atlas level |
+| --- | --- | --- |
+| 0.817 or more | Excellent darkness | 1 and 2 |
+| 0.472 to 0.817 | Good darkness | 3 |
+| 0.287 to 0.472 | Some glow from towns | 4 |
+| under 0.287 | Bright sky | 5, past the model |
+
+The words describe the place, so they leave the Moon out. On a night when moonlight leaves half the stars or fewer, the plan says "Moonlight may interfere" and gives no darkness reason. The factor used for ranking includes the Moon.
+
+Darkness differences are small at the dark end: a sky at the brighter edge of level 1 scores about 0.96, and one at the brighter edge of level 2 about 0.82. A Milky Way seen on a visit (`skySeen`) is still the better evidence.
+
+### Choices the proposal left open
+
+- **Goals.** "milky-way" and "meteors" use the Darkest skies weights unless the person sets their own. "moon-and-planets" has its own weights: darkness 0.10, weather 0.40, travel 0.30, horizon 0.20, by judgement. It leaves moonlight out, and it uses Tonight's viewing hours (45 minutes after sunset to an hour before sunrise) instead of full darkness.
+- **Targets.** For "milky-way" the target is the centre of the Milky Way. That target is not up at night in December and January, and the plan then says so for each place. For a shower, the target is the point its meteors come from, and for an eclipse of the Moon, the Moon. "meteors" with no particular shower has no target, because meteors appear all over the sky.
+- **Events.** Only meteor showers and eclipses of the Moon can be planned for. Eclipses of the Sun happen in daylight and need eye protection, so they stay on Coming Up. An eclipse is planned only for its own night. A shower is planned for every chosen night, and its rate falls away from the peak. The event factor is 1 for "worth it", 0.5 for "maybe" and 0 for "skip". A shower's rate is cut by the darkness factor in place of today's moonlight allowance, because the darkness factor already includes the Moon.
+- **The weather factor** is the share of the night's usable hours that is good, not of the chosen window. Usable means dark, open to visitors, and with the target clear. Otherwise more cloud could move the window into darker hours and raise a score. Where haze is not forecast, a good hour counts as mixed at the low end.
+- **The window** uses the longest good stretch if it lasts an hour, and otherwise the longest stretch that is not poor. A night with only a short good stretch but long mixed ones still gets a window. Whether a night has a window then depends only on its hours that are not poor.
+- **Travel.** The limit and the groups use clear-road minutes, like the reachable areas. The rush-hour allowance moves the leaving time only. It applies on weekdays from 5 pm to 8 pm, by judgement, because TomTom does not publish fixed rush hours for Bengaluru. An unconfirmed road surface and unconfirmed parking each lower the low end by 0.1, by judgement.
+- **Night closures** take out every hour that cannot be reached, or left again, without meeting the closure. This happens before the weather is read. With an overnight stay, only the journey there is checked.
+- **The safety-note rule** needed a field that can be checked. A new confirmed fact, `afterDarkWarning`, holds a warning not to be there after dark, in the source's words. While it is set, `problems()` hides the place everywhere, not only in the planner.
+- **"Closed that day"** has no data yet. Destinations record closed months, not days of the week, so only months are applied.
+- **Ties.** Before the destination id, fewer unconfirmed facts wins. Otherwise a place with unconfirmed opening hours could win a tie on its id alone.
+- **"Why not…?"** lists every published place left out, with its reason. A place suggested on one night does not list its other nights. Unpublished places are never named.
+- **Outputs.** Each factor carries `details`, the only place technical words appear. A recommendation also carries the place's name. A refused request returns its problems in plain words.
+- **Inputs.** The planner reads one `PlanWorld`: the region, destinations, trips, atlas readings, horizons, forecasts, clear-night records and showers. A trip carries clear-road minutes, kilometres, the kilometres inside the city, road warnings and closures. The pipeline will write trips to published destinations once there are any. How it should time them is still open ([Phase 5 report](reports/bengaluru-leads.md)).
+
+### Known limits
+
+- **A short window scores the same as a long one.** Factors are averaged over the usable hours, so a camp that closes at 10 pm and one open all night can tie. The proposal does not weigh window length. Changing this needs a decision.
+- **On a clear night the window can run until dawn,** because it is the longest stretch. The plan then says "You would be driving home after 1 am".
 
 ## Sources checked on 27 December 2026
 

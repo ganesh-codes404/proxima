@@ -2,6 +2,24 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, planner: Phase 6
+
+**The darkness words follow the atlas levels, not the proposal's numbers.** With Krisciunas and Schaefer's moonlight and Crumey's eyesight checked against the papers, 0.6, 0.3 and 0.1 called a sky "Excellent" after the Milky Way was lost. The thresholds are now the darkness factor at the edges of the atlas authors' levels: 0.817, 0.472 and 0.287. See [PLANNING_ENGINE.md](PLANNING_ENGINE.md), section 15.
+
+**F = 2 and k = 0.30.** F is Crumey's notional field factor. k is Krisciunas and Schaefer's own example for a dark-sky site: their table's 0.172 is from Mauna Kea, at 2,800 m, which has much clearer air. Both are in `PLAN_RULES`, to be checked against what visitors report.
+
+**Skies past 18.9 magnitudes per square arcsecond are not modelled.** Crumey's approximations stop there. A high full Moon gets there, so on such nights the darkness range runs from 0.
+
+**A warning against being somewhere after dark is now its own fact, `afterDarkWarning`.** Free-text safety notes cannot be checked by code. While a confirmed warning stands, the place is hidden everywhere.
+
+**Rush hours are weekdays from 5 pm to 8 pm, by judgement.** TomTom publishes the average and evening-rush times used for decision D10, but it works out each city's busiest hours itself and publishes no fixed hours.
+
+**The weather factor covers the whole usable night, and a short good stretch falls back to mixed hours.** Both keep the rule that more cloud never raises a score. The tests found the second case.
+
+**Eclipses of the Sun stay on Coming Up.** The planner plans nights.
+
+**A peak a day away was being missed.** `whenEarthReaches` searched a year-long window, and when the date was a day or two off, it could return the next year's. Coming Up could then drop a shower about to peak. It now estimates the date from the Sun's average speed and searches 10 days around it.
+
 ## December 2026, planner: Phase 5
 
 **The protected-area screen judges each area by its own tags,** from OpenStreetMap only (D9). Sanctuaries, national parks, tiger, conservation and community reserves, reserved or state forests and protected areas of unknown kind are flagged "restricted unless an official stay". Eco-sensitive zones, heritage sites, corridors and sacred land are only noted: the sheet says to ask about rules and makes no claim about the law. Military land is flagged, and map candidates on it are left out. A place within 1 km of a restricting area's edge is flagged too, by judgement, because boundaries are drawn by hand. See the [Phase 5 report](reports/bengaluru-leads.md).

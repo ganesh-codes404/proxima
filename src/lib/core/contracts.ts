@@ -163,6 +163,11 @@ type DestinationBase = {
 	stay: Fact<boolean>;
 	phoneSignal: Fact<'good' | 'patchy' | 'none'>;
 	safetyNotes: Fact<string[]>;
+	/**
+	 * A visit, phone call or official source saying visitors should not be out here after dark, in its words.
+	 * Not confirmed means no such warning has been found. While one stands, the place is shown nowhere.
+	 */
+	afterDarkWarning: Fact<string>;
 	/** Trees, walls or lamps that block the view, noted on a visit. A horizon worked out from elevation misses them. */
 	horizonNotes: Fact<string>;
 	/** What a visitor saw on a clear night with no Moon. Only a visit can confirm it. */

@@ -23,8 +23,9 @@ export type Outlook =
 	| { known: true; verdict: 'worth-it' | 'maybe' | 'skip'; best: Span | null; reasons: Reason[]; hazeKnown: boolean }
 	| { known: false; reason: 'no-forecast' | 'nearly-over' };
 
-type Grade = 'good' | 'mixed' | 'poor';
-type Slot = Span & { grade: Grade; causes: Reason[]; hazeKnown: boolean };
+export type Grade = 'good' | 'mixed' | 'poor';
+export type HourGrade = { grade: Grade; causes: Reason[]; hazeKnown: boolean };
+type Slot = Span & HourGrade;
 
 /** When the sky is dark enough for the Moon, planets and bright stars. */
 export function viewingHours(night: Night): Span | null {
@@ -79,8 +80,11 @@ function slotFor(hour: HourWeather, span: Span): Slot[] {
 	const from = new Date(Math.max(begins, span.from.getTime()));
 	const until = new Date(Math.min(begins + HOUR, span.until.getTime()));
 	if (until.getTime() - from.getTime() < 15 * MINUTE) return [];
+	return [{ from, until, ...gradeHour(hour) }];
+}
 
-	const { cloudPct, rainChancePct, haze } = hour;
+/** Good, mixed or poor, from cloud, rain chance and haze. The planner grades its hours the same way. */
+export function gradeHour({ cloudPct, rainChancePct, haze }: HourWeather): HourGrade {
 	const causes: Reason[] = [];
 	let grade: Grade = 'good';
 	const lower = (to: Grade, cause: Reason) => {
@@ -91,7 +95,7 @@ function slotFor(hour: HourWeather, span: Span): Slot[] {
 	if (cloudPct > RULES.cloudMixed) lower('poor', 'cloudy');
 	else if (cloudPct > RULES.cloudGood) lower('mixed', 'patchy-cloud');
 	if (haze !== null && haze >= RULES.hazeMixed) lower(haze >= RULES.hazePoor ? 'poor' : 'mixed', 'hazy');
-	return [{ from, until, grade, causes, hazeKnown: haze !== null }];
+	return { grade, causes, hazeKnown: haze !== null };
 }
 
 /** The longest unbroken stretch, or the earliest of equals. */

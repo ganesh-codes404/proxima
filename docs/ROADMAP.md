@@ -1,6 +1,6 @@
 # Roadmap: a stargazing planner that starts from where you live
 
-> **Status: approved 27 December 2026. Phases 0 and 1 are done. Phase 2 is built and waits for two checks by you: the starting neighbourhoods and the trips by hand. Phase 3 is built, with the change since 2014 worked out from NASA's files. Phase 4 is built. Phase 5 is built: the sheet is ready for calls.** Each phase ends with something that can be tested on its own and is committed locally. The next phase starts only after your approval, as with earlier increments. This roadmap replaces the unapproved Increment 4. Nothing is deployed or launched.
+> **Status: approved 27 December 2026. Phases 0 and 1 are done. Phase 2 is built and waits for two checks by you: the starting neighbourhoods and the trips by hand. Phase 3 is built, with the change since 2014 worked out from NASA's files. Phase 4 is built. Phase 5 is built: the sheet is ready for calls. Phase 6 is built: the planner, with no screen yet.** Each phase ends with something that can be tested on its own and is committed locally. The next phase starts only after your approval, as with earlier increments. This roadmap replaces the unapproved Increment 4. Nothing is deployed or launched.
 
 The goal: a person opens Cosmos, chooses when they want to go stargazing, and Cosmos finds the best realistic destinations reachable from where they live, even well outside their city.
 
@@ -103,7 +103,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md), [CITY_INTELLIGENCE.md](CITY_INTELLIGENC
 - tests show that leads never reach the app, and that a lead inside a protected area is flagged;
 - the sheet is ready for calls.
 
-## Phase 6: planning engine
+## Phase 6: planning engine (built, 28 December 2026; report in [reports/planner-engine.md](reports/planner-engine.md))
 
 **Builds:** `src/lib/planner/`, as described in [PLANNING_ENGINE.md](PLANNING_ENGINE.md): darkness, weather, travel, horizon, events, exclusions, ranking with ranges, the viewing window, the itinerary and the words.
 

@@ -33,7 +33,7 @@ Terms checked on 19 December 2026. Check again before relying on a source for so
 | [NASA CGI Moon Kit](https://svs.gsfc.nasa.gov/4720) | The Moon's colour (`lroc_color_16bit_srgb_4k.tif`) and heights (`ldem_16_uint.tif`), from the Lunar Reconnaissance Orbiter | Free to use. Credit NASA's Scientific Visualization Studio |
 | [Solar System Scope](https://www.solarsystemscope.com/textures/) | Maps of Mercury, Venus, Mars, Jupiter, Saturn and its rings. Based on NASA pictures, with colours tuned by its makers | CC BY 4.0, credit required |
 | [Hubble, heic0601a](https://esahubble.org/images/heic0601a/) | The Orion Nebula | CC BY 4.0. Credit NASA, ESA, M. Robberto and the Hubble Space Telescope Orion Treasury Project Team |
-| [d3-celestial](https://github.com/ofrohn/d3-celestial) `stars.8.json` | The 8,874 stars drawn behind the labelled ones | BSD 3-Clause, see `docs/licences/d3-celestial.txt` |
+| [d3-celestial](https://github.com/ofrohn/d3-celestial) `stars.8.json` | The 8,874 stars drawn behind the labelled ones, and the planner's star counts (`src/content/star-counts.json`, 41,411 stars, with the file's checksum) | BSD 3-Clause, see `docs/licences/d3-celestial.txt` |
 | NASA planet pages and [fact sheets](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) | Facts and sizes on the close-up screens | Cited on each screen |
 | [Capacitor](https://capacitorjs.com/) 9.2.0 | Wraps the screens as an iPhone app | MIT |
 | [Archivo](https://github.com/Omnibus-Type/Archivo), [IBM Plex Sans and Mono](https://github.com/IBM/plex) | Fonts, the same as Squat Check, served by Cosmos itself | SIL Open Font License 1.1 |
