@@ -17,7 +17,7 @@ npm run build     # static site in build/, refused if a draft place is in it
 npm run preview   # builds, then serves the finished site and weather on http://localhost:8787
 ```
 
-The offline pipeline makes each region's travel and darkness data. It needs [uv](https://docs.astral.sh/uv/), [Colima](https://github.com/abiosoft/colima), the Docker command-line tool, osmium-tool and pmtiles, all free from Homebrew. The change in satellite light since 2014 also needs a free NASA Earthdata token in `~/.edl_token`. The pipeline never runs in the app. While `npm run dev` runs, the developer map at `/dev/map` shows Bengaluru's darkness overlay.
+The offline pipeline makes each region's travel and darkness data. It needs [uv](https://docs.astral.sh/uv/), [Colima](https://github.com/abiosoft/colima), the Docker command-line tool, osmium-tool and pmtiles, all free from Homebrew. The change in satellite light since 2014 also needs a free NASA Earthdata token in `~/.edl_token`, from an account that has signed in once at the LAADS website. The files it downloads stay in `pipeline/cache`. The pipeline never runs in the app. While `npm run dev` runs, the developer map at `/dev/map` shows Bengaluru's darkness overlay.
 
 ```sh
 npm run pipeline-test                                   # its tests, offline, in seconds

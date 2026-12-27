@@ -9,6 +9,9 @@ import re
 import shutil
 import struct
 import subprocess
+import urllib.error
+import urllib.request
+import warnings
 import zlib
 
 import numpy as np
@@ -297,6 +300,39 @@ class TestTheToken:
         monkeypatch.setattr(nightlights, "token", lambda: None)
         monkeypatch.setattr(nightlights, "FOLDER", tmp_path)
         assert nightlights.change_for(REGION, {"x": AT}, ledger=None) == ({}, nightlights.NO_TOKEN)
+
+    def test_a_redirect_says_what_to_do(self):
+        request = urllib.request.Request(nightlights.LAADS + "/archive/allData/5200/VNP46A4/x.h5")
+        refuse = nightlights.NoRedirects().redirect_request
+        with pytest.raises(urllib.error.HTTPError, match=r"Sign in once at https://ladsweb\.modaps\.eosdis\.nasa\.gov"):
+            refuse(request, None, 303, "See Other", {}, nightlights.LAADS + "/profiles/licenses/archive/allData/5200/VNP46A4/x.h5")
+        with pytest.raises(urllib.error.HTTPError, match="not accepted"):
+            refuse(request, None, 302, "Found", {}, "https://urs.earthdata.nasa.gov/oauth/authorize?client_id=made-up")
+
+
+def real_tile(year: int):
+    found = sorted(nightlights.FOLDER.glob(f"{nightlights.PRODUCT}.A{year}001.h25v07.*.h5"))
+    return found[-1] if found else None
+
+
+@pytest.mark.skipif(not (real_tile(2014) and real_tile(2025)), reason="the Black Marble tiles are not in pipeline/cache")
+class TestTheRealTiles:
+    """The real files, checked by hand on 27 December 2026. These keep the reader honest if the files change."""
+
+    @pytest.mark.parametrize("year", [2014, 2025])
+    def test_reads_the_right_way_up_and_quietly(self, year):
+        with warnings.catch_warnings():
+            warnings.simplefilter("error")
+            light, usable = nightlights.read_tile(real_tile(year), 25, 7)
+
+        def brightest_near(lat, lon):
+            row, column = math.floor((20 - lat) / nightlights.CELL), math.floor((lon - 70) / nightlights.CELL)
+            return light[row - 1:row + 2, column - 1:column + 2].max()
+
+        assert brightest_near(12.97194, 77.59369) > 40 and brightest_near(17.385, 78.4867) > 40  # Bengaluru, Hyderabad
+        assert brightest_near(15.0, 71.0) == 0 and brightest_near(11.70, 76.50) == 0  # the Arabian Sea, Bandipur forest
+        assert brightest_near(17.02806, 77.59369) < 5  # Bengaluru's centre mirrored across the tile
+        assert usable.mean() > 0.99
 
 
 def test_no_bortle_class_appears_anywhere():

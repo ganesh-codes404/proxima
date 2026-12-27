@@ -231,8 +231,8 @@ No code changes should be needed:
 - ~~Are two-wheeler travel-time tables supported by Valhalla?~~ Yes, for `motorcycle` and `motor_scooter`.
 - ~~Which night closures are tagged in OpenStreetMap, and does Valhalla follow them?~~ See the [Phase 2 report](reports/bengaluru-travel.md). Our own list, with official sources, is needed for Bandipur.
 - What is the confirmed licence of EOG's night-light data?
-- Will you open a NASA Earthdata account (decision D11)? The code is ready. It waits for a token in `~/.edl_token`.
-- Is 1.5 the right ratio for "may have brightened"? Revisit once the first real numbers are in.
+- ~~Will you open a NASA Earthdata account (decision D11)?~~ Yes. The change since 2014 was worked out on 27 December 2026.
+- Is 1.5 the right ratio for "may have brightened"? All 7 Bengaluru leads cross it, from 1.66 to 3.30. See the [Phase 3 report](reports/bengaluru-darkness.md).
 - ~~How many starting neighbourhoods does Bengaluru need for every person to be within about 2 km of one?~~ With 3 km spacing, 104 put 74% of homes within 2 km and 96% within 3 km.
 
 ## Sources checked on 27 December 2026

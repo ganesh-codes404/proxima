@@ -7,7 +7,8 @@ it never replaces the atlas value, and it is never turned into a darkness class.
 the region file. Format: Black Marble User Guide, Collection 2.0, tables 11 and 12.
 
 Downloading needs a free NASA Earthdata token (decision D11), read from the EARTHDATA_TOKEN environment variable
-or from ~/.edl_token. The token is sent only to NASA's LAADS server, never printed and never written anywhere else.
+or from ~/.edl_token, and the account must have signed in once at the LAADS website. The token is sent only to
+NASA's LAADS server, never printed and never written anywhere else.
 """
 
 import hashlib
@@ -16,10 +17,12 @@ import math
 import os
 import urllib.error
 import urllib.request
+import warnings
 from pathlib import Path
 
 import numpy as np
 import rasterio
+from rasterio.errors import NotGeoreferencedWarning
 
 from .geo import KM_PER_DEGREE
 from .osm import USER_AGENT
@@ -121,10 +124,16 @@ def token() -> str | None:
 
 
 class NoRedirects(urllib.request.HTTPRedirectHandler):
-    """A redirect would mean the token was refused, and following it could send the token to another server."""
+    """Refuses every redirect: following one could send the token to another server."""
 
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        raise urllib.error.HTTPError(req.full_url, code, f"redirected to {newurl.split('?')[0]}: the token was not accepted", headers, fp)
+        where = newurl.split("?")[0]
+        if "/profiles/licenses/" in where:
+            # Seen on 27 December 2026 with a valid token, for every collection, until the account signed in at LAADS.
+            reason = f"LAADS sent the download to its licence page. Sign in once at {LAADS} with the same Earthdata account, accept anything it asks, then run this again"
+        else:
+            reason = "the token was not accepted. Tokens last 60 days; make a new one at https://urs.earthdata.nasa.gov"
+        raise urllib.error.HTTPError(req.full_url, code, f"redirected to {where}: {reason}", headers, fp)
 
 
 def listing(year: int) -> list[dict]:
@@ -175,6 +184,13 @@ def download(entry: dict, secret: str) -> Path:
 
 def read_tile(path: Path, h: int, v: int) -> tuple[np.ndarray, np.ndarray]:
     """Radiance, and whether each patch is usable. Checks the file says it is the tile its name says."""
+    # The tiles carry no geotransform, so Rasterio warns. Their place comes from the BoundingCoord tags, checked below.
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", NotGeoreferencedWarning)
+        return _read_tile(path, h, v)
+
+
+def _read_tile(path: Path, h: int, v: int) -> tuple[np.ndarray, np.ndarray]:
     with rasterio.open(path) as container:
         names = container.subdatasets
         tags = container.tags()

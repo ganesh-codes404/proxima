@@ -8,7 +8,9 @@ Newest first. Add an entry when a choice would surprise someone reading the code
 
 **The change since 2014 weighs light by distance** (Walker's law, distance to the power -2.5, out to 100 km), not by plain circles. Dark places take most of their glow from distant towns. A ratio of 1.5 flags "may have brightened", by judgement. It only ever widens darkness downwards and never replaces the atlas value. See the [Phase 3 report](reports/bengaluru-darkness.md).
 
-**It waits for an Earthdata token.** Until then `darkness.json` says why the change is missing, rather than leaving it blank or guessing.
+**The change was worked out from the 2014 and 2025 files.** All 7 Bengaluru leads cross 1.5, from 1.66 to 3.30, mostly through faint rural light nearby, while the city cores are flat. Other settings for the floor, falloff and reach leave all 7 above 1.5, so the result does not hang on those choices. The threshold is kept for now. It changes nothing in the app until there are destinations, and it is listed as an open question. Before a token exists, `darkness.json` says why the change is missing, rather than leaving it blank or guessing.
+
+**LAADS needs the account to have signed in once on its website.** Until then it sent every download to its licence page, even with a valid token. The pipeline's message now says so, instead of blaming the token.
 
 **The overlay is clipped to the region's map box** and fetched whole by the app, so it does not depend on the server answering partial requests. The official `pmtiles` tool writes it, and a separate reader in the pipeline checks it.
 

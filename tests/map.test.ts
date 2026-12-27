@@ -95,4 +95,15 @@ describe('darkness overlay', () => {
 		if (!darkness.change.worked) expect(darkness.change.note).toMatch(/Earthdata/);
 		for (const place of Object.values(darkness.destinations)) if (!darkness.change.worked) expect(place.change).toBeNull();
 	});
+
+	test('once worked out, says which years it compared and gives every destination a change', () => {
+		if (!darkness.change.worked) return;
+		const { fromYear, toYear } = darkness.change;
+		expect([fromYear, toYear]).toEqual([2014, 2025]);
+		expect(darkness.change.note).toContain(`${fromYear} and ${toYear}`);
+		for (const place of Object.values(darkness.destinations)) {
+			expect(place.change).not.toBeNull();
+			expect(place.change).toMatchObject({ fromYear, toYear });
+		}
+	});
 });
