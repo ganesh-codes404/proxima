@@ -1,6 +1,6 @@
 # Cosmos architecture
 
-> **Status: proposal for review, 27 December 2026.** Nothing in this proposal is built. Section 2 describes the code as it is today. Everything after it is proposed and waits for approval. The decisions that need you are in section 12.
+> **Status: approved 27 December 2026,** with all eleven decisions in section 12. Phase 1 is built: the region and destination records. Section 2 describes the code before this work began. The rest is being built phase by phase, as in [ROADMAP.md](ROADMAP.md).
 >
 > Companion documents: [CITY_INTELLIGENCE.md](CITY_INTELLIGENCE.md) (regions and geographical data), [PLANNING_ENGINE.md](PLANNING_ENGINE.md) (how destinations are ranked), [ROADMAP.md](ROADMAP.md) (phases).
 

@@ -1,6 +1,6 @@
 # City intelligence: stargazing regions
 
-> **Status: proposal for review, 27 December 2026.** Nothing here is built. No number in this document has been invented. Where a value must be measured or derived, the document says how, and it is marked *to be derived*.
+> **Status: approved 27 December 2026.** The region and destination records are built (Phase 1, `src/lib/core/contracts.ts`). The data layers are not. No number in this document has been invented. Where a value must be measured or derived, the document says how, and it is marked *to be derived*.
 
 ## 1. The idea
 
@@ -12,9 +12,10 @@ A region is a settings file in the pipeline and a generated `region.json` in the
 
 ```ts
 type Region = {
-	id: string; // 'bengaluru'
-	name: string; // 'Bengaluru'
-	reference: GeoPoint; // the city's GeoNames point, already in src/content/cities.ts
+	id: string; // 'bengaluru', the same as the city's id
+	name: string; // 'Bengaluru', from the city
+	state: string; // from the city
+	reference: GeoPoint; // the city's GeoNames point, from src/content/cities.ts
 	timezone: 'Asia/Kolkata';
 	/** The map's area. It must lie wholly inside India, so no national border is ever on screen. */
 	mapBox: { west: number; south: number; east: number; north: number };
@@ -32,7 +33,7 @@ type Origin = {
 	osm: string; // e.g. 'node/123456'; the record it came from
 	group: string; // a cell about 10 km wide; one travel file per group
 };
-type DataVersion = { layer: string; source: string; version: string; retrieved: string; licence: string; checksum: string };
+type DataVersion = { layer: string; source: string; url: string; version: string; retrieved: string; licence: string; checksum: string };
 ```
 
 Default zones, from the brief: quick escape 0 to 45 minutes, weekend outing 45 to 90, dark-sky escape 90 to 180, and destination experience 3 hours or more. The Plan screen groups them into three categories (decision D8 in [ARCHITECTURE.md](ARCHITECTURE.md)).
@@ -163,13 +164,13 @@ The record grows out of today's `Place` type, keeping its rule that every fact i
 | --- | --- |
 | Name and coordinates | `name`, `at`, `pin` (exact place, or only the village or lake it belongs to) |
 | Type of location | `kind`: state-run stay, camp, observatory, viewpoint, private stay, public open space |
-| Access permissions | `access`: open, stay required, booking required or closed, with hours and months closed. Also `visitorsWelcome` |
-| Safety information | `safety`: list of confirmed notes |
+| Access permissions | `nightAccess`: open, stay required, booking required or closed. `hours` and `closedMonths`. Also `visitorsWelcome` |
+| Safety information | `safetyNotes`: list of confirmed notes |
 | Parking | `parking`: on site, roadside, none |
 | Facilities | `toilets`, `food`, `water`, `stay`, `phoneSignal` |
 | Horizon quality | Calculated profile, plus `horizonNotes` from visits |
 | Darkness | Calculated atlas value and change, plus `skySeen` from visits, such as "Milky Way seen" on a given date |
-| User reports | `reports`: date, kind, summary, what was done |
+| User reports | `reports`: date, kind, summary, open or resolved, what was done. An open report hides the destination |
 | Last verified | The date of each fact's check, `recheckBy` (at most six months) and `secondReview` (as today) |
 
 Calculated fields carry their source and date.

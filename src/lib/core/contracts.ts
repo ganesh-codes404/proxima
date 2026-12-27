@@ -58,9 +58,9 @@ export interface LightPollutionProvider {
 	at(point: GeoPoint): Promise<Result<SkyGlow>>;
 }
 
-export interface PlaceRepository {
-	/** Published places whose checks have not expired. */
-	near(cityId: string, today: Date): PublishedPlace[];
+export interface DestinationRepository {
+	/** Published destinations whose checks have not expired. */
+	near(regionId: string, today: Date): PublishedDestination[];
 }
 export interface EventRepository {
 	meteorShowers(): MeteorShower[];
@@ -80,44 +80,114 @@ export type Confirmed<T> = {
 export type NotConfirmed = { value: null };
 export type Fact<T> = Confirmed<T> | NotConfirmed;
 
-export type NightAccess = 'open' | 'stay-required' | 'booking-required';
+/** A value Cosmos worked out from a dataset, not checked by a person. It always says where it came from. */
+export type Calculated<T> = { value: T; provenance: Provenance & { kind: 'calculated' | 'estimate' } };
 
-type PlaceBase = {
+// Stargazing regions: everywhere a trip from one city could reasonably go. See docs/CITY_INTELLIGENCE.md
+
+export type Mode = 'car' | 'two-wheeler';
+/** In degrees. West and east are longitudes, south and north are latitudes. */
+export type BoundingBox = { west: number; south: number; east: number; north: number };
+/** A band of travel time, in minutes from the start. Only the last band has no end. People can choose their own. */
+export type Zone = { id: 'quick' | 'outing' | 'dark' | 'destination'; fromMinutes: number; toMinutes: number | null };
+/** A supported starting neighbourhood, taken from OpenStreetMap and moved to the nearest drivable road. */
+export type Origin = {
+	id: string;
+	name: string;
+	at: GeoPoint;
+	/** The OpenStreetMap record it came from, such as 'node/123456'. */
+	osm: string;
+	/** Starting points are fetched in groups about 10 km across, so a request reveals no more than that. */
+	group: string;
+};
+/** What one layer of a region's data was built from, so the build can be repeated exactly. */
+export type DataVersion = {
+	layer: string;
+	source: string;
+	url: string;
+	version: string;
+	retrieved: string; // YYYY-MM-DD
+	licence: string;
+	checksum: string; // 'sha256:' and 64 hex digits, of the downloaded file
+};
+/** The city is where a trip starts. Its boundary plays no part in where the trip may go. */
+export type Region = {
+	id: string; // the same as the city's id
+	name: string;
+	state: string;
+	/** The city's own point, from GeoNames. */
+	reference: GeoPoint;
+	timezone: 'Asia/Kolkata';
+	/** The map's area. It must lie wholly inside India, so no national border is ever on screen. Null until worked out. */
+	mapBox: BoundingBox | null;
+	zones: Zone[];
+	modes: Mode[];
+	origins: Origin[];
+	data: DataVersion[];
+};
+
+// Destinations: places to stargaze, each fact either confirmed by a person or plainly not confirmed.
+
+export type NightAccess = 'open' | 'stay-required' | 'booking-required';
+export type DestinationKind = 'state-stay' | 'camp' | 'observatory' | 'viewpoint' | 'private-stay' | 'public-open-space';
+/** A problem someone told us about. While it is open, the destination is hidden. Never record who reported it. */
+export type Report = {
+	date: string; // YYYY-MM-DD
+	kind: 'access' | 'safety' | 'road' | 'sky' | 'other';
+	summary: string;
+	status: 'open' | 'resolved';
+	outcome?: string;
+};
+
+type DestinationBase = {
 	id: string;
 	name: string;
 	at: GeoPoint;
 	/** Whether `at` is the place itself, or only the village or lake it belongs to. */
 	pin: 'exact' | 'area';
-	cityId: string;
+	regionId: string;
+	kind: DestinationKind;
 	about: Fact<string>;
 	visitorsWelcome: 'public-land' | 'private-accepts-bookings';
+	/** When visitors may be there, India time, 24-hour clock. An `until` earlier than `from` means the next morning. */
+	hours: Fact<{ from: string; until: string }>;
+	/** Months it is closed, 1 for January to 12 for December. An empty list means open all year. */
+	closedMonths: Fact<number[]>;
 	/** An open area where visitors may look at the sky late at night. Being allowed to stay does not prove it. */
 	openSky: Fact<boolean>;
 	road: Fact<'paved' | 'rough' | 'walk-required'>;
+	parking: Fact<'on-site' | 'roadside' | 'none'>;
 	toilets: Fact<boolean>;
 	food: Fact<boolean>;
+	water: Fact<boolean>;
 	stay: Fact<boolean>;
 	phoneSignal: Fact<'good' | 'patchy' | 'none'>;
 	safetyNotes: Fact<string[]>;
-	skyGlow: SkyGlow | null;
-	/** From the middle of the city, on empty roads. */
-	drive: { km: number; minutes: number; source: string; checkedOn: string } | null;
+	/** Trees, walls or lamps that block the view, noted on a visit. A horizon worked out from elevation misses them. */
+	horizonNotes: Fact<string>;
+	/** What a visitor saw on a clear night with no Moon. Only a visit can confirm it. */
+	skySeen: Fact<'milky-way-clear' | 'milky-way-faint' | 'milky-way-not-seen'>;
+	reports: readonly Report[];
+	skyGlow: Calculated<SkyGlow> | null;
+	/** From the region's own point, on empty roads. Phase 2 replaces it with times from each starting neighbourhood. */
+	drive: Calculated<{ km: number; minutes: number }> | null;
 };
 /** Will not compile unless night access is confirmed and a second person has read the evidence. */
-export type PublishedPlace = PlaceBase & {
+export type PublishedDestination = DestinationBase & {
 	status: 'published';
 	nightAccess: Confirmed<NightAccess>;
 	recheckBy: string;
 	/** The day someone other than the author read the evidence, YYYY-MM-DD. */
 	secondReview: string;
 };
-export type DraftPlace = PlaceBase & {
-	status: 'draft' | 'paused' | 'rejected';
+/** A candidate was found by the pipeline and nobody has looked at it. A draft is being checked. */
+export type UnpublishedDestination = DestinationBase & {
+	status: 'candidate' | 'draft' | 'paused' | 'rejected';
 	nightAccess: Fact<NightAccess | 'closed'>;
 	recheckBy?: string;
 	reason?: string;
 };
-export type Place = PublishedPlace | DraftPlace;
+export type Destination = PublishedDestination | UnpublishedDestination;
 
 export type MeteorShower = {
 	id: string;

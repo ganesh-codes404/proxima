@@ -1,3 +1,3 @@
-import { placesForPages } from '#lib/server/places.ts';
+import { destinationsForPages } from '#lib/server/destinations.ts';
 
-export const load = () => ({ places: placesForPages });
+export const load = () => ({ places: destinationsForPages });

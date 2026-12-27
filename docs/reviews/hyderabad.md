@@ -49,7 +49,7 @@ The drive times look optimistic, so the app says "at least".
 
 1. Someone other than the author opens the linked pages and checks every claim.
 2. Call, using the questions in [place-checks.md](../place-checks.md).
-3. In `src/content/places.ts`, replace each answered `unknown` with the answer, `method: 'phoned'` and the date.
+3. In `src/content/destinations/hyderabad.ts`, replace each answered `unknown` with the answer, `method: 'phoned'` and the date.
 4. Correct `at` and set `pin: 'exact'` if you now know the gate.
 5. Add `status: 'published'` and `secondReview` with the date.
 6. Run `npm run check` and `npm test`. Both refuse an entry that breaks the rules.

@@ -45,8 +45,9 @@ describe('outside services stay behind providers', () => {
 		expect(users(/tiles\.openfreemap\.org/)).toEqual(['lib/map/openfreemap.ts']);
 	});
 
-	test('only the server side reads the place list, so drafts cannot slip into the finished site', () => {
-		expect(files.filter(({ text }) => /content\/places\.ts'/.test(text)).map(({ path }) => path)).toEqual(['lib/server/places.ts']);
+	test('only the server side reads the destination list, so candidates and drafts cannot slip into the finished site', () => {
+		const readers = files.filter(({ text }) => /content\/destinations\//.test(text)).map(({ path }) => path);
+		expect(readers).toEqual(['lib/server/destinations.ts']);
 	});
 
 	test('nothing reads candidate research into the app', () => {

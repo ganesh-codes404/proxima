@@ -1,6 +1,6 @@
 # Roadmap: a stargazing planner that starts from where you live
 
-> **Status: proposal for review, 27 December 2026.** Each phase ends with something that can be tested on its own and is committed locally. The next phase starts only after your approval, as with earlier increments. This roadmap replaces the unapproved Increment 4. Nothing is deployed or launched.
+> **Status: approved 27 December 2026. Phases 0 and 1 are done.** Each phase ends with something that can be tested on its own and is committed locally. The next phase starts only after your approval, as with earlier increments. This roadmap replaces the unapproved Increment 4. Nothing is deployed or launched.
 
 The goal: a person opens Cosmos, chooses when they want to go stargazing, and Cosmos finds the best realistic destinations reachable from where they live, even well outside their city.
 
@@ -22,13 +22,13 @@ The goal: a person opens Cosmos, chooses when they want to go stargazing, and Co
 
 Order: 1 first. Then 2, 3 and 4 in any order. 6 can start after 1, using made-up data. 5 needs 2 to 4. Then 7 and 8. 9 follows the human checks, which can start now. 10 comes any time after 8.
 
-## Phase 0: agree the proposal
+## Phase 0: agree the proposal (done, 27 December 2026)
 
 Read [ARCHITECTURE.md](ARCHITECTURE.md), [CITY_INTELLIGENCE.md](CITY_INTELLIGENCE.md) and [PLANNING_ENGINE.md](PLANNING_ENGINE.md). Decide D1 to D11 in section 12 of ARCHITECTURE.md.
 
 **Done when** the decisions are recorded in [decisions.md](decisions.md).
 
-## Phase 1: region and destination records
+## Phase 1: region and destination records (done, 27 December 2026)
 
 **Builds:**
 

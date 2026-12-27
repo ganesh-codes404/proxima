@@ -1,10 +1,11 @@
 <script lang="ts">
 	import { tick } from 'svelte';
-	import { cities } from '#content/cities.ts';
+	import { regions } from '#content/regions.ts';
+	import { shownDestinations } from '#lib/destinations/shown.ts';
 	import { GLOW_RAMP, GLOW_YEAR } from '#lib/map/glow.ts';
-	import { byDrive, homeCity, pinsFor, withinDrive } from '#lib/places/near.ts';
-	import { shownPlaces } from '#lib/places/shown.ts';
+	import { byDrive, pinsFor, withinDrive } from '#lib/places/near.ts';
 	import * as words from '#lib/places/words.ts';
+	import { homeRegion } from '#lib/regions/regions.ts';
 	import DraftNote from '#lib/ui/DraftNote.svelte';
 	import Header from '#lib/ui/Header.svelte';
 	import { place } from '#lib/ui/place.svelte.ts';
@@ -19,20 +20,20 @@
 	];
 	let limit = $state<number | null>(null);
 	let chosen = $state<string | null>(null);
-	let lookingAt = $state<string | null>(null); // a city picked on this screen only, leaving the town alone
+	let lookingAt = $state<string | null>(null); // a region picked on this screen only, leaving the town alone
 
 	$effect(() => {
 		void place.city.id; // choosing a town in the header always wins
 		lookingAt = null;
 	});
 
-	const home = $derived(cities.find(({ id }) => id === lookingAt) ?? homeCity(place.city.at));
-	const all = $derived(place.now && home ? shownPlaces(data.places, home.id, place.now).toSorted(byDrive) : []);
+	const home = $derived(regions.find(({ id }) => id === lookingAt) ?? homeRegion(place.city.at));
+	const all = $derived(place.now && home ? shownDestinations(data.places, home.id, place.now).toSorted(byDrive) : []);
 	const list = $derived(withinDrive(all, limit));
 	const pins = $derived(pinsFor(list));
 	const elsewhere = $derived.by(() => {
 		const { now } = place;
-		return now ? cities.filter(({ id }) => id !== home?.id && shownPlaces(data.places, id, now).length) : [];
+		return now ? regions.filter(({ id }) => id !== home?.id && shownDestinations(data.places, id, now).length) : [];
 	});
 	const ramp = `linear-gradient(90deg, #0e0f10, rgb(${GLOW_RAMP.from.join(' ')}) 25%, rgb(${GLOW_RAMP.to.join(' ')}))`;
 
@@ -81,7 +82,7 @@
 						<span class="number" aria-hidden="true">{i + 1}</span>
 						<div>
 							<h2><a href="/places/{item.id}">{item.name}</a></h2>
-							<p>{words.accessShort(item.nightAccess)}. {item.skyGlow ? words.glowShort[item.skyGlow.band] : 'Darkness not known'}.</p>
+							<p>{words.accessShort(item.nightAccess)}. {item.skyGlow ? words.glowShort[item.skyGlow.value.band] : 'Darkness not known'}.</p>
 							<p>{words.skyViewShort(item.openSky)}.</p>
 							<p class="quiet">{words.driveLine(item, home.name)}</p>
 							<p class="quiet">{words.howChecked(item.nightAccess) || words.NOT_CONFIRMED}</p>
@@ -116,8 +117,8 @@
 		{:else}
 			<h1>No checked places near {place.city.name} yet</h1>
 			<p class="lead">We only list a place once someone has confirmed that you can be there at night, and a second person has read the proof.</p>
-			{#each elsewhere as city (city.id)}
-				<button type="button" class="text-button" onclick={() => (lookingAt = city.id)}>See places near {city.name}</button>
+			{#each elsewhere as region (region.id)}
+				<button type="button" class="text-button" onclick={() => (lookingAt = region.id)}>See places near {region.name}</button>
 			{/each}
 			<section>
 				<h2>If you already have a spot in mind</h2>

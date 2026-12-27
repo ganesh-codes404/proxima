@@ -1,11 +1,11 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
-	import { cities } from '#content/cities.ts';
 	import type { HourWeather, Result } from '#lib/core/contracts.ts';
 	import { roundPoint } from '#lib/core/location.ts';
 	import { GLOW_YEAR } from '#lib/map/glow.ts';
-	import { shownPlaces } from '#lib/places/shown.ts';
+	import { shownDestinations } from '#lib/destinations/shown.ts';
 	import * as words from '#lib/places/words.ts';
+	import { regionById } from '#lib/regions/regions.ts';
 	import { tonight } from '#lib/sky/engine.ts';
 	import { ago, bestHours, clock, conditions, explain, verdictWord, weatherTrouble } from '#lib/tonight/words.ts';
 	import DraftNote from '#lib/ui/DraftNote.svelte';
@@ -16,9 +16,9 @@
 
 	let { data } = $props();
 	const spot = $derived(data.place);
-	const city = $derived(cities.find(({ id }) => id === spot.cityId)!);
+	const region = $derived(regionById(spot.regionId));
 	const now = $derived(shared.now);
-	const current = $derived(now !== null && shownPlaces([spot], spot.cityId, now).length > 0);
+	const current = $derived(now !== null && shownDestinations([spot], spot.regionId, now).length > 0);
 
 	const weatherProvider = createWeatherProvider();
 	let weather = $state.raw<Result<HourWeather[]> | null>(null);
@@ -68,7 +68,7 @@
 		<p class="lead">{spot.about.value ?? words.NOT_CONFIRMED}</p>
 		{#if spot.status === 'draft'}<DraftNote />{/if}
 		<p class="quiet">
-			{words.driveLine(spot, city.name)}.
+			{words.driveLine(spot, region.name)}.
 			{#if spot.pin === 'exact'}<a href={osm}>See it on OpenStreetMap</a>{:else}The pin shows the area, not the gate. Ask for directions when you book.{/if}
 		</p>
 
@@ -98,7 +98,7 @@
 		<section>
 			<h2>How dark is it?</h2>
 			{#if spot.skyGlow}
-				<p>{words.glowLong[spot.skyGlow.band]}</p>
+				<p>{words.glowLong[spot.skyGlow.value.band]}</p>
 				<p class="quiet">
 					Estimated from the <a href="https://doi.org/10.5880/GFZ.1.4.2016.001">{GLOW_YEAR} world atlas of sky brightness</a>. It is probably brighter now, and lamps nearby are
 					not counted.

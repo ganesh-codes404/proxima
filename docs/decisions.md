@@ -2,6 +2,42 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, planner: Phase 1
+
+**Places became destinations.** The nine Hyderabad drafts moved to `src/content/destinations/hyderabad.ts` with every confirmed fact, link and date unchanged, checked by script. New facts start as not confirmed: hours, months closed, parking, water, horizon notes and the sky seen on a visit. Screens read exactly as before, checked by comparing their text before and after.
+
+**A calculated value must say where it came from.** Town light and drive times now carry a source, link, date and kind. Without them, the destination is hidden, like a fact with no check.
+
+**Only a visit can confirm the sky.** `skySeen` refuses phone calls and official pages.
+
+**An open report hides a destination.** "Hide a place as soon as a problem is reported" is now enforced by the app, not left to memory.
+
+**Candidates never appear, even while developing.** They belong in review sheets. Drafts still show in `npm run dev`, marked.
+
+**"Wholly inside India" is now a rule a test can check.** `INDIA_ONLY` lists areas where all land is Indian. For now there is one, southern India from 10° to 21° N and 72° to 87° E. Every region's map must fit inside one of them, and the test checks they exclude points just inside Sri Lanka, Pakistan, Nepal and Bangladesh. Hyderabad's map area is unchanged.
+
+**Bengaluru has its city point only.** Its map area, starting neighbourhoods and data versions come from real travel times in Phase 2, not from a guess now.
+
+**A region's name and point come from its city**, so there is one source for them.
+
+## December 2026, planner: Phase 0
+
+All eleven decisions in [ARCHITECTURE.md](ARCHITECTURE.md) section 12 were approved on 27 December 2026:
+
+1. Keep SvelteKit, with no rewrite in React and Next.js.
+2. No always-on backend or database for now. Python runs offline only.
+3. Run Valhalla on this Mac in a container, with Colima and the Docker command-line tool.
+4. Starting points are named OpenStreetMap neighbourhoods about 3 km apart.
+5. Bengaluru first. The Hyderabad drafts stay as drafts.
+6. The planner counts moonlight for dark-sky goals. Tonight's rule stays.
+7. Unverified places stay out of the finished app. Dark areas show only on the overlay.
+8. Three groups: quick escape (up to 45 min), worth the drive (45 min to 3 h), destination experience (3 h or more, overnight stay required).
+9. Cosmos stays non-commercial while it uses the 2015 atlas. WDPA is not used.
+10. Clear-road times with a labelled rush-hour allowance for the part inside the city, and a link to live traffic.
+11. A free NASA Earthdata account, to be opened by the project owner before Phase 3.
+
+This replaces the unapproved Increment 4.
+
 ## December 2026, iPhone app and new look
 
 - **One codebase.** The iPhone app is the same site inside Capacitor. A separate Swift app would mean writing and checking everything twice.

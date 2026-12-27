@@ -3,7 +3,7 @@
 // The atlas is a 3 GB file from https://doi.org/10.5880/GFZ.1.4.2016.001 (CC BY-NC 4.0). Keep it out of the project.
 import { closeSync, openSync, readSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
-import { places } from '../src/content/places.ts';
+import { destinations } from '../src/content/destinations/index.ts';
 import { GLOW_RAMP, glowBand, glowShade, NATURAL_SKY } from '../src/lib/map/glow.ts';
 import { REGION } from '../src/lib/map/region.ts';
 
@@ -78,7 +78,7 @@ const picture = Buffer.concat([
 ]);
 writeFileSync(new URL('../src/content/sky-glow.png', import.meta.url), picture);
 console.log(`Drew ${width} by ${height}, ${Math.round(picture.length / 1024)} KB`);
-for (const { id, at } of places) {
+for (const { id, at } of destinations) {
 	const value = brightness(at);
 	console.log(`${id}: level ${glowBand(value)}, ${(value / NATURAL_SKY).toFixed(2)} times a natural sky`);
 }

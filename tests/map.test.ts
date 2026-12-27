@@ -2,7 +2,8 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { glowBand, glowShade } from '#lib/map/glow.ts';
 import { openFreeMap } from '#lib/map/openfreemap.ts';
-import { inRegion, REGION } from '#lib/map/region.ts';
+import { regions } from '#content/regions.ts';
+import { boxContains, boxInside, INDIA_ONLY, inRegion, REGION } from '#lib/map/region.ts';
 import { mapStyle } from '#lib/map/style.ts';
 
 const style = mapStyle(openFreeMap, 'https://example.test/glow.png');
@@ -16,10 +17,22 @@ describe("India's border is never drawn wrongly", () => {
 		for (const filter of named) expect(filter).toMatch(/\["literal",\["(city|town|village)"\]\]/);
 	});
 
+	// Points just inside the nearest neighbours: Sri Lanka, Pakistan, Nepal and Bangladesh.
+	const neighbours = [[9.8, 80.2], [24.4, 71], [26.4, 87], [21.7, 88.9]] as const;
+
 	test('the map stops far short of every neighbour', () => {
-		// Points just inside the nearest neighbours: Sri Lanka, Pakistan, Nepal and Bangladesh.
-		for (const [lat, lon] of [[9.8, 80.2], [24.4, 71], [26.4, 87], [21.7, 88.9]] as const) expect(inRegion({ lat, lon })).toBe(false);
+		for (const [lat, lon] of neighbours) expect(inRegion({ lat, lon })).toBe(false);
 		expect(REGION).toEqual({ west: 75.5, south: 15, east: 81.5, north: 20.5 });
+	});
+
+	test('no area declared wholly Indian reaches a neighbour', () => {
+		for (const area of INDIA_ONLY) for (const [lat, lon] of neighbours) expect(boxContains(area, { lat, lon })).toBe(false);
+	});
+
+	test("every region's map fits inside an area that is wholly Indian", () => {
+		for (const { id, mapBox } of regions) {
+			if (mapBox) expect(INDIA_ONLY.some((area) => boxInside(mapBox, area)), id).toBe(true);
+		}
 	});
 });
 

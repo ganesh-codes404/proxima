@@ -48,10 +48,12 @@ Both the site and the app's drawings run entirely on your device. Two things go 
 | `src/lib/learn` | The five questions and the frame around each answer |
 | `src/lib/tonight` | What to look for, and everything the screen says |
 | `src/lib/ui` | The sky panel, time slider and town picker |
-| `src/lib/places` | Rules that decide whether a place may be shown, and what is said about it |
+| `src/lib/destinations` | Rules that decide whether a destination may be shown, and the check that keeps unpublished ones out of the build |
+| `src/lib/regions` | Stargazing regions: the rules each must pass, and which region a town uses |
+| `src/lib/places` | What the Places screen says about a destination, and how near it is |
 | `src/lib/map` | The map's area, style, provider and town light |
-| `src/lib/server` | Keeps draft places out of the finished site |
-| `src/content` | Stars, star patterns, towns, how often skies are clear, meteor showers, town light and places |
+| `src/lib/server` | Keeps candidates and drafts out of the finished site |
+| `src/content` | Stars, star patterns, towns, how often skies are clear, meteor showers, town light, regions and destinations (`destinations/`, one file per region) |
 | `src/content/art` | NASA's Milky Way and Moon, planet maps and 8,874 stars, made small by `npm run sky-art` |
 | `ios` | The iPhone app around the same screens. `npm run iphone` refreshes it |
 | `worker` | The weather service: saves forecasts for three hours and stays under the free limit |
@@ -61,7 +63,8 @@ Both the site and the app's drawings run entirely on your device. Two things go 
 ## Rules that matter most
 
 1. Never show invented data. If something is unknown, say so.
-2. Never publish a place without confirmed night access. See [docs/place-checks.md](docs/place-checks.md).
+2. Never publish a destination without confirmed night access. See [docs/place-checks.md](docs/place-checks.md).
 3. Never send a precise location anywhere. Weather requests only accept a `RoundedPoint`.
+4. Every calculated value names its source and date. Every region's map stays wholly inside India.
 
-Background: [decisions](docs/decisions.md) and [data sources](docs/data-sources.md).
+Background: [decisions](docs/decisions.md) and [data sources](docs/data-sources.md). Where Cosmos is going: [architecture](docs/ARCHITECTURE.md) and [roadmap](docs/ROADMAP.md).

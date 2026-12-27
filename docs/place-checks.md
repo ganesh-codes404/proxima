@@ -14,9 +14,9 @@ Only three things confirm a fact: a visit, a phone call, or an official source w
 4. **Call,** using the questions below. Record the date and the person's role. Never record their name or number.
 5. **Visit** if possible, in daylight first.
 6. **Second review.** Someone else reads the evidence, using the sheet in [reviews/](reviews/). The app will not show a place without the date of this review.
-7. **Publish** only if guests may watch the sky from an open area late at night. A room for the night does not prove that. Publish in `src/content/places.ts`, with a re-check date no more than six months after the check.
+7. **Publish** only if guests may watch the sky from an open area late at night. A room for the night does not prove that. Publish in `src/content/destinations/`, in the region's own file, with a re-check date no more than six months after the check.
 
-Hide a place as soon as a problem is reported, then investigate.
+Hide a place as soon as a problem is reported, then investigate. Add the report to its `reports` with `status: 'open'`: the app hides the place until the report is marked resolved. Never record who reported it.
 
 ## Questions to ask
 
@@ -28,10 +28,11 @@ Hide a place as soon as a problem is reported, then investigate.
 - Are there toilets, food and phone signal?
 - Are there wildlife, water or security concerns?
 - Are there months when you close?
+- What hours may visitors be there? Is there parking, and drinking water?
 
 ## On a visit, also note
 
 - Lights and glow on the horizon, and in which direction
 - Trees or hills that block the sky
-- Whether the Milky Way is visible on a clear, moonless night
+- Whether the Milky Way is visible on a clear, moonless night. This is the only fact a visit alone can confirm, recorded as `skySeen`
 - Anything that would make you uneasy bringing your own family

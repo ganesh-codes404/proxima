@@ -1,4 +1,4 @@
-import type { Confirmed, Fact, NightAccess, Place, SkyGlow } from '../core/contracts.ts';
+import type { Confirmed, Destination, Fact, NightAccess, SkyGlow } from '../core/contracts.ts';
 
 // Everything Cosmos says about a place, so that nothing unknown is ever left out or softened.
 
@@ -11,8 +11,8 @@ export function driveTime(minutes: number): string {
 	return parts.join(' ') || 'A few minutes';
 }
 /** Empty roads are the best case, so the time is always "at least". */
-export const driveLine = ({ drive }: Place, city: string) =>
-	drive ? `At least ${driveTime(drive.minutes)} from the middle of ${city}` : 'Drive time not known';
+export const driveLine = ({ drive }: Destination, city: string) =>
+	drive ? `At least ${driveTime(drive.value.minutes)} from the middle of ${city}` : 'Drive time not known';
 
 const access: Record<NightAccess | 'closed', [short: string, long: string]> = {
 	open: ['Open at night', 'You can arrive and leave at night.'],
@@ -42,9 +42,9 @@ export const glowLong: Record<SkyGlow['band'], string> = {
 
 export const yesNo = ({ value }: Fact<boolean>, yes = 'Yes', no = 'No') => (value === null ? NOT_CONFIRMED : value ? yes : no);
 const roads = { paved: 'Paved all the way', rough: 'Rough in parts', 'walk-required': 'You walk the last part' };
-export const roadWord = ({ value }: Place['road']) => (value ? roads[value] : NOT_CONFIRMED);
+export const roadWord = ({ value }: Destination['road']) => (value ? roads[value] : NOT_CONFIRMED);
 const signals = { good: 'Good', patchy: 'Comes and goes', none: 'None. Download your route first' };
-export const signalWord = ({ value }: Place['phoneSignal']) => (value ? signals[value] : NOT_CONFIRMED);
+export const signalWord = ({ value }: Destination['phoneSignal']) => (value ? signals[value] : NOT_CONFIRMED);
 
 export const shortDate = (date: string) =>
 	new Date(`${date}T12:00:00Z`).toLocaleDateString('en-IN', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' });
@@ -56,9 +56,9 @@ const methods: Record<Confirmed<unknown>['method'], string> = {
 };
 /** "Read on an official page, 19 December 2026". Empty for an unknown fact. */
 export const howChecked = (fact: Fact<unknown>) => ('method' in fact ? `${methods[fact.method]}, ${shortDate(fact.checkedOn)}` : '');
-export const wasVisited = (place: Place) =>
-	Object.values(place).some((fact) => typeof fact === 'object' && fact !== null && 'method' in fact && fact.method === 'visited');
-/** The official pages behind a place, each once. */
-export const sourcesOf = (place: Place) => [
-	...new Set(Object.values(place).flatMap((fact) => (typeof fact === 'object' && fact !== null && 'sourceUrl' in fact && fact.sourceUrl ? [fact.sourceUrl] : [])))
+export const wasVisited = (destination: Destination) =>
+	Object.values(destination).some((fact) => typeof fact === 'object' && fact !== null && 'method' in fact && fact.method === 'visited');
+/** The official pages behind a destination, each once. */
+export const sourcesOf = (destination: Destination) => [
+	...new Set(Object.values(destination).flatMap((fact) => (typeof fact === 'object' && fact !== null && 'sourceUrl' in fact && fact.sourceUrl ? [fact.sourceUrl] : [])))
 ];

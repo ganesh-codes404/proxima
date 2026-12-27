@@ -27,6 +27,13 @@ export function nightSpan(date: string): { start: Date; end: Date } {
 	return { start: new Date(start), end: new Date(start + DAY) };
 }
 
+/** Whether the text is a real calendar date, YYYY-MM-DD. */
+export function isDate(text: unknown): text is string {
+	if (typeof text !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(text)) return false;
+	const time = Date.parse(`${text}T00:00:00Z`);
+	return !Number.isNaN(time) && new Date(time).toISOString().slice(0, 10) === text;
+}
+
 export function addDays(date: string, days: number): string {
 	return indiaDate(new Date(nightSpan(date).start.getTime() + days * DAY));
 }

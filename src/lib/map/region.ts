@@ -1,10 +1,23 @@
-import type { GeoPoint } from '../core/contracts.ts';
+import { regions } from '#content/regions.ts';
+import type { BoundingBox, GeoPoint } from '../core/contracts.ts';
 
 /**
- * The only part of the world the map can show. It lies wholly inside India, so no national border is ever
- * on screen and none has to be drawn. Widen it only with a border India accepts. See docs/decisions.md
+ * Areas in which every piece of land is Indian, so a map that stays inside one never shows a national border
+ * and none has to be drawn. Every region's map must fit inside one of them. Add or widen one only with a
+ * border India accepts. See docs/decisions.md and tests/map.test.ts
+ *
+ * Southern India: Sri Lanka's northern tip lies near 9.8° N, and India's land borders all lie north of 21° N
+ * or east of 87° E.
  */
-export const REGION = { west: 75.5, south: 15, east: 81.5, north: 20.5 };
+export const INDIA_ONLY: BoundingBox[] = [{ west: 72, south: 10, east: 87, north: 21 }];
 
-export const inRegion = ({ lat, lon }: GeoPoint) =>
-	lat > REGION.south && lat < REGION.north && lon > REGION.west && lon < REGION.east;
+export const boxContains = ({ west, south, east, north }: BoundingBox, { lat, lon }: GeoPoint) =>
+	lat > south && lat < north && lon > west && lon < east;
+
+export const boxInside = (inner: BoundingBox, outer: BoundingBox) =>
+	inner.west >= outer.west && inner.east <= outer.east && inner.south >= outer.south && inner.north <= outer.north;
+
+/** What the Places map shows for now: Hyderabad's region. The Plan screen will show each region's own (Phase 8). */
+export const REGION: BoundingBox = regions.find(({ id }) => id === 'hyderabad')!.mapBox!;
+
+export const inRegion = (point: GeoPoint) => boxContains(REGION, point);

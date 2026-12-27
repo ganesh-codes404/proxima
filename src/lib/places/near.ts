@@ -1,28 +1,17 @@
-import { cities, type City } from '#content/cities.ts';
-import type { GeoPoint, Place } from '../core/contracts.ts';
+import type { Destination, GeoPoint } from '../core/contracts.ts';
+import { kmBetween } from '../core/location.ts';
 
-export function kmBetween(a: GeoPoint, b: GeoPoint): number {
-	const shrink = Math.cos((((a.lat + b.lat) / 2) * Math.PI) / 180);
-	return 111.2 * Math.hypot(a.lat - b.lat, (a.lon - b.lon) * shrink);
-}
-
-/** The city whose places suit this town. Null when the town is too far for that city's drive times to help. */
-export function homeCity(at: GeoPoint): City | null {
-	const closest = cities.reduce((a, b) => (kmBetween(b.at, at) < kmBetween(a.at, at) ? b : a));
-	return kmBetween(closest.at, at) < 50 ? closest : null;
-}
-
-export const byDrive = (a: Place, b: Place) => (a.drive?.minutes ?? Infinity) - (b.drive?.minutes ?? Infinity);
-/** A place with no known drive time is left out, because we cannot say it is close enough. */
-export const withinDrive = (places: Place[], minutes: number | null) =>
-	minutes === null ? places : places.filter(({ drive }) => drive && drive.minutes <= minutes);
+export const byDrive = (a: Destination, b: Destination) => (a.drive?.value.minutes ?? Infinity) - (b.drive?.value.minutes ?? Infinity);
+/** A destination with no known drive time is left out, because we cannot say it is close enough. */
+export const withinDrive = (destinations: Destination[], minutes: number | null) =>
+	minutes === null ? destinations : destinations.filter(({ drive }) => drive && drive.value.minutes <= minutes);
 
 export type Pin = { at: GeoPoint; ids: string[]; numbers: number[]; names: string[] };
 
-/** One pin for each numbered place. Places within 5 km share a pin, because theirs would sit on top of each other. */
-export function pinsFor(places: Place[]): Pin[] {
+/** One pin for each numbered destination. Those within 5 km share a pin, because theirs would sit on top of each other. */
+export function pinsFor(destinations: Destination[]): Pin[] {
 	const pins: Pin[] = [];
-	places.forEach(({ id, name, at }, i) => {
+	destinations.forEach(({ id, name, at }, i) => {
 		const shared = pins.find((pin) => kmBetween(pin.at, at) < 5);
 		if (shared) {
 			shared.ids.push(id);
