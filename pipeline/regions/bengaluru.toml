@@ -74,9 +74,6 @@ refraction = 0.13
 # not even land this high could stand above the horizon found so far, and it stops if any tile is higher.
 highest_m = 2695
 
-# Leads from research/candidates-bengaluru.md, for travel times only. These are not destinations:
-# nothing about them is confirmed, and they never reach the app. Each names the OpenStreetMap
-# record its position is read from, found by name and checked against the source's description.
 [darkness]
 # Darkness comes from the 2015 World Atlas of Artificial Night Sky Brightness: docs/CITY_INTELLIGENCE.md section 4.
 # The overlay's zoom levels. At zoom 8 a map pixel is about 0.6 km, a little smaller than the atlas's 0.9 km cells,
@@ -99,50 +96,144 @@ rise = 1.5
 # of the weighted ground, the change is "unclear" rather than a guess.
 coverage = 0.9
 
+[screen]
+# Screening leads and map candidates: docs/CITY_INTELLIGENCE.md section 7. Protected and military areas come from
+# OpenStreetMap, whose boundaries are drawn by hand and are often approximate or missing.
+near_km = 1 # also flag a place this close to the edge of a protected or military area. By judgement
+darkest_band = 2 # map candidates must be at this atlas level or darker: artificial light at most half a natural sky
+same_place_m = 500 # places to stay this close together count as one: some resorts map each cottage
+
+# Leads: places worth a phone call. These are not destinations: nothing about them is confirmed, and they never
+# reach the app. Each names its official source, what that source says and the day it was read, and the
+# OpenStreetMap record its position is read from, found by name and checked against the source's description.
+# found: official stay, observatory, tourism department, astronomy club or map.
+# kind: state-run stay, camp, observatory, viewpoint, private stay or public open space.
+
 [[leads]]
 id = "mayura-sangama-mekedatu"
 name = "Hotel Mayura Sangama, Mekedatu"
 source = "https://kstdc.co/hotels/hotel-mayura-sangama-mekedatu/"
 osm = "node/1734930929" # "Mayura Sangama Lodges", tourism=hotel, at the Sangama
+found = "official stay"
+kind = "state-run stay"
+read = "2026-12-28"
+says = "State-run hotel close to Mekedatu, where the Arkavathi meets the Kaveri: 10 air-conditioned rooms, 4 double rooms and a dormitory of 14 beds. 95 km from Bengaluru by road. Check-in 1 pm, check-out 11 am."
 
 [[leads]]
 id = "mayura-pine-top-nandi-hills"
 name = "Hotel Mayura Pine Top, Nandi Hills"
 source = "https://kstdc.co/hotels/hotel-mayura-pine-top-nandi-hills/"
 osm = "node/4827607328" # "Mayura Pinetop", tourism=hotel, on Nandi Hills
+found = "official stay"
+kind = "state-run stay"
+read = "2026-12-28"
+says = "State-run hotel with 17 rooms on top of Nandi Hills, 1,455 m up and about 60 km from Bengaluru. Restaurant and bar. Guests must check in before 6 pm."
 
 [[leads]]
 id = "galibore-nature-camp"
 name = "Galibore Nature Camp"
 source = "https://www.junglelodges.com/resort/galibore-nature-camp/"
 osm = "node/2496032563" # "Galibore Fishing Camp", tourism=camp_site, at Galibore on the Cauvery. Check it is the same camp
+found = "official stay"
+kind = "camp"
+read = "2026-12-28"
+says = "State-run tented camp in forest on the Kaveri. Campfire on the beach 6:30 to 7:30 pm, dinner 8:30 to 10 pm. Guests may \"converse with the stars, reclined on a lawn chair or stretched out on a hammock\"; each tent has a hammock outside. A guided night trail stays within the campus."
 
 [[leads]]
 id = "bheemeshwari-camp"
 name = "Bheemeshwari Adventure and Nature Camp"
 source = "https://www.junglelodges.com/resort/bheemeshwari-adventure-and-nature-camp/"
 osm = "node/818760748" # "Bheemeshwari Jungle Lodges Adventure Camp", tourism=hostel
+found = "official stay"
+kind = "camp"
+read = "2026-12-28"
+says = "State-run adventure and nature camp on the Kaveri. Barbecue at the campfire 7 to 8 pm, dinner 8:30 to 9:30 pm. A guided night trail stays within the campus."
 
 [[leads]]
 id = "vainu-bappu-observatory"
 name = "Vainu Bappu Observatory, Kavalur"
 source = "https://www.iiap.res.in/centers/vbo/"
 osm = "way/387468570" # man_made=observatory, operator Indian Institute of Astrophysics
+found = "observatory"
+kind = "observatory"
+read = "2026-12-28"
+says = "Night-sky viewing through a 15 cm telescope every Saturday, 7 to 10 pm, if the sky is clear. No prior arrangement needed. Visits to the large telescope are suspended during maintenance. About 175 km south-east of Bangalore. The page was last updated on 6 February 2026."
 
 [[leads]]
 id = "mayura-bharachukki"
 name = "Hotel Mayura Bharachukki, Shivanasamudra"
 source = "https://kstdc.co/hotels/hotel-mayura-bharachukki-shivanasamudra/"
 # No map record found on 27 December 2026, so no travel times. The falls are 1.8 km away and are not used instead.
+found = "official stay"
+kind = "state-run stay"
+read = "2026-12-28"
+says = "State-run hotel 1.8 km from Bharachukki Falls: 4 air-conditioned double rooms, a suite and 3 deluxe rooms with balconies. Check-in 1 pm, check-out 11 am."
 
 [[leads]]
 id = "mayura-pavithra-yediyur"
 name = "Mayura Pavithra, Yediyur"
 source = "https://kstdc.co/hotels/mayura-pavithra-yediyur/"
 osm = "node/2351375691" # "Mayura Pavithra Restaurant", in Edeyuru (Yediyur). The map has the restaurant, not the cottages
+found = "official stay"
+kind = "state-run stay"
+read = "2026-12-28"
+says = "State-run hotel at Yediyur, Kunigal taluk, 63 km by road: rooms, a dome house and wooden cottages, and a restaurant with a play area."
 
 [[leads]]
 id = "devarayanadurga"
 name = "Devarayanadurga"
 source = "https://karnatakatourism.org/en/destinations/devarayanadurga/"
 osm = "node/1134502251" # the hill's summit, natural=peak. Whether anyone may be there at night is unknown
+found = "tourism department"
+kind = "public open space"
+read = "2026-12-28"
+says = "Hill with temples and trekking trails in Tumakuru district, 73 km from Bengaluru. Suggests staying in Tumkur, 17 km away. Says nothing about nights."
+
+[[leads]]
+id = "mayura-biligiri-br-hills"
+name = "Hotel Mayura Biligiri, BR Hills"
+source = "https://kstdc.co/hotels/hotel-mayura-biligiri/"
+osm = "node/9587784517" # "KSTDC Mayura Hotel and Restaurant", tourism=hotel, 0.45 km from the temple, as the hotel's page says
+found = "official stay"
+kind = "state-run stay"
+read = "2026-12-28"
+says = "State-run hotel 500 m from the Biligiri Rangaswamy temple, in the hills of the BRT Wildlife Sanctuary, 175 km from Bengaluru by road. Gardens, a terrace and a 24-hour front desk. Check-in 1 pm, check-out 11 am."
+
+[[leads]]
+id = "k-gudi-wilderness-camp"
+name = "K Gudi Wilderness Camp"
+source = "https://www.junglelodges.com/resort/k-gudi-wilderness-camp/"
+osm = "node/1039752453" # "Kyathadevara Gudi Wilderness Camp", tourism=guest_house
+found = "official stay"
+kind = "camp"
+read = "2026-12-28"
+says = "State-run camp in the BRT Wildlife Sanctuary: log huts, tented cottages and suites. Jeep safaris at dawn and dusk. Campfire with dinner 8:30 to 9:30 pm, with no campfire in summer or the rains. A guided night trail stays within the campus. No alcohol, as the camp is near the tiger reserve. Open all year."
+
+[[leads]]
+id = "mayura-nisarga-pearl-valley"
+name = "Hotel Mayura Nisarga, Pearl Valley"
+source = "https://kstdc.co/hotels/hotel-mayura-nisarga-pearl-valley/"
+osm = "node/4080926975" # "Mayura Nisarga KSTDC Hotel", amenity=restaurant, at Muthyala Maduvu. The map has the restaurant
+found = "official stay"
+kind = "state-run stay"
+read = "2026-12-28"
+says = "State-run hotel by the Muthyala Maduvu falls, 5 km from Anekal and about 40 km from Bengaluru: 5 double rooms and a restaurant. Check-in 1 pm, check-out 11 am."
+
+[[leads]]
+id = "bannerghatta-nature-camp"
+name = "Bannerghatta Nature Camp"
+source = "https://www.junglelodges.com/resort/bannerghatta-nature-camp/"
+# No map record found on 28 December 2026, so no travel times
+found = "official stay"
+kind = "camp"
+read = "2026-12-28"
+says = "State-run camp at Bannerghatta, about 25 km from Bangalore: log huts, tented cottages and a dormitory, with safaris in the Bannerghatta Biological Park. Campfire with dinner 8:30 to 9:30 pm. A guided night trail stays within the campus. The zoo and safari close on Tuesdays."
+
+# People who could help. Contacts, never places.
+
+[[clubs]]
+name = "Bangalore Astronomical Society"
+url = "https://bas.org.in/"
+read = "2026-12-28"
+says = "Volunteers. Star parties at dark sites in Coorg in clear new-moon periods, usually December to March, announced on its Telegram group. Public outreach in and around Bangalore."
+ask = "Which places within 3 hours of Bengaluru do members observe from, and may the public be there at night?"

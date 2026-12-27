@@ -207,6 +207,13 @@ These are leads only. None of them proves anything.
 - **Military areas.**
 - **No WDPA.** Its terms count even an individual's use as commercial, and forbid passing the data on without permission.
 
+As built in Phase 5 ([report](reports/bengaluru-leads.md)):
+
+- **Leads** are in the region file, each with its official page, what the page says, and the day it was read. Bengaluru has 12.
+- **The screen** reads 582 areas from the map, each judged by its own tags. Five leads are inside a sanctuary or reserved forest on the map, and three are within 1 km of an edge. Military land is flagged, and candidates on it are left out.
+- **Map candidates:** 45 places to stay, 20 viewpoints and 138 peaks, at atlas level 2 or darker and within 3 hours. They wait for a desk check in the sheet.
+- **The review sheet** is [reviews/bengaluru.md](reviews/bengaluru.md), made by the pipeline. It keeps every answer people write.
+
 ### Rules
 
 - A dark area is not a destination.
@@ -242,6 +249,8 @@ No code changes should be needed:
 - ~~Will you open a NASA Earthdata account (decision D11)?~~ Yes. The change since 2014 was worked out on 27 December 2026.
 - Is 1.5 the right ratio for "may have brightened"? All 7 Bengaluru leads cross it, from 1.66 to 3.30. See the [Phase 3 report](reports/bengaluru-darkness.md).
 - Is 90 m the right distance of nearby ground to leave out of a horizon? Revisit once visits record what is near each place. See the [Phase 4 report](reports/bengaluru-horizon.md).
+- How should destinations get drive times that do not shift with the other places in a request? Valhalla's matrix moved some lead times by up to 24 minutes when leads were added. See the [Phase 5 report](reports/bengaluru-leads.md).
+- Should rural resorts, tagged `tourism=hotel` or `leisure=resort`, join the map candidates?
 - Where should a visitor stand at Nandi Hills and Devarayanadurga? Their map points sit about 100 m from higher ground that sets their horizons.
 - ~~How many starting neighbourhoods does Bengaluru need for every person to be within about 2 km of one?~~ With 3 km spacing, 104 put 74% of homes within 2 km and 96% within 3 km.
 

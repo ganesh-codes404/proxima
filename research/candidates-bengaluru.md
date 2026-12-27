@@ -2,6 +2,8 @@
 
 **Leads, not recommendations.** No night access has been confirmed for anyone arriving to stargaze. Pages were read on 19 December 2026. Nothing here appears in the app.
 
+This was the first list. For calls, use [the review sheet](../docs/reviews/bengaluru.md), which the pipeline makes. It adds four official stays, travel times, darkness, horizons and a protected-area screen.
+
 ## Call first
 
 | Place | What the source says | Must find out |

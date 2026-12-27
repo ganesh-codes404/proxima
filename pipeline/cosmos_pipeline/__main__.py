@@ -7,11 +7,13 @@
     uv run python -m cosmos_pipeline bengaluru closures   # night closures in the map data, and whether Valhalla obeys them
     uv run python -m cosmos_pipeline bengaluru darkness   # the atlas at each place, the change since 2014, and the overlay
     uv run python -m cosmos_pipeline bengaluru horizon    # Copernicus elevation, and the horizon all round each place
+    uv run python -m cosmos_pipeline bengaluru leads      # the protected-area screen, map candidates and the review sheet
     uv run python -m cosmos_pipeline bengaluru all
 
 Needs Colima running (`colima start`) for origins, travel and closures.
 The darkness step needs the `pmtiles` tool, and a NASA Earthdata token for the change since 2014 (see darkness.py).
 The horizon step downloads the Copernicus elevation tiles it needs, about 40 MB each, with no account (see terrain.py).
+The leads step reads what travel, darkness and horizon wrote, so it runs after them.
 """
 
 import sys
@@ -20,7 +22,7 @@ from . import osm, valhalla
 from .provenance import Ledger
 from .settings import load
 
-STEPS = ("tiles", "origins", "travel", "closures", "darkness", "horizon")
+STEPS = ("tiles", "origins", "travel", "closures", "darkness", "horizon", "leads")
 NEEDS_ROUTER = ("origins", "travel", "closures")
 
 
@@ -57,6 +59,10 @@ def main(argv: list[str]) -> None:
         from . import terrain  # noqa: PLC0415
 
         terrain.make_horizon(region, pbf, ledger)
+    if "leads" in steps:
+        from . import candidates  # noqa: PLC0415
+
+        candidates.make_leads(region, pbf, ledger)
     ledger.save()
 
 

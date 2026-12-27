@@ -2,6 +2,20 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, planner: Phase 5
+
+**The protected-area screen judges each area by its own tags,** from OpenStreetMap only (D9). Sanctuaries, national parks, tiger, conservation and community reserves, reserved or state forests and protected areas of unknown kind are flagged "restricted unless an official stay". Eco-sensitive zones, heritage sites, corridors and sacred land are only noted: the sheet says to ask about rules and makes no claim about the law. Military land is flagged, and map candidates on it are left out. A place within 1 km of a restricting area's edge is flagged too, by judgement, because boundaries are drawn by hand. See the [Phase 5 report](reports/bengaluru-leads.md).
+
+**Four official stays became leads:** Hotel Mayura Biligiri and K Gudi Wilderness Camp at BR Hills, Hotel Mayura Nisarga at Pearl Valley, and Bannerghatta Nature Camp. They are the stays on the KSTDC and Jungle Lodges lists within about 3 hours that were not leads already, leaving out those in or beside a town. Every lead now records what its official page says and the day it was read.
+
+**Map candidates must be dark, in reach and named:** atlas level 2 or darker, within 3 hours by car of some starting point, and with a name. Places to stay within 500 m of one another count as one. Peaks are listed only in `leads.json`, because nobody can be called about them.
+
+**The review sheet is generated, and keeps what people write.** Its questions come from place-checks.md at every run. An answer for a lead or question that has gone stops the run, so nothing anyone wrote is dropped without a person deciding.
+
+**Leads are hidden words in the build check,** like unpublished destinations, until a lead is added to the destination list, whose status then decides.
+
+**Travel times to leads shift by up to 24 minutes with the other places in the request.** Valhalla's matrix and its single routes also disagree by as much. The travel step is unchanged. Phase 6 must decide how destinations get their times.
+
 ## December 2026, planner: Phase 4
 
 **Horizons count every cell in every direction it covers,** so each value is the highest land within half a degree either side. A narrow peak between two directions is never missed. Close by, counting whole 30 m cells errs towards a higher horizon, on purpose. See the [Phase 4 report](reports/bengaluru-horizon.md).

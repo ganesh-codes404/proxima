@@ -1,8 +1,9 @@
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, expectTypeOf, test } from 'vitest';
 import { destinations } from '#content/destinations/index.ts';
 import { regions } from '#content/regions.ts';
 import type { Calculated, Destination, NotConfirmed, PublishedDestination } from '#lib/core/contracts.ts';
-import { hiddenWords, leaksIn } from '#lib/destinations/leaks.ts';
+import { hiddenWords, leadWords, leaksIn } from '#lib/destinations/leaks.ts';
 import { createDestinationRepository, problems } from '#lib/destinations/repository.ts';
 import { boxContains } from '#lib/map/region.ts';
 import { byDrive, pinsFor, withinDrive } from '#lib/places/near.ts';
@@ -139,6 +140,33 @@ describe('unpublished destinations never reach the finished site', () => {
 		expect(leaksIn([{ path: 'build/places.html', text: '<h2>Invented Candidate Camp</h2>' }], words)).toEqual(['Invented Candidate Camp in build/places.html']);
 		expect(leaksIn([{ path: 'build/places/invented-candidate.html', text: '' }], words)).toEqual(['invented-candidate in build/places/invented-candidate.html']);
 		expect(leaksIn([{ path: 'build/index.html', text: '<h1>Tonight</h1>' }], words)).toEqual([]);
+	});
+});
+
+describe('leads never reach the app', () => {
+	const leads = [{ id: 'invented-lead', name: 'Invented Lead Camp' }, { id: 'test-place', name: 'Invented Test Place' }];
+
+	test('every lead is a hidden word until it is in the destination list, whose status then decides', () => {
+		expect(leadWords(leads, [])).toEqual(['invented-lead', 'Invented Lead Camp', 'test-place', 'Invented Test Place']);
+		expect(leadWords(leads, [example])).toEqual(['invented-lead', 'Invented Lead Camp']);
+	});
+
+	test('a lead named in a built page is caught', () => {
+		expect(leaksIn([{ path: 'build/places.html', text: '<p>Invented Lead Camp</p>' }], leadWords(leads, []))).toEqual(['Invented Lead Camp in build/places.html']);
+	});
+
+	test("no lead from the pipeline's research files appears anywhere in the app's source", () => {
+		const research = new URL('../research/generated/', import.meta.url);
+		const real = readdirSync(research, { withFileTypes: true })
+			.filter((entry) => entry.isDirectory() && existsSync(new URL(`${entry.name}/leads.json`, research)))
+			.flatMap((entry) => JSON.parse(readFileSync(new URL(`${entry.name}/leads.json`, research), 'utf8')).leads as { id: string; name: string }[]);
+		expect(real.length).toBeGreaterThan(5);
+		const source = new URL('../src/', import.meta.url);
+		const files = readdirSync(source, { recursive: true, encoding: 'utf8' })
+			.filter((path) => /\.(ts|svelte|json|md|html|css)$/.test(path) && !path.endsWith('provenance.json'))
+			.map((path) => ({ path: `src/${path}`, text: readFileSync(new URL(path, source), 'utf8') }));
+		expect(files.length).toBeGreaterThan(50);
+		expect(leaksIn(files, leadWords(real, destinations))).toEqual([]);
 	});
 });
 

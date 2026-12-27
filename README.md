@@ -2,7 +2,7 @@
 
 Is tonight worth it, and where should I go? Cosmos helps ordinary people in India enjoy the night sky.
 
-This is a private project in early development. It is a website and an iPhone app built from the same code. It has four screens, for any Indian town. **Tonight** shows the real sky as it looks in the city, away from it and above the clouds, with a cloud forecast, a verdict with reasons, and what to look for. **Places** is built, with nine places near Hyderabad waiting for a [second review](docs/reviews/hyderabad.md), so it lists none yet. **Coming up** rates meteor showers and eclipses for the next 12 months. **Learn** answers five questions beginners ask. The Moon, five planets and the Orion Nebula can also be seen up close.
+This is a private project in early development. It is a website and an iPhone app built from the same code. It has four screens, for any Indian town. **Tonight** shows the real sky as it looks in the city, away from it and above the clouds, with a cloud forecast, a verdict with reasons, and what to look for. **Places** is built, with nine places near Hyderabad waiting for a [second review](docs/reviews/hyderabad.md), so it lists none yet. Twelve Bengaluru leads wait for [phone calls](docs/reviews/bengaluru.md). **Coming up** rates meteor showers and eclipses for the next 12 months. **Learn** answers five questions beginners ask. The Moon, five planets and the Orion Nebula can also be seen up close.
 
 ## Run it
 
@@ -17,7 +17,7 @@ npm run build     # static site in build/, refused if a draft place is in it
 npm run preview   # builds, then serves the finished site and weather on http://localhost:8787
 ```
 
-The offline pipeline makes each region's travel, darkness and horizon data. It needs [uv](https://docs.astral.sh/uv/), [Colima](https://github.com/abiosoft/colima), the Docker command-line tool, osmium-tool and pmtiles, all free from Homebrew. The change in satellite light since 2014 also needs a free NASA Earthdata token in `~/.edl_token`, from an account that has signed in once at the LAADS website. The horizon step downloads Copernicus elevation tiles with no account: 1.3 GB for Bengaluru. Downloads stay in `pipeline/cache`. The pipeline never runs in the app. While `npm run dev` runs, the developer map at `/dev/map` shows Bengaluru's darkness overlay.
+The offline pipeline makes each region's travel, darkness and horizon data, and the review sheet for calling its leads. It needs [uv](https://docs.astral.sh/uv/), [Colima](https://github.com/abiosoft/colima), the Docker command-line tool, osmium-tool and pmtiles, all free from Homebrew. The change in satellite light since 2014 also needs a free NASA Earthdata token in `~/.edl_token`, from an account that has signed in once at the LAADS website. The horizon step downloads Copernicus elevation tiles with no account: 1.4 GB for Bengaluru. Downloads stay in `pipeline/cache`. The pipeline never runs in the app. While `npm run dev` runs, the developer map at `/dev/map` shows Bengaluru's darkness overlay.
 
 ```sh
 npm run pipeline-test                                   # its tests, offline, in seconds
@@ -56,7 +56,7 @@ Both the site and the app's drawings run entirely on your device. Two things go 
 | `src/lib/learn` | The five questions and the frame around each answer |
 | `src/lib/tonight` | What to look for, and everything the screen says |
 | `src/lib/ui` | The sky panel, time slider and town picker |
-| `src/lib/destinations` | Rules that decide whether a destination may be shown, and the check that keeps unpublished ones out of the build |
+| `src/lib/destinations` | Rules that decide whether a destination may be shown, and the check that keeps unpublished ones and leads out of the build |
 | `src/lib/regions` | Stargazing regions: the rules each must pass, and which region a town uses |
 | `src/lib/places` | What the Places screen says about a destination, and how near it is |
 | `src/lib/map` | The map's area, style, provider and town light |
@@ -66,8 +66,8 @@ Both the site and the app's drawings run entirely on your device. Two things go 
 | `src/content/art` | NASA's Milky Way and Moon, planet maps and 8,874 stars, made small by `npm run sky-art` |
 | `ios` | The iPhone app around the same screens. `npm run iphone` refreshes it |
 | `worker` | The weather service: saves forecasts for three hours and stays under the free limit |
-| `research` | Unconfirmed place leads, and travel times, darkness and horizons for them in `research/generated`, never shown in the app |
-| `pipeline` | Offline Python that makes each region's data from OpenStreetMap with Valhalla, the light-pollution atlas, NASA's night lights and Copernicus elevation. See the [Phase 2](docs/reports/bengaluru-travel.md), [Phase 3](docs/reports/bengaluru-darkness.md) and [Phase 4](docs/reports/bengaluru-horizon.md) reports |
+| `research` | Unconfirmed place leads, and travel times, darkness, horizons, the protected-area screen and map candidates for them in `research/generated`, never shown in the app |
+| `pipeline` | Offline Python that makes each region's data from OpenStreetMap with Valhalla, the light-pollution atlas, NASA's night lights and Copernicus elevation. See the [Phase 2](docs/reports/bengaluru-travel.md), [Phase 3](docs/reports/bengaluru-darkness.md), [Phase 4](docs/reports/bengaluru-horizon.md) and [Phase 5](docs/reports/bengaluru-leads.md) reports |
 | `tests/fixtures` | Reference data from NASA JPL and others |
 
 ## Rules that matter most

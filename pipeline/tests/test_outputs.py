@@ -21,7 +21,8 @@ LEADS_FILE = REGION.research / "travel-to-leads.json"
 LEADS = json.loads(LEADS_FILE.read_text())
 DARKNESS = [CONTENT / "darkness.json", REGION.research / "darkness-leads.json"]
 HORIZON = [CONTENT / "horizon.json", REGION.research / "horizon-leads.json"]
-MADE = [CONTENT / "region.json", *TRAVEL, LEADS_FILE, *[p for p in [CONTENT / "closures.json", *DARKNESS, *HORIZON] if p.exists()]]
+SCREENED = REGION.research / "leads.json"
+MADE = [CONTENT / "region.json", *TRAVEL, LEADS_FILE, *[p for p in [CONTENT / "closures.json", *DARKNESS, *HORIZON, SCREENED] if p.exists()]]
 BINARY = [p for p in [CONTENT / "darkness.pmtiles", REGION.research / "horizon-leads.svg"] if p.exists()]
 ORIGINS = REGION_DATA["origins"]
 TRIPS = REPO / "docs" / "reviews" / f"{REGION.id}-trips.md"
@@ -155,9 +156,16 @@ class TestTravelTimes:
             assert set(table) == set(self.sources())
 
     def test_leads_never_appear_in_the_apps_data(self):
-        app_text = " ".join(path.read_text() for path in [CONTENT / "region.json", *TRAVEL, *[p for p in [CONTENT / "darkness.json", CONTENT / "horizon.json"] if p.exists()]])
+        app_text = " ".join(path.read_text() for path in sorted(CONTENT.rglob("*.json")) if path.name != "provenance.json")
         for lead in LEADS["leads"]:
             assert lead["id"] not in app_text and lead["name"] not in app_text
+        if SCREENED.exists():  # map candidates have names like "Valley View", so their records are checked instead
+            data = json.loads(SCREENED.read_text())
+            for lead in data["leads"]:
+                assert lead["id"] not in app_text and lead["name"] not in app_text, lead["id"]
+            for candidate in data["candidates"]:
+                for record in candidate["members"]:
+                    assert f'"{record}"' not in app_text, record
 
 
 def hand_checks() -> list[dict]:
@@ -212,3 +220,36 @@ class TestHorizons:
         horizon = {lead["id"]: lead["at"] for lead in json.loads(HORIZON[1].read_text())["leads"]}
         darkness = {lead["id"]: lead["at"] for lead in json.loads(DARKNESS[1].read_text())["leads"]}
         assert horizon == darkness
+
+
+@pytest.mark.skipif(not SCREENED.exists(), reason="the leads step has not run")
+class TestLeadsAndCandidates:
+    """Phase 5: every lead is screened, and map candidates meet the screen's own rules."""
+
+    DATA = json.loads(SCREENED.read_text()) if SCREENED.exists() else {}
+
+    def test_every_lead_is_listed_with_its_source_and_screened_where_it_has_a_position(self):
+        leads = {lead["id"]: lead for lead in self.DATA["leads"]}
+        assert list(leads) == [lead.id for lead in REGION.leads]
+        travel = {lead["id"]: lead["at"] for lead in LEADS["leads"]}
+        for lead in REGION.leads:
+            found = leads[lead.id]
+            assert found["source"] == lead.source and found["says"] and re.fullmatch(r"\d{4}-\d{2}-\d{2}", found["read"]), lead.id
+            assert found["at"] == travel[lead.id], lead.id
+            assert (found["screen"] is None) == (found["at"] is None), lead.id
+
+    def test_candidates_are_dark_within_reach_named_and_away_from_leads_and_military_land(self):
+        positions = [(lead["at"]["lat"], lead["at"]["lon"]) for lead in self.DATA["leads"] if lead["at"]]
+        records = {lead.osm for lead in REGION.leads if lead.osm}
+        assert self.DATA["candidates"], "no map candidates at all"
+        for c in self.DATA["candidates"]:
+            at = (c["at"]["lat"], c["at"]["lon"])
+            assert c["band"] <= REGION.screen.darkest_band and c["name"], c["osm"]
+            assert c["car"]["soonest"] <= REGION.extent_minutes and c["car"]["from"] in {o["id"] for o in ORIGINS}, c["osm"]
+            assert all(km_between(at, lead) * 1000 > REGION.screen.same_place_m for lead in positions), c["osm"]
+            assert not records & set(c["members"]), c["osm"]
+            assert not any(f["kind"] == "military land" and f["inside"] for f in c["screen"]), c["osm"]
+
+    def test_each_record_appears_once(self):
+        members = [record for c in self.DATA["candidates"] for record in c["members"]]
+        assert len(members) == len(set(members))

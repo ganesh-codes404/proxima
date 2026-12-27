@@ -18,12 +18,41 @@ class Mode:
         return {"costing": self.costing, "costing_options": {self.costing: {"top_speed": self.top_speed}}}
 
 
+# How a lead was found, and what kind of place it is: docs/CITY_INTELLIGENCE.md section 7.
+FOUND = ("official stay", "observatory", "tourism department", "astronomy club", "map")
+KINDS = ("state-run stay", "camp", "observatory", "viewpoint", "private stay", "public open space")
+
+
 @dataclass(frozen=True)
 class Lead:
     id: str
     name: str
     source: str
     osm: str | None  # None until a map record is found; such a lead gets no travel times
+    found: str = "official stay"  # one of FOUND
+    kind: str = "state-run stay"  # one of KINDS
+    read: str = ""  # the day the source was read, as YYYY-MM-DD
+    says: str = ""  # what the source says, in a sentence or two. Only what it says: nothing it does not
+
+
+@dataclass(frozen=True)
+class Club:
+    """People who could help: astronomy clubs, which know where they observe. Contacts, never places."""
+
+    name: str
+    url: str
+    read: str
+    says: str
+    ask: str
+
+
+@dataclass(frozen=True)
+class Screen:
+    """How leads and map candidates are screened. See [screen] in the region file."""
+
+    near_km: float
+    darkest_band: int
+    same_place_m: float
 
 
 @dataclass(frozen=True)
@@ -75,6 +104,8 @@ class Region:
     zooms: tuple[int, int]
     change: Change
     horizon: Horizon
+    screen: Screen
+    clubs: tuple[Club, ...]
 
     @property
     def extract_name(self) -> str:
@@ -117,8 +148,17 @@ def load(region_id: str, folder: Path = PIPELINE / "regions") -> Region:
         speed_limits=travel["speed_limits"],
         modes={name: Mode(**mode) for name, mode in travel["modes"].items()},
         compare={name: Mode(**mode) for name, mode in travel.get("compare", {}).items()},
-        leads=tuple(Lead(id=l["id"], name=l["name"], source=l["source"], osm=l.get("osm")) for l in raw.get("leads", [])),
+        leads=tuple(lead(l) for l in raw.get("leads", [])),
         zooms=tuple(raw["darkness"]["zooms"]),
         change=Change(**raw["darkness"]["change"]),
         horizon=Horizon(**raw["horizon"]),
+        screen=Screen(**raw["screen"]),
+        clubs=tuple(Club(**club) for club in raw.get("clubs", [])),
     )
+
+
+def lead(raw: dict) -> Lead:
+    found = Lead(**{"osm": None, **raw})
+    if found.found not in FOUND or found.kind not in KINDS:
+        raise ValueError(f"{found.id}: found must be one of {FOUND}, and kind one of {KINDS}")
+    return found

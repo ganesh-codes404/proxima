@@ -23,7 +23,7 @@ Keep the app Cosmos already is: static SvelteKit pages that do their calculation
 | Map | `src/lib/map`, `src/lib/ui/PlaceMap.svelte` | MapLibre with OpenFreeMap tiles, Cosmos's own short layer list with no borders, one box inside India around Hyderabad, and the 2015 sky-glow image | Keep. Add a box per region, overlays as PMTiles (the first is on the dev map), travel-time zones and routes |
 | Towns | `src/content/towns.json` (3,748 GeoNames towns), `src/content/cities.ts` (Hyderabad, Bengaluru) | Town search, nearest town chosen on the device | Keep for Tonight. The two cities become regions |
 | Data scripts | `scripts/*.mjs` | Sky glow from the 2015 atlas, clear-night records, sky art, content | The geographical ones move into the pipeline |
-| Research | `research/candidates-*.md` | Leads for Bengaluru and Hyderabad from official pages, with reasons for rejecting some | Seeds the Bengaluru candidate list |
+| Research | `research/candidates-*.md` | Leads for Bengaluru and Hyderabad from official pages, with reasons for rejecting some | Seeded the Bengaluru leads, now in the region file and the [review sheet](reviews/bengaluru.md) |
 | iPhone app | `ios/`, Capacitor 9.2 | The same build inside a native shell | Keep |
 | Tests | `tests/`, 357 tests in 13 files | Astronomy against JPL, verdicts, weather, places rules, map borders, page structure | Keep, and add more for each phase |
 
@@ -121,7 +121,7 @@ Sizes were estimates. Phase 2 measured the travel files: 24 for Bengaluru, up to
 ```
 pipeline/                       Python, offline only (pyproject.toml, uv.lock)
   regions/bengaluru.toml        Region settings: reference point, map box, rules for starting points
-  cosmos_pipeline/              osm.py, routing.py, darkness.py, terrain.py, candidates.py, provenance.py
+  cosmos_pipeline/              osm.py, travel.py, darkness.py, terrain.py, screen.py, candidates.py, review.py, provenance.py
   tests/                        pytest, with tiny fixtures
 src/content/regions/bengaluru/  Generated data, committed, with provenance
 src/content/destinations/       Reviewed destination records (replaces places.ts)
