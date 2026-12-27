@@ -1,6 +1,14 @@
-import type { ExpressionSpecification, LayerSpecification, StyleSpecification } from 'maplibre-gl';
-import type { MapProvider } from '../core/contracts.ts';
-import { REGION } from './region.ts';
+import type { ExpressionSpecification, ImageSourceSpecification, LayerSpecification, RasterSourceSpecification, StyleSpecification } from 'maplibre-gl';
+import type { BoundingBox, MapProvider } from '../core/contracts.ts';
+
+/** The glow under the map: one picture pinned to a box (the Places map), or a region's tiled overlay (src/lib/map/darkness.ts). */
+export type GlowSource = ImageSourceSpecification | RasterSourceSpecification;
+
+export const glowPicture = (url: string, { west, south, east, north }: BoundingBox): ImageSourceSpecification => ({
+	type: 'image',
+	url,
+	coordinates: [[west, north], [east, north], [east, south], [west, south]]
+});
 
 const english: ExpressionSpecification = ['coalesce', ['get', 'name:en'], ['get', 'name:latin'], ['get', 'name']];
 
@@ -8,8 +16,7 @@ const english: ExpressionSpecification = ['coalesce', ['get', 'name:en'], ['get'
  * Cosmos draws its own few layers instead of borrowing a ready-made style. The map data holds borders that
  * India disputes, and a layer that is not listed here can never appear. tests/map.test.ts guards this.
  */
-export function mapStyle({ tilesUrl, lettersUrl }: MapProvider, glowUrl: string): StyleSpecification {
-	const { west, south, east, north } = REGION;
+export function mapStyle({ tilesUrl, lettersUrl }: MapProvider, glow: GlowSource): StyleSpecification {
 	const roads = (id: string, classes: string[], color: string, width: number, minzoom: number): LayerSpecification => ({
 		id,
 		type: 'line',
@@ -34,7 +41,7 @@ export function mapStyle({ tilesUrl, lettersUrl }: MapProvider, glowUrl: string)
 		glyphs: lettersUrl,
 		sources: {
 			map: { type: 'vector', url: tilesUrl },
-			glow: { type: 'image', url: glowUrl, coordinates: [[west, north], [east, north], [east, south], [west, south]] }
+			glow
 		},
 		layers: [
 			{ id: 'land', type: 'background', paint: { 'background-color': '#0e0f10' } },

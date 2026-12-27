@@ -60,6 +60,28 @@ top_speed = 80
 # Leads from research/candidates-bengaluru.md, for travel times only. These are not destinations:
 # nothing about them is confirmed, and they never reach the app. Each names the OpenStreetMap
 # record its position is read from, found by name and checked against the source's description.
+[darkness]
+# Darkness comes from the 2015 World Atlas of Artificial Night Sky Brightness: docs/CITY_INTELLIGENCE.md section 4.
+# The overlay's zoom levels. At zoom 8 a map pixel is about 0.6 km, a little smaller than the atlas's 0.9 km cells,
+# so closer zooms would only enlarge the same cells: the map stretches zoom 8's tiles instead.
+zooms = [4, 8]
+
+[darkness.change]
+# Has the area brightened since the atlas? NASA Black Marble's yearly night lights (VNP46A4), compared between two years.
+from_year = 2014 # the year of the satellite data the atlas was made from
+to_year = 2025 # the latest full year published on 27 December 2026. Change it on purpose, never automatically
+# Light from each patch of ground counts less the farther away it is, as distance to the power -2.5: Walker's law
+# for how town light fades across the sky (Walker 1977, PASP 89, 405). Patches nearer than near_km count as if at
+# near_km, and light from beyond reach_km is left out.
+falloff = 2.5
+near_km = 1
+reach_km = 100
+# By judgement: half as much light again is a clear rise. Revisit once the first real run is seen.
+rise = 1.5
+# Patches with good or poor quality in both years count. Gap-filled patches do not. If they hold less than this share
+# of the weighted ground, the change is "unclear" rather than a guess.
+coverage = 0.9
+
 [[leads]]
 id = "mayura-sangama-mekedatu"
 name = "Hotel Mayura Sangama, Mekedatu"

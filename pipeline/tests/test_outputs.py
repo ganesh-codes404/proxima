@@ -19,7 +19,9 @@ REGION_DATA = json.loads((CONTENT / "region.json").read_text())
 TRAVEL = sorted((CONTENT / "travel").glob("*.json"))
 LEADS_FILE = REGION.research / "travel-to-leads.json"
 LEADS = json.loads(LEADS_FILE.read_text())
-MADE = [CONTENT / "region.json", *TRAVEL, LEADS_FILE, *[p for p in [CONTENT / "closures.json"] if p.exists()]]
+DARKNESS = [CONTENT / "darkness.json", REGION.research / "darkness-leads.json"]
+MADE = [CONTENT / "region.json", *TRAVEL, LEADS_FILE, *[p for p in [CONTENT / "closures.json", *DARKNESS] if p.exists()]]
+BINARY = [p for p in [CONTENT / "darkness.pmtiles"] if p.exists()]
 ORIGINS = REGION_DATA["origins"]
 TRIPS = REPO / "docs" / "reviews" / f"{REGION.id}-trips.md"
 
@@ -46,7 +48,7 @@ def reaches():
 
 class TestProvenance:
     def test_every_generated_file_is_listed_with_its_checksum(self):
-        for path in MADE:
+        for path in [*MADE, *BINARY]:
             assert PROVENANCE["outputs"].get(str(path.relative_to(REPO))) == sha256_file(path), f"{path.name} changed since the pipeline made it"
         for name in PROVENANCE["outputs"]:
             assert (REPO / name).exists(), f"{name} is listed but missing"
@@ -152,7 +154,7 @@ class TestTravelTimes:
             assert set(table) == set(self.sources())
 
     def test_leads_never_appear_in_the_apps_data(self):
-        app_text = " ".join(path.read_text() for path in [CONTENT / "region.json", *TRAVEL])
+        app_text = " ".join(path.read_text() for path in [CONTENT / "region.json", *TRAVEL, *[p for p in [CONTENT / "darkness.json"] if p.exists()]])
         for lead in LEADS["leads"]:
             assert lead["id"] not in app_text and lead["name"] not in app_text
 

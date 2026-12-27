@@ -5,6 +5,10 @@ Made by the pipeline in `pipeline/`. Do not edit these files by hand: change `pi
 - `region.json`: map area, starting neighbourhoods and data versions, read by `src/content/regions.ts`.
 - `travel/<square>.json`: areas reachable on clear roads in every 15 minutes up to 3 hours, by car and two-wheeler, for the starting points in each 10 km square.
 - `closures.json`: roads the map marks as closed at certain hours, and roads closed to motorcycles, with how Valhalla handles each.
+- `darkness.json`: town light at each destination from the 2015 atlas, its level, and whether the area may have brightened since 2014.
+- `darkness.pmtiles`: the darkness overlay, as map tiles at zooms 4 to 8.
 - `provenance.json`: every source, version, licence, command and checksum.
 
-Made from OpenStreetMap data, © OpenStreetMap contributors. These files are available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+`region.json`, `travel/` and `closures.json` are made from OpenStreetMap data, © OpenStreetMap contributors, and are available under the [Open Database License 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
+
+`darkness.json` and `darkness.pmtiles` are made from the [World Atlas of Artificial Night Sky Brightness](https://doi.org/10.5880/GFZ.1.4.2016.001) (Falchi and others, [2016](https://doi.org/10.1126/sciadv.1600377)), under [CC BY-NC 4.0](https://creativecommons.org/licenses/by-nc/4.0/): non-commercial use only.

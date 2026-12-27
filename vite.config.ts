@@ -10,6 +10,11 @@ export default defineConfig({
 				// Until the first place is published there are no place pages to build. Any other missing page is a mistake.
 				handleUnseenRoutes: ({ routes, message }) => {
 					if (routes.some((route) => route !== '/places/[id]')) throw new Error(message);
+				},
+				// The developer's own pages under /dev answer "not found" outside development, so they are left out of the
+				// finished site (src/routes/dev). Any other page that fails is a mistake.
+				handleHttpError: ({ path, status, message }) => {
+					if (!(status === 404 && path.startsWith('/dev/'))) throw new Error(message);
 				}
 			}
 		})

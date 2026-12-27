@@ -20,7 +20,7 @@ Keep the app Cosmos already is: static SvelteKit pages that do their calculation
 | Weather service | `worker/`, a Cloudflare Worker with one Durable Object | Fetches Open-Meteo forecasts for 0.1° squares, keeps them for 3 hours, stops at 8,000 calls a day | Keep. Extend it to answer for many destinations in one request |
 | Phone weather | `src/lib/weather/on-phone.ts` | The iPhone app asks Open-Meteo itself, with the same rules | Keep, with the same extension |
 | Places | `src/content/places.ts`, `src/lib/places` | Every fact needs a visit, phone call or official link. Drafts never reach the finished site. Checks expire after six months. A second person must review. Nine Hyderabad drafts, nothing published | Keep every rule. Generalise the record into a Destination |
-| Map | `src/lib/map`, `src/lib/ui/PlaceMap.svelte` | MapLibre with OpenFreeMap tiles, Cosmos's own short layer list with no borders, one box inside India around Hyderabad, and the 2015 sky-glow image | Keep. Add a box per region, overlays as PMTiles, travel-time zones and routes |
+| Map | `src/lib/map`, `src/lib/ui/PlaceMap.svelte` | MapLibre with OpenFreeMap tiles, Cosmos's own short layer list with no borders, one box inside India around Hyderabad, and the 2015 sky-glow image | Keep. Add a box per region, overlays as PMTiles (the first is on the dev map), travel-time zones and routes |
 | Towns | `src/content/towns.json` (3,748 GeoNames towns), `src/content/cities.ts` (Hyderabad, Bengaluru) | Town search, nearest town chosen on the device | Keep for Tonight. The two cities become regions |
 | Data scripts | `scripts/*.mjs` | Sky glow from the 2015 atlas, clear-night records, sky art, content | The geographical ones move into the pipeline |
 | Research | `research/candidates-*.md` | Leads for Bengaluru and Hyderabad from official pages, with reasons for rejecting some | Seeds the Bengaluru candidate list |
@@ -112,7 +112,7 @@ Sizes were estimates. Phase 2 measured the travel files: 24 for Bengaluru, up to
 | `travel/<group>.json`, one per group of starting points covering about 10 km | For each starting point in the group: areas reachable in 15-minute steps, by car and two-wheeler. Later, minutes and km to every published destination, with road warnings and route lines. Times to leads stay in `research/generated/`, never in the app's files | Up to 248 KB each, measured | Every few months, from fresh map data |
 | `darkness.json` | For each destination and lead: the atlas's town-light value, its level, and the change in satellite lights since 2014 | Under 100 KB | Yearly |
 | `horizon.json` | For each destination and lead: the height of the horizon in every direction | About 1 KB each | When destinations are added |
-| `glow.pmtiles` | The darkness overlay, as map tiles | A few MB, kept under the 25 MiB per-file limit | Yearly |
+| `darkness.pmtiles` | The darkness overlay, as map tiles | 274 KB for Bengaluru, at zooms 4 to 8 | Yearly |
 | `provenance.json` | For every layer: source, version or date, licence, the command that made it, a checksum | Small | Every build |
 | `src/content/destinations/<region>.ts` | Reviewed destination records, written by people, not generated | Small | When a place is checked |
 

@@ -2,6 +2,20 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, planner: Phase 3
+
+**The pipeline reads the atlas,** with Rasterio, and gives the same level as the Node script for every Hyderabad draft. The Places map keeps the picture that script drew until Hyderabad moves to the pipeline, so nothing working was replaced.
+
+**The change since 2014 weighs light by distance** (Walker's law, distance to the power -2.5, out to 100 km), not by plain circles. Dark places take most of their glow from distant towns. A ratio of 1.5 flags "may have brightened", by judgement. It only ever widens darkness downwards and never replaces the atlas value. See the [Phase 3 report](reports/bengaluru-darkness.md).
+
+**It waits for an Earthdata token.** Until then `darkness.json` says why the change is missing, rather than leaving it blank or guessing.
+
+**The overlay is clipped to the region's map box** and fetched whole by the app, so it does not depend on the server answering partial requests. The official `pmtiles` tool writes it, and a separate reader in the pipeline checks it.
+
+**The dev map is left out of the finished site.** It answers "not found" outside development, and its parts are loaded straight from the source files by the development server. The bundler keeps files imported in the usual way even inside code that never runs, so a normal import would have shipped the 274 KB overlay unseen.
+
+**The map style takes its glow as a source:** one picture for the Places map, or a region's tiles.
+
 ## December 2026, planner: Phase 2
 
 **Villages the city has grown around count as starting points.** With suburbs, quarters and neighbourhoods only, parts of Bengaluru were 14 km from a starting point, because the map tags many places on the edge of the city as villages. Villages and hamlets inside the built-up area now count, after the other kinds. This widens decision D4's "neighbourhoods". The [Phase 2 report](reports/bengaluru-travel.md) has the numbers.

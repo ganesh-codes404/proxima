@@ -4,7 +4,7 @@
 	import glowUrl from '#content/sky-glow.png';
 	import { openFreeMap } from '#lib/map/openfreemap.ts';
 	import { REGION } from '#lib/map/region.ts';
-	import { mapStyle } from '#lib/map/style.ts';
+	import { glowPicture, mapStyle } from '#lib/map/style.ts';
 	import type { Pin } from '#lib/places/near.ts';
 
 	let { pins, chosen, onchoose }: { pins: Pin[]; chosen: string | null; onchoose: (ids: string[]) => void } = $props();
@@ -29,7 +29,7 @@
 				loaded.setWorkerUrl(worker.default);
 				const view = new loaded.Map({
 					container: box,
-					style: mapStyle(openFreeMap, new URL(glowUrl, location.href).href),
+					style: mapStyle(openFreeMap, glowPicture(new URL(glowUrl, location.href).href, REGION)),
 					bounds: frame(),
 					fitBoundsOptions: { padding: { top: 48, right: 56, bottom: 84, left: 48 }, maxZoom: 9 },
 					maxBounds: [REGION.west, REGION.south, REGION.east, REGION.north],

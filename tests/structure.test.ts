@@ -41,7 +41,7 @@ describe('outside services stay behind providers', () => {
 
 	test('only the map uses the map library and contacts the map service', () => {
 		const users = (pattern: RegExp) => files.filter(({ text }) => pattern.test(text)).map(({ path }) => path).toSorted();
-		expect(users(/(from|import\() ?'maplibre-gl/)).toEqual(['lib/map/style.ts', 'lib/ui/PlaceMap.svelte']);
+		expect(users(/(from|import\() ?'maplibre-gl/)).toEqual(['lib/map/darkness.ts', 'lib/map/style.ts', 'lib/ui/DarknessMap.svelte', 'lib/ui/PlaceMap.svelte']);
 		expect(users(/tiles\.openfreemap\.org/)).toEqual(['lib/map/openfreemap.ts']);
 	});
 

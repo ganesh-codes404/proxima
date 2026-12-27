@@ -17,7 +17,7 @@ npm run build     # static site in build/, refused if a draft place is in it
 npm run preview   # builds, then serves the finished site and weather on http://localhost:8787
 ```
 
-The offline pipeline makes each region's travel data. It needs [uv](https://docs.astral.sh/uv/), [Colima](https://github.com/abiosoft/colima), the Docker command-line tool and osmium-tool, all free from Homebrew. It never runs in the app.
+The offline pipeline makes each region's travel and darkness data. It needs [uv](https://docs.astral.sh/uv/), [Colima](https://github.com/abiosoft/colima), the Docker command-line tool, osmium-tool and pmtiles, all free from Homebrew. The change in satellite light since 2014 also needs a free NASA Earthdata token in `~/.edl_token`. The pipeline never runs in the app. While `npm run dev` runs, the developer map at `/dev/map` shows Bengaluru's darkness overlay.
 
 ```sh
 npm run pipeline-test                                   # its tests, offline, in seconds
@@ -62,12 +62,12 @@ Both the site and the app's drawings run entirely on your device. Two things go 
 | `src/lib/map` | The map's area, style, provider and town light |
 | `src/lib/server` | Keeps candidates and drafts out of the finished site |
 | `src/content` | Stars, star patterns, towns, how often skies are clear, meteor showers, town light, regions and destinations (`destinations/`, one file per region) |
-| `src/content/regions` | Each region's data made by the pipeline: starting neighbourhoods, map area, reachable areas and closures, with `provenance.json`. Never edited by hand |
+| `src/content/regions` | Each region's data made by the pipeline: starting neighbourhoods, map area, reachable areas, closures, darkness and its overlay, with `provenance.json`. Never edited by hand |
 | `src/content/art` | NASA's Milky Way and Moon, planet maps and 8,874 stars, made small by `npm run sky-art` |
 | `ios` | The iPhone app around the same screens. `npm run iphone` refreshes it |
 | `worker` | The weather service: saves forecasts for three hours and stays under the free limit |
 | `research` | Unconfirmed place leads, and travel times to them in `research/generated`, never shown in the app |
-| `pipeline` | Offline Python that makes each region's data from OpenStreetMap with Valhalla. See the [Phase 2 report](docs/reports/bengaluru-travel.md) |
+| `pipeline` | Offline Python that makes each region's data from OpenStreetMap with Valhalla, and from the light-pollution atlas. See the [Phase 2](docs/reports/bengaluru-travel.md) and [Phase 3](docs/reports/bengaluru-darkness.md) reports |
 | `tests/fixtures` | Reference data from NASA JPL and others |
 
 ## Rules that matter most

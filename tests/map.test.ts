@@ -1,18 +1,28 @@
 import { readFileSync } from 'node:fs';
+import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
-import { glowBand, glowShade } from '#lib/map/glow.ts';
+import { overlaySource, type RegionDarkness } from '#lib/map/darkness.ts';
+import { GLOW_YEAR, glowBand, glowShade } from '#lib/map/glow.ts';
 import { openFreeMap } from '#lib/map/openfreemap.ts';
 import { regions } from '#content/regions.ts';
+import { destinations } from '#content/destinations/index.ts';
+import bengaluruDarkness from '#content/regions/bengaluru/darkness.json' with { type: 'json' };
 import { boxContains, boxInside, INDIA_ONLY, inRegion, REGION } from '#lib/map/region.ts';
-import { mapStyle } from '#lib/map/style.ts';
+import { glowPicture, mapStyle } from '#lib/map/style.ts';
+import GlowCaption from '#lib/ui/GlowCaption.svelte';
 
-const style = mapStyle(openFreeMap, 'https://example.test/glow.png');
+const darkness = bengaluruDarkness as RegionDarkness;
+const style = mapStyle(openFreeMap, glowPicture('https://example.test/glow.png', REGION));
+const tiled = mapStyle(openFreeMap, overlaySource(darkness, 'bengaluru-darkness'));
 
 describe("India's border is never drawn wrongly", () => {
-	test('no layer draws a border or names a country or state', () => {
-		const layers = style.layers.map((layer) => ('source-layer' in layer ? layer['source-layer'] : layer.type));
+	test.each([
+		['the Places map', style],
+		["a region's tiled overlay", tiled]
+	])('no layer of %s draws a border or names a country or state', (_, { layers: all }) => {
+		const layers = all.map((layer) => ('source-layer' in layer ? layer['source-layer'] : layer.type));
 		expect([...new Set(layers)].toSorted()).toEqual(['background', 'place', 'raster', 'transportation', 'water']);
-		const named = style.layers.filter((layer) => layer.type === 'symbol').map((layer) => JSON.stringify(layer.filter));
+		const named = all.filter((layer) => layer.type === 'symbol').map((layer) => JSON.stringify(layer.filter));
 		expect(named).toHaveLength(3);
 		for (const filter of named) expect(filter).toMatch(/\["literal",\["(city|town|village)"\]\]/);
 	});
@@ -54,5 +64,35 @@ describe('sky glow', () => {
 		const stretch = (lat: number) => Math.asinh(Math.tan((lat * Math.PI) / 180));
 		const wanted = (stretch(REGION.north) - stretch(REGION.south)) / (((REGION.east - REGION.west) * Math.PI) / 180);
 		expect(height / width).toBeCloseTo(wanted, 2);
+	});
+});
+
+describe('darkness overlay', () => {
+	const bengaluru = regions.find(({ id }) => id === 'bengaluru')!;
+
+	test("covers the region's own map box, which is wholly Indian", () => {
+		expect(darkness.overlay.bounds).toEqual(bengaluru.mapBox);
+		expect(tiled.sources.glow).toMatchObject({ type: 'raster', bounds: [75.4, 10.8, 80.2, 15.4], minzoom: 4, maxzoom: 8 });
+	});
+
+	test('is the same year as the levels the app uses', () => {
+		expect(darkness.dataYear).toBe(GLOW_YEAR);
+		expect(darkness.overlay.dataYear).toBe(GLOW_YEAR);
+	});
+
+	test('the caption shows the data year and says a dark area is not a place to visit', () => {
+		const { body } = render(GlowCaption, { props: { dataYear: darkness.overlay.dataYear } });
+		expect(body).toContain('data year 2015');
+		expect(body).toContain('A dark area is not a place to visit');
+	});
+
+	test('holds darkness only for destinations Cosmos knows, never for leads', () => {
+		const known = new Set(destinations.map(({ id }) => id));
+		for (const id of Object.keys(darkness.destinations)) expect(known.has(id), id).toBe(true);
+	});
+
+	test('says why the change since 2014 is missing, rather than leaving it blank', () => {
+		if (!darkness.change.worked) expect(darkness.change.note).toMatch(/Earthdata/);
+		for (const place of Object.values(darkness.destinations)) if (!darkness.change.worked) expect(place.change).toBeNull();
 	});
 });

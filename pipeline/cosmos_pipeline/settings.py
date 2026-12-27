@@ -27,6 +27,19 @@ class Lead:
 
 
 @dataclass(frozen=True)
+class Change:
+    """How the change in satellite light since the atlas is measured. See [darkness.change] in the region file."""
+
+    from_year: int
+    to_year: int
+    falloff: float
+    near_km: float
+    reach_km: float
+    rise: float
+    coverage: float
+
+
+@dataclass(frozen=True)
 class Region:
     id: str
     reference: tuple[float, float]
@@ -48,6 +61,8 @@ class Region:
     modes: dict[str, Mode]
     compare: dict[str, Mode]
     leads: tuple[Lead, ...]
+    zooms: tuple[int, int]
+    change: Change
 
     @property
     def extract_name(self) -> str:
@@ -91,4 +106,6 @@ def load(region_id: str, folder: Path = PIPELINE / "regions") -> Region:
         modes={name: Mode(**mode) for name, mode in travel["modes"].items()},
         compare={name: Mode(**mode) for name, mode in travel.get("compare", {}).items()},
         leads=tuple(Lead(id=l["id"], name=l["name"], source=l["source"], osm=l.get("osm")) for l in raw.get("leads", [])),
+        zooms=tuple(raw["darkness"]["zooms"]),
+        change=Change(**raw["darkness"]["change"]),
     )

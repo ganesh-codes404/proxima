@@ -5,9 +5,11 @@
     uv run python -m cosmos_pipeline bengaluru origins    # starting neighbourhoods and their review sheet
     uv run python -m cosmos_pipeline bengaluru travel     # reachable areas, map area and travel times to leads
     uv run python -m cosmos_pipeline bengaluru closures   # night closures in the map data, and whether Valhalla obeys them
+    uv run python -m cosmos_pipeline bengaluru darkness   # the atlas at each place, the change since 2014, and the overlay
     uv run python -m cosmos_pipeline bengaluru all
 
-Needs Colima running (`colima start`) for every step after tiles.
+Needs Colima running (`colima start`) for origins, travel and closures.
+The darkness step needs the `pmtiles` tool, and a NASA Earthdata token for the change since 2014 (see darkness.py).
 """
 
 import sys
@@ -16,7 +18,8 @@ from . import osm, valhalla
 from .provenance import Ledger
 from .settings import load
 
-STEPS = ("tiles", "origins", "travel", "closures")
+STEPS = ("tiles", "origins", "travel", "closures", "darkness")
+NEEDS_ROUTER = ("origins", "travel", "closures")
 
 
 def main(argv: list[str]) -> None:
@@ -29,7 +32,7 @@ def main(argv: list[str]) -> None:
     pbf = osm.clip(region, extract, ledger)
     if "tiles" in steps:
         valhalla.build(pbf, ledger)
-    needs_router = [step for step in steps if step != "tiles"]
+    needs_router = [step for step in steps if step in NEEDS_ROUTER]
     if needs_router:
         from . import closures, travel  # noqa: PLC0415 (only needed with the router)
 
@@ -44,6 +47,10 @@ def main(argv: list[str]) -> None:
                     closures.report(region, pbf, client, ledger)
         finally:
             valhalla.stop()
+    if "darkness" in steps:
+        from . import darkness  # noqa: PLC0415
+
+        darkness.make_darkness(region, pbf, ledger)
     ledger.save()
 
 

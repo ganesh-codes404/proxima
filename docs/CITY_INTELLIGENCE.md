@@ -65,7 +65,7 @@ Default zones, from the brief: quick escape 0 to 45 minutes, weekend outing 45 t
 ### Method
 
 1. **Darkness at a destination** is the atlas value: artificial sky brightness, compared with the natural 174 μcd/m². This is brightness of the sky, modelled with light spreading through the air. It is not light measured from space.
-2. **Change since the atlas.** Compare Black Marble's latest yearly light with its 2014 light, within set distances of the destination. A clear rise flags "this area may have brightened since 2014". The planner can use the change to widen the range of possible darkness downwards (see [PLANNING_ENGINE.md](PLANNING_ENGINE.md)). It never replaces the atlas value.
+2. **Change since the atlas.** Compare Black Marble's latest yearly light with its 2014 light around the destination. Light from each patch of ground within 100 km is weighted by distance to the power -2.5 (Walker's law), because dark places take most of their glow from distant towns. A ratio of 1.5 or more, by judgement, flags "this area may have brightened since 2014". Satellites see little of the blue light from white LEDs, so the real rise is probably larger. Settings: `[darkness.change]` in the region file. See the [Phase 3 report](reports/bengaluru-darkness.md). The planner can use the change to widen the range of possible darkness downwards (see [PLANNING_ENGINE.md](PLANNING_ENGINE.md)). It never replaces the atlas value.
 3. **Words** use the atlas authors' own levels, already in `src/lib/map/glow.ts`. For example, at level 3 the Milky Way is lost. There are no Bortle classes.
 4. **Overlay:** the atlas grid becomes map tiles in one PMTiles file per region, coloured with the existing ramp in `glow.ts`. The caption gives the data year.
 5. **Checking against the real sky:** [place-checks.md](place-checks.md) already asks visitors whether the Milky Way is visible on a clear, moonless night. Those notes are kept beside the model's value, so the two can be compared. Readings from a sky-quality meter would be a later addition.
@@ -231,7 +231,8 @@ No code changes should be needed:
 - ~~Are two-wheeler travel-time tables supported by Valhalla?~~ Yes, for `motorcycle` and `motor_scooter`.
 - ~~Which night closures are tagged in OpenStreetMap, and does Valhalla follow them?~~ See the [Phase 2 report](reports/bengaluru-travel.md). Our own list, with official sources, is needed for Bandipur.
 - What is the confirmed licence of EOG's night-light data?
-- Will you open a NASA Earthdata account (decision D11)?
+- Will you open a NASA Earthdata account (decision D11)? The code is ready. It waits for a token in `~/.edl_token`.
+- Is 1.5 the right ratio for "may have brightened"? Revisit once the first real numbers are in.
 - ~~How many starting neighbourhoods does Bengaluru need for every person to be within about 2 km of one?~~ With 3 km spacing, 104 put 74% of homes within 2 km and 96% within 3 km.
 
 ## Sources checked on 27 December 2026
