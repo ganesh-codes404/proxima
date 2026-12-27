@@ -1,0 +1,251 @@
+# Planning engine
+
+> **Status: proposal for review, 27 December 2026.** Nothing here is built. Every number described as *by judgement* is a starting point. It lives in one `PLAN_RULES` object, as the verdict rules do today ([verdict.md](verdict.md)), and changes only together with its tests.
+
+## 1. Principles
+
+- **Same inputs, same answer.** The inputs include the forecast that was used and the current time, so a result can be reproduced. Ties are broken by fixed rules.
+- **Every number explains itself.** Each factor carries its value, how it is known (measured, modelled, forecast, typical or unknown), its source and a plain sentence.
+- **Runs on the device.** The engine is pure TypeScript functions with no network access. Loading data is a separate step.
+- **No language model** decides, ranks or calculates anything.
+- **Missing data never helps.** An unknown factor is a range from worst to best, and ranking uses the worst case.
+- **Physics where physics exists.** Darkness comes from published models of sky brightness and human vision. Only the weights that trade one factor against another are preferences. They are labelled and can be changed.
+
+## 2. Inputs and outputs
+
+```ts
+type PlanRequest = {
+	regionId: string;
+	originId: string; // a starting neighbourhood
+	mode: 'car' | 'two-wheeler';
+	timeline: { from: string; to: string }; // evening dates, YYYY-MM-DD
+	maxMinutes: number; // from the chosen time bands
+	goal: 'any' | 'milky-way' | 'meteors' | 'moon-and-planets' | { eventId: string };
+	overnight: 'yes' | 'no' | 'either';
+	weights?: Partial<Weights>; // a preset, or adjusted by the person
+	now: Date;
+};
+
+type Recommendation = {
+	destinationId: string;
+	category: 'quick-escape' | 'worth-the-drive' | 'destination-experience';
+	night: string; // the evening's date
+	window: { from: Date; until: Date }; // best viewing hours
+	score: { low: number; high: number }; // 0 to 1
+	factors: Factor[];
+	reasons: string[]; // why it was chosen
+	limitations: string[]; // what could make it worse, and what is unknown
+	itinerary: Step[];
+};
+
+type Factor = {
+	name: 'darkness' | 'weather' | 'travel' | 'horizon' | 'event';
+	range: [low: number, high: number]; // equal when known
+	known: 'measured' | 'modelled' | 'forecast' | 'typical' | 'unknown';
+	source: string;
+	sentence: string;
+};
+
+type Exclusion = { destinationId: string; night?: string; reason: string }; // shown under "Why not…?"
+```
+
+## 3. The ten steps
+
+| Step | What happens | Module |
+| --- | --- | --- |
+| 1. Receive | The starting point, way of travelling, dates, longest trip, goal and weights | `planner/request.ts` |
+| 2. Reachable area | Look up the travel file for this starting point. Its zones were calculated by the pipeline | `regions/travel.ts` |
+| 3. Candidates | Published destinations with current checks and travel times within the limit | `planner/candidates.ts`, using today's repository rules |
+| 4. Darkness | Each hour, from the atlas, the Moon and twilight (section 4) | `planner/darkness.ts` |
+| 5. Astronomy | Night times, the Moon, planets, events and target positions, from the sky engine | `sky/engine.ts`, `sky/events.ts` (existing) |
+| 6. Weather | Hour grades for each destination's forecast, using today's verdict rules (section 5) | `planner/weather.ts`, reusing `verdict/verdict.ts` |
+| 7. Access and safety | Travel time, road warnings, night closures, opening hours, confirmed notes (sections 6 and 9) | `planner/access.ts` |
+| 8. Rank | Factors combined into a range, then ranked (section 10) | `planner/score.ts` |
+| 9. Best date, place and hours | The best night and viewing hours for each destination, then the best overall | `planner/window.ts` |
+| 10. Itinerary | A plan for the trip, written from fixed templates (section 12) | `planner/itinerary.ts`, `planner/words.ts` |
+
+## 4. Darkness
+
+Darkness is a calculation, worked out for each hour at the destination.
+
+1. **Town light:** the atlas value at the destination, in mcd/m² ([CITY_INTELLIGENCE.md](CITY_INTELLIGENCE.md), layer A).
+2. **Natural sky:** 0.174 mcd/m², which is 22.0 mag/arcsec², the atlas's own value.
+3. **Moonlight:** Krisciunas and Schaefer (1991, PASP 103, 1033). The inputs are the Moon's phase and height and the height of the part of the sky being judged, all from astronomy-engine. The model also needs a value for how much the air dims light, and that choice is written down. The model's stated error is up to about 23%, and the range carries that error.
+4. **Twilight:** only astronomical darkness counts. Today's night times already supply it.
+5. **Faintest star visible:** add the three together and convert to mag/arcsec². Then use Crumey's (2014, MNRAS 442, 2600) approximation: limiting magnitude = 0.426 μ − 2.365 − 2.5 log F, where F is a "field factor" between about 1.4 and 2.4. The coefficients were read in a review article, so they are checked against Crumey's paper before coding. F is chosen once, written down, and checked against what visitors report.
+6. **Stars visible:** count the stars brighter than that limit in the catalogue. d3-celestial's `stars.8.json` reaches magnitude 8.
+7. **The darkness factor:** stars visible, divided by the stars the same place would show under a natural sky with no Moon. It runs from 0 to 1 and reads as "about a third of the stars a truly dark sky shows".
+
+**Brightening since 2014.** Where satellite data shows the area has brightened (layer A, step 2), the low end of the range uses town light scaled up by that rise. The high end keeps the atlas value. The limitation says the area may be brighter than the 2015 atlas shows.
+
+**Goals.** For "moon-and-planets", darkness carries little weight and moonlight is not held against a destination. This keeps the spirit of Tonight's rule. For "milky-way" and "meteors", darkness carries the most weight.
+
+**Words.** The thresholds are by judgement and tested.
+
+| Darkness factor | Says |
+| --- | --- |
+| 0.6 or more | Excellent darkness |
+| 0.3 to 0.6 | Good darkness |
+| 0.1 to 0.3 | Some glow from towns |
+| under 0.1 | Bright sky |
+
+If moonlight halves the stars against a moonless sky, the plan adds "Moonlight may interfere". Details on demand show the faintest star, the brightness numbers and the sources.
+
+## 5. Weather
+
+- **Hour grades:** each destination's hourly forecast is graded good, mixed or poor with today's `RULES` and `judge()` logic: cloud, rain chance and haze.
+- **The weather factor:** the share of the viewing window that is good. A mixed hour counts half, by judgement.
+- **Forecast reach:** forecasts reach about 16 days, and haze about 5 (as today). Beyond that the factor is unknown, with a range of 0 to 1. The sentence then gives the usual share of clear nights for that month from the existing NASA POWER record, labelled "typical, not a forecast".
+- **Forecast age:** if the forecast is older than 3 hours, its age is shown, as on Tonight.
+
+## 6. Travel and access
+
+- **Hard limit:** travel time over the person's limit excludes the destination.
+- **Within the limit,** shorter is better. The factor falls in a straight line from 1 for no travel to 0.4 at the limit, by judgement, so a longer drive is never ruled out by distance alone.
+- **Time from home:** clear-road time from the travel file, plus the rush-hour allowance if decision D10 is approved and the leaving time falls in a busy hour.
+- **Unknowns lower the low end of the range:** road surface for the last stretch, and parking.
+- **Overnight stays:** trips of 3 hours or more need a confirmed overnight stay. For a trip home after midnight, the plan adds "You would be driving home after 1 am" and suggests staying where a stay is confirmed.
+
+## 7. Horizon
+
+- **A particular target,** such as the Milky Way's centre, a shower's origin, an eclipse or a planet: the factor is the share of the window in which the target stands at least 5° above the calculated horizon in its direction. The 5° is by judgement.
+- **No particular target:** the share of the sky above 15° that terrain leaves clear. On open ground that is nearly all of it. Visitors' notes about trees are added as text.
+- **No profile yet:** unknown, with a range of 0 to 1.
+
+## 8. Events
+
+When the goal is an event, today's `rateEvent()` and `EVENT_RULES` are used, with two changes:
+
+- the darkness factor replaces the assumption of a perfect sky, and
+- the horizon replaces the assumption of a flat one.
+
+A meteor shower's best hours then reflect the real sky at that place.
+
+## 9. Hard exclusions
+
+These are never ranked. Each keeps a reason, shown under "Why not…?".
+
+| Rule | Applies to |
+| --- | --- |
+| Not `published`, check expired, or no second review (today's `problems()` rules) | The destination |
+| Night access not confirmed, or closed that month or day | The destination, or that night |
+| A confirmed safety note says not to visit after dark | The destination |
+| Travel time over the person's limit, or no route found | The destination |
+| 3 hours or more away without a confirmed overnight stay | The destination |
+| The route uses a road closed at night at the planned time | That night and hour |
+| The access hours leave no viewing window, for example a camp that ends at 10 pm before darkness | That night |
+| No astronomical darkness that night | That night |
+| Every hour of the window graded poor | That night, not the destination |
+| The person asked for no overnight stays, and the place requires one | The destination |
+
+Cosmos can only know about a road's safety from facts confirmed by visit, phone call or official page, and from what the map data says about the road. It never claims a route is safe.
+
+## 10. Combining and ranking
+
+**Weights** are preferences, by judgement, and people can change them.
+
+| Preset | Darkness | Weather | Travel | Horizon |
+| --- | --- | --- | --- | --- |
+| Balanced (default) | 0.35 | 0.30 | 0.20 | 0.15 |
+| Darkest skies | 0.50 | 0.25 | 0.10 | 0.15 |
+| Shorter trip | 0.25 | 0.30 | 0.35 | 0.10 |
+
+When the goal is an event, the event factor takes 0.25 and the others shrink in proportion.
+
+**The range.**
+
+```
+low  = Σ weightᵢ × lowᵢ
+high = Σ weightᵢ × highᵢ
+```
+
+**Order:**
+
+1. the low end, so what we know for sure,
+2. then the high end,
+3. then the shorter trip,
+4. then the destination id.
+
+A destination with unknowns can never outrank an identical one whose facts are known and good.
+
+**Dates.** Each destination gets its best night within the chosen dates. The top choice in each category is the best pairing of destination and night.
+
+**Categories, decision D8.**
+
+| Category | Travel time |
+| --- | --- |
+| Quick escape | Up to 45 minutes |
+| Worth the drive | 45 minutes to 3 hours |
+| Destination experience | 3 hours or more, with a confirmed overnight stay |
+
+Each category shows its top one to three destinations. "Why not…?" lists the rest with their reasons.
+
+## 11. Viewing window
+
+The window is the longest run of hours that are:
+
+- astronomically dark,
+- graded good (or mixed, if no hour is good),
+- inside the place's access hours, and
+- with the target, if there is one, above the horizon.
+
+It must be at least one hour long, by judgement. If the window starts after 1 am, the plan says so, as Tonight's verdict does today.
+
+## 12. Itinerary
+
+A fixed template, filled with calculated times.
+
+1. **Leave** the starting neighbourhood by the start of the window, minus travel time, minus 30 minutes. Eyes take about 20 to 30 minutes to adjust to the dark.
+2. **Arrive** and set up. Show the road warnings for the last stretch, and parking if confirmed.
+3. **Look at** what is up in the window, from today's `whatToSee()`, plus the goal or event.
+4. **Head back** by the end of the window, or stay the night where a stay is confirmed.
+5. **Home** around the end time plus travel time.
+6. **Before you go:**
+   - the place's confirmed notes,
+   - each "Not confirmed" fact, with "Call ahead to ask",
+   - the general things to carry,
+   - a "Check live traffic" link to the person's own maps app.
+
+Times are rounded to 5 minutes, because the inputs are not more precise than that.
+
+## 13. Words
+
+Consumer phrases, each tied to a factor:
+
+- Excellent darkness
+- Good visibility
+- Moonlight may interfere
+- Clouds could affect viewing
+- Easy to reach
+- Longer journey, but darker skies
+- Weather not known yet
+- Parking not confirmed
+- Area may be brighter than our 2015 data shows
+
+Technical terms, such as limiting magnitude, mag/arcsec² and aerosol optical depth, appear only under "Details".
+
+## 14. Tests
+
+- **Models against published numbers:**
+  - the atlas's natural sky value,
+  - worked examples from Krisciunas and Schaefer,
+  - Crumey's formula, checked against the paper,
+  - star counts that only rise as the limit gets fainter.
+- **Properties that must always hold:**
+  - an unknown factor never ranks a destination above an identical one with known, good facts,
+  - an excluded destination never appears,
+  - more cloud never raises a score,
+  - a darker sky never lowers the darkness factor,
+  - the same request gives byte-identical output,
+  - ties always break the same way.
+- **Scenarios** with made-up test destinations, named as such in the tests, never real places. Examples: a full Moon against a new Moon, a cloudy weekend, a camp that closes at 10 pm, a road closed at night, and a destination beyond the forecast's reach.
+- **Explanations:**
+  - every recommendation has at least one reason,
+  - every unknown factor appears as a limitation,
+  - no technical term appears outside "Details".
+
+## Sources checked on 27 December 2026
+
+- Krisciunas and Schaefer 1991, [A Model of the Brightness of Moonlight](https://cta-redmine.irap.omp.eu/attachments/download/3619/1991PASP__103_1033K.pdf), PASP 103, 1033. Later work found it can underestimate moonlit sky brightness ([SAAO, 2022](https://arxiv.org/pdf/2205.07773)), one more reason it carries a range
+- Crumey 2014, [Human Contrast Threshold and Astronomical Visibility](https://arxiv.org/abs/1405.4209), MNRAS 442, 2600. The simplified formula was read in [a 2017 review](https://arxiv.org/pdf/1709.09558)
+- Falchi and others 2016, [The new world atlas of artificial night sky brightness](https://doi.org/10.1126/sciadv.1600377)

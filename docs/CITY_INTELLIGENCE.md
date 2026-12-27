@@ -1,0 +1,244 @@
+# City intelligence: stargazing regions
+
+> **Status: proposal for review, 27 December 2026.** Nothing here is built. No number in this document has been invented. Where a value must be measured or derived, the document says how, and it is marked *to be derived*.
+
+## 1. The idea
+
+A city is where a trip starts. A **stargazing region** is everywhere a trip from that city could reasonably go. For Bengaluru that reaches well beyond the city, into the countryside, hills and neighbouring states. The city's boundary plays no part in finding destinations. What matters is how long the drive takes from where the person actually starts.
+
+## 2. The region record
+
+A region is a settings file in the pipeline and a generated `region.json` in the app. In TypeScript terms:
+
+```ts
+type Region = {
+	id: string; // 'bengaluru'
+	name: string; // 'Bengaluru'
+	reference: GeoPoint; // the city's GeoNames point, already in src/content/cities.ts
+	timezone: 'Asia/Kolkata';
+	/** The map's area. It must lie wholly inside India, so no national border is ever on screen. */
+	mapBox: { west: number; south: number; east: number; north: number };
+	zones: Zone[]; // default time bands; people can change them
+	modes: Mode[]; // ways of travelling covered
+	origins: Origin[]; // supported starting neighbourhoods
+	data: DataVersion[]; // what each layer was built from
+};
+type Mode = 'car' | 'two-wheeler';
+type Zone = { id: 'quick' | 'outing' | 'dark' | 'destination'; fromMinutes: number; toMinutes: number | null };
+type Origin = {
+	id: string;
+	name: string; // as OpenStreetMap names it, e.g. a suburb
+	at: GeoPoint; // snapped to the nearest drivable road
+	osm: string; // e.g. 'node/123456'; the record it came from
+	group: string; // a cell about 10 km wide; one travel file per group
+};
+type DataVersion = { layer: string; source: string; version: string; retrieved: string; licence: string; checksum: string };
+```
+
+Default zones, from the brief: quick escape 0 to 45 minutes, weekend outing 45 to 90, dark-sky escape 90 to 180, and destination experience 3 hours or more. The Plan screen groups them into three categories (decision D8 in [ARCHITECTURE.md](ARCHITECTURE.md)).
+
+## 3. Bengaluru, the first region
+
+| Item | Value or method | Status |
+| --- | --- | --- |
+| Reference point | 12.97194 N, 77.59369 E, from GeoNames | Already in `src/content/cities.ts` |
+| Where people start | Places tagged `place=suburb`, `neighbourhood` or `quarter` in OpenStreetMap, inside the built-up area, thinned so no two are closer than 3 km, each moved to the nearest drivable road. The list is reviewed by hand and committed with OpenStreetMap ids | *To be derived* in Phase 2 |
+| Built-up area | Where satellite night lights are above a threshold. The threshold is chosen once, written down, and checked against the map | *To be derived* |
+| Region extent | All areas reachable by car within the longest default band from any starting point, plus a margin | *To be derived* from the travel-time run |
+| Map box | The smallest box around that extent, tested to lie wholly inside India. It will reach into Tamil Nadu and Andhra Pradesh, and possibly Kerala | *To be derived*, with a test |
+| Road data | Geofabrik's Southern Zone extract of OpenStreetMap, listed at 518 MB on 27 December 2026, covering the southern states | Download in Phase 2 |
+| First leads | [research/candidates-bengaluru.md](../research/candidates-bengaluru.md): five to call first, three to look into, five rejected with reasons | Exists |
+| Traffic context | TomTom's 2025 index puts the average at 36 min 9 s per 10 km, and the evening rush at 45 min 27 s. Bengaluru Traffic Police dispute the peak-hour figure, giving 34.5 minutes against TomTom's 38 | Published figures, used only as described in section 6 |
+
+## 4. Layer A: light pollution
+
+### Sources
+
+| Source | What it is | Terms | Use |
+| --- | --- | --- | --- |
+| [World Atlas of Artificial Night Sky Brightness](https://doi.org/10.5880/GFZ.1.4.2016.001) (Falchi and others, 2016) | Modelled brightness of the sky overhead, caused by artificial light. About 1 km cells, made from 2014 satellite data. It models how light spreads through the air, and is calibrated with ground measurements. Its natural sky is 22.0 mag/arcsec², which it equates with 174 μcd/m² | CC BY-NC 4.0, non-commercial only. Already in use | **Main darkness value** |
+| [NASA Black Marble, VNP46A4](https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VNP46A4) | Light seen from space each year, corrected for moonlight and the atmosphere. About 500 m cells, 2012 to now | Free and open. Download needs a free NASA Earthdata account | **Has the area brightened since 2014?** |
+| [EOG annual night lights, version 2](https://developers.google.com/earth-engine/datasets/catalog/NOAA_VIIRS_DNB_ANNUAL_V22) | Similar yearly composites, 2012 to 2024 | Google's catalogue calls it public domain. *To confirm* on the publisher's own page | Fallback for Black Marble |
+| [Lorenz light pollution atlas](https://djlorenz.github.io/astronomy/lp/) | A newer atlas, built with similar methods | No licence stated | Only with written permission |
+
+### Method
+
+1. **Darkness at a destination** is the atlas value: artificial sky brightness, compared with the natural 174 μcd/m². This is brightness of the sky, modelled with light spreading through the air. It is not light measured from space.
+2. **Change since the atlas.** Compare Black Marble's latest yearly light with its 2014 light, within set distances of the destination. A clear rise flags "this area may have brightened since 2014". The planner can use the change to widen the range of possible darkness downwards (see [PLANNING_ENGINE.md](PLANNING_ENGINE.md)). It never replaces the atlas value.
+3. **Words** use the atlas authors' own levels, already in `src/lib/map/glow.ts`. For example, at level 3 the Milky Way is lost. There are no Bortle classes.
+4. **Overlay:** the atlas grid becomes map tiles in one PMTiles file per region, coloured with the existing ramp in `glow.ts`. The caption gives the data year.
+5. **Checking against the real sky:** [place-checks.md](place-checks.md) already asks visitors whether the Milky Way is visible on a clear, moonless night. Those notes are kept beside the model's value, so the two can be compared. Readings from a sky-quality meter would be a later addition.
+
+### What not to do
+
+- Turn light measured from space into Bortle classes.
+- Project trends forward.
+- Treat a dark area as a place anyone may visit.
+
+## 5. Layer B: terrain and horizon
+
+### Sources
+
+| Source | Terms | Use |
+| --- | --- | --- |
+| [Copernicus DEM GLO-30](https://registry.opendata.aws/copernicus-dem/) | Free to use. Changed or derived products must carry Copernicus's attribution notice. On AWS, no account needed | **Main elevation data** |
+| SRTM GL1 | Public domain | Cross-check, and fallback |
+
+Both are surface models. They include tree canopy and buildings in part, with cells about 30 m wide. They miss nearby trees, walls and lamp posts, so visitors still record near obstructions.
+
+### Method
+
+For each destination and lead:
+
+- Work out the height of the horizon in each whole-degree direction.
+- Step outwards from an observer at eye height, about 1.6 m above the ground.
+- In each direction, take the steepest angle to the land, allowing for Earth's curve and the usual bending of light near the ground.
+- Look out to about 50 km. Increase that where high hills lie farther away.
+
+The result is 360 angles, each to 0.1°.
+
+The horizon is used for:
+
+- the Milky Way's bright centre, low in the south-east to south,
+- meteor shower origins,
+- eclipses near the horizon,
+- planets,
+- a simple "open sky" measure.
+
+### Tests
+
+- A synthetic cone-shaped hill has a known answer.
+- Flat ground gives a horizon just below level.
+
+## 6. Layer C: access and travel
+
+### Tools
+
+| Tool | Terms | Role |
+| --- | --- | --- |
+| OpenStreetMap, from [Geofabrik](https://download.geofabrik.de/asia/india.html) | ODbL | Roads and their tags |
+| [Valhalla](https://valhalla.github.io/valhalla/) | MIT | Travel-time tables, reachable areas and routes, run on this Mac in a container. Images exist for Apple's chips |
+| OSRM | BSD 2-Clause, in Homebrew | Cross-check for car times only |
+
+### Outputs
+
+- **A table of travel times** from every starting point to every destination and lead, by car (Valhalla's `auto`) and by two-wheeler. Valhalla's `motor_scooter` avoids motorways and is marked beta. `motorcycle` is the alternative. The Phase 2 report compares them. The matrix documentation lists only some ways of travelling, so check whether two-wheeler tables are supported. If not, ask for each route one at a time, which is fine offline.
+- **Reachable areas** from each starting point, in 15-minute steps. Valhalla's usual limits, in the sample settings found, are 4 contours and 120 minutes. Raise them in our own settings, or make several requests.
+- **Routes** to published destinations, drawn on the map.
+- **Road warnings** for the last part of each route: unpaved surfaces, tracks, fords, roads marked private or no entry, and roads closed at certain times.
+
+### Being honest about time
+
+- **Clear-road times only.** Valhalla's times assume clear roads, using road types and speed limits from OpenStreetMap. Speed limits are often missing in India. Show these times as "on clear roads", never as a traffic prediction.
+- **Rush-hour allowance, decision D10.** For the part of the route inside the built-up area, add the gap between TomTom's average and evening rush figures for that hour. Label the result an estimate.
+- **Live traffic.** Every trip has a "Check live traffic" link that opens the person's own maps app.
+
+### Night closures
+
+Some highways through forests and tiger reserves close at night.
+
+- **Check the map data.** Find out whether OpenStreetMap tags these closures by time, and whether Valhalla follows those tags.
+- **Otherwise keep our own list,** reviewed by hand, with a source for every closure.
+- **Exclude the trip** when the route uses a closed road at the planned time, for that night and hour.
+
+### Checking travel times
+
+Compare 10 to 20 trips with times read from a maps app at a quiet hour, recorded by hand with the date. The allowed difference is a judgement, set in the tests.
+
+### Licence
+
+The travel files are made from OpenStreetMap. OSMF guidance says routing data counts as a database under the ODbL, and whether travel times count as one is unsettled. To be safe, publish the files under the ODbL, with credit.
+
+### Public transport
+
+Later. The only Bengaluru bus timetable feed found is unofficial, taken from the Namma BMTC app. An official feed is not confirmed, and inter-city buses are not covered.
+
+## 7. Layer D: destinations
+
+### The record
+
+The record grows out of today's `Place` type, keeping its rule that every fact is either confirmed, by a visit, phone call or official link with a date, or not confirmed.
+
+| Brief asks for | Field |
+| --- | --- |
+| Name and coordinates | `name`, `at`, `pin` (exact place, or only the village or lake it belongs to) |
+| Type of location | `kind`: state-run stay, camp, observatory, viewpoint, private stay, public open space |
+| Access permissions | `access`: open, stay required, booking required or closed, with hours and months closed. Also `visitorsWelcome` |
+| Safety information | `safety`: list of confirmed notes |
+| Parking | `parking`: on site, roadside, none |
+| Facilities | `toilets`, `food`, `water`, `stay`, `phoneSignal` |
+| Horizon quality | Calculated profile, plus `horizonNotes` from visits |
+| Darkness | Calculated atlas value and change, plus `skySeen` from visits, such as "Milky Way seen" on a given date |
+| User reports | `reports`: date, kind, summary, what was done |
+| Last verified | The date of each fact's check, `recheckBy` (at most six months) and `secondReview` (as today) |
+
+Calculated fields carry their source and date.
+
+### Statuses
+
+| Status | Meaning | Where it appears |
+| --- | --- | --- |
+| `candidate` | Found by the pipeline, not yet looked at by a person | Review sheets only |
+| `draft` | A person is checking it | The developer's own computer, clearly marked, never in the finished app |
+| `published` | Night access confirmed and a second person has reviewed it | Everywhere, until its check expires |
+| `paused` or `rejected` | Hidden, with the reason | Nowhere |
+
+### Finding leads
+
+These are leads only. None of them proves anything.
+
+- Official stays: Karnataka's state tourism hotels (KSTDC), Jungle Lodges, and forest departments
+- Observatories and astronomy clubs
+- OpenStreetMap tags: `tourism=camp_site`, `tourism=viewpoint`, `natural=peak`, `man_made=observatory`, and rural guest houses
+- A scan for dark areas within reach, used to decide where to search
+
+### Screening out early
+
+- **Protected areas:** OpenStreetMap's `boundary=protected_area` and `leisure=nature_reserve`. A lead inside one is flagged "restricted unless an official stay".
+- **Military areas.**
+- **No WDPA.** Its terms count even an individual's use as commercial, and forbid passing the data on without permission.
+
+### Rules
+
+- A dark area is not a destination.
+- Unknown access means the place is never recommended.
+- A reported problem hides the place at once, then someone investigates (as today).
+
+### Reports from visitors
+
+At first through a "Report a problem" link that opens an email or form. A maintainer checks each report and changes the record. Nothing is written to a server.
+
+## 8. Provenance and refresh
+
+- `provenance.json` for each region lists every layer: source, version or date, licence, the command that made it, and a checksum.
+- Each generated file starts with the same facts.
+- Downloads are cached outside the project, with checksums, so a run can be repeated exactly.
+- Refresh map data and travel times every few months, satellite data yearly, and destination checks at least every six months, as today.
+
+## 9. Adding a city
+
+No code changes should be needed:
+
+1. Add `pipeline/regions/<city>.toml` with the reference point and rules for starting points.
+2. Run the pipeline. Review the list of starting neighbourhoods.
+3. A test checks that the map box lies wholly inside India.
+4. Make the lead list and review sheets. Check places by phone or visit, then get a second review.
+5. Publish destinations. The region appears in the app.
+
+## 10. Open questions
+
+- Are two-wheeler travel-time tables supported by Valhalla, or do they need route-by-route requests?
+- Which night closures are tagged in OpenStreetMap, and does Valhalla follow them?
+- What is the confirmed licence of EOG's night-light data?
+- Will you open a NASA Earthdata account (decision D11)?
+- How many starting neighbourhoods does Bengaluru need for every person to be within about 2 km of one? This is measured in Phase 2.
+
+## Sources checked on 27 December 2026
+
+- Falchi and others, 2016, [Science Advances](https://doi.org/10.1126/sciadv.1600377) and [arXiv](https://www.arxiv.org/pdf/1609.01041)
+- [NASA Black Marble user guide](https://www.earthdata.nasa.gov/s3fs-public/2025-05/BlackMarbleUserGuide_Collection2.0.pdf)
+- [Copernicus DEM licence notes](https://dataspace.copernicus.eu/explore-data/data-collections/copernicus-contributing-missions/collections-description/COP-DEM)
+- OSMF [Produced Work guideline](https://osmfoundation.org/wiki/Community_Guidelines/Produced_Work_-_Guideline) and [Trivial Transformations guideline](https://osmfoundation.org/wiki/Community_Guidelines/Trivial_Transformations_-_Guideline)
+- [Protected Planet terms](https://www.protectedplanet.net/c/terms-and-conditions)
+- [TomTom Traffic Index, Bengaluru](https://www.tomtom.com/traffic-index/bengaluru-traffic), and the [Deccan Herald report](https://www.deccanherald.com/india/karnataka/bengaluru/slow-traffic-bengaluru-cops-counter-tomtom-traffic-index-survey-numbers-3902490) of the traffic police's figures
+- [Unofficial BMTC timetable feed](https://mobilitydatabase.org/feeds/gtfs/mdb-2595)
