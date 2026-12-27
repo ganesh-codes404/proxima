@@ -20,8 +20,9 @@ TRAVEL = sorted((CONTENT / "travel").glob("*.json"))
 LEADS_FILE = REGION.research / "travel-to-leads.json"
 LEADS = json.loads(LEADS_FILE.read_text())
 DARKNESS = [CONTENT / "darkness.json", REGION.research / "darkness-leads.json"]
-MADE = [CONTENT / "region.json", *TRAVEL, LEADS_FILE, *[p for p in [CONTENT / "closures.json", *DARKNESS] if p.exists()]]
-BINARY = [p for p in [CONTENT / "darkness.pmtiles"] if p.exists()]
+HORIZON = [CONTENT / "horizon.json", REGION.research / "horizon-leads.json"]
+MADE = [CONTENT / "region.json", *TRAVEL, LEADS_FILE, *[p for p in [CONTENT / "closures.json", *DARKNESS, *HORIZON] if p.exists()]]
+BINARY = [p for p in [CONTENT / "darkness.pmtiles", REGION.research / "horizon-leads.svg"] if p.exists()]
 ORIGINS = REGION_DATA["origins"]
 TRIPS = REPO / "docs" / "reviews" / f"{REGION.id}-trips.md"
 
@@ -154,7 +155,7 @@ class TestTravelTimes:
             assert set(table) == set(self.sources())
 
     def test_leads_never_appear_in_the_apps_data(self):
-        app_text = " ".join(path.read_text() for path in [CONTENT / "region.json", *TRAVEL, *[p for p in [CONTENT / "darkness.json"] if p.exists()]])
+        app_text = " ".join(path.read_text() for path in [CONTENT / "region.json", *TRAVEL, *[p for p in [CONTENT / "darkness.json", CONTENT / "horizon.json"] if p.exists()]])
         for lead in LEADS["leads"]:
             assert lead["id"] not in app_text and lead["name"] not in app_text
 
@@ -185,3 +186,29 @@ class TestHandCheck:
             assert row["read"], f"Trip {row['trip']}: say when the maps app was read"
             ours, maps = float(row["ours"]), float(row["maps"])
             assert abs(ours - maps) <= allowed(maps), f"Trip {row['trip']}: Cosmos says {ours:.0f} minutes, the maps app {maps:.0f}"
+
+
+@pytest.mark.skipif(not HORIZON[1].exists(), reason="the horizon step has not run")
+class TestHorizons:
+    """Phase 4 is done when profiles exist for every lead (docs/ROADMAP.md)."""
+
+    def test_every_lead_with_a_map_record_has_a_profile_all_round(self):
+        data = json.loads(HORIZON[1].read_text())
+        assert {lead["id"] for lead in data["leads"]} == {lead.id for lead in REGION.leads if lead.osm}
+        assert data["noPosition"] == [lead.id for lead in REGION.leads if not lead.osm]
+        for lead in data["leads"]:
+            degrees = lead["degrees"]
+            assert len(degrees) == 360 and all(-5 < d < 60 for d in degrees), lead["id"]
+            assert lead["highest"]["degrees"] == max(degrees) == degrees[lead["highest"]["toward"]], lead["id"]
+            assert lead["lookedKm"] >= REGION.horizon.fine_km and 0 < lead["highest"]["km"] <= lead["lookedKm"], lead["id"]
+
+    def test_both_files_carry_copernicuss_notice_and_disclaimer(self):
+        from cosmos_pipeline.terrain import DISCLAIMER, NOTICE
+        for path in HORIZON:
+            data = json.loads(path.read_text())
+            assert data["notice"] == NOTICE and data["disclaimer"] == DISCLAIMER, path.name
+
+    def test_each_lead_stands_where_the_travel_and_darkness_files_put_it(self):
+        horizon = {lead["id"]: lead["at"] for lead in json.loads(HORIZON[1].read_text())["leads"]}
+        darkness = {lead["id"]: lead["at"] for lead in json.loads(DARKNESS[1].read_text())["leads"]}
+        assert horizon == darkness

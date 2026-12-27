@@ -93,10 +93,18 @@ For each destination and lead:
 
 - Work out the height of the horizon in each whole-degree direction.
 - Step outwards from an observer at eye height, about 1.6 m above the ground.
-- In each direction, take the steepest angle to the land, allowing for Earth's curve and the usual bending of light near the ground.
+- In each direction, take the steepest angle to the land, allowing for Earth's curve and the usual bending of light near the ground (coefficient 0.13).
 - Look out to about 50 km. Increase that where high hills lie farther away.
 
 The result is 360 angles, each to 0.1°.
+
+As built in Phase 4 ([report](reports/bengaluru-horizon.md)):
+
+- **Every cell counts in every direction it covers,** so each value is the highest land within half a degree either side.
+- **Ground within 90 m is left out.** There a 30 m model mostly shows the trees and buildings at the spot.
+- **Within 50 km every 30 m cell counts.** Beyond, 270 m blocks at their highest cell.
+- **Reading continues until not even land 2,695 m high could stand above the horizon found.** That is Anamudi, the highest south of the Himalayas. From hilltops that is up to about 320 km.
+- **SRTM was not needed:** an independent second method and known heights did the checking.
 
 The horizon is used for:
 
@@ -233,6 +241,8 @@ No code changes should be needed:
 - What is the confirmed licence of EOG's night-light data?
 - ~~Will you open a NASA Earthdata account (decision D11)?~~ Yes. The change since 2014 was worked out on 27 December 2026.
 - Is 1.5 the right ratio for "may have brightened"? All 7 Bengaluru leads cross it, from 1.66 to 3.30. See the [Phase 3 report](reports/bengaluru-darkness.md).
+- Is 90 m the right distance of nearby ground to leave out of a horizon? Revisit once visits record what is near each place. See the [Phase 4 report](reports/bengaluru-horizon.md).
+- Where should a visitor stand at Nandi Hills and Devarayanadurga? Their map points sit about 100 m from higher ground that sets their horizons.
 - ~~How many starting neighbourhoods does Bengaluru need for every person to be within about 2 km of one?~~ With 3 km spacing, 104 put 74% of homes within 2 km and 96% within 3 km.
 
 ## Sources checked on 27 December 2026

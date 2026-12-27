@@ -57,6 +57,23 @@ top_speed = 80
 costing = "motor_scooter"
 top_speed = 80
 
+[horizon]
+# How high the land stands in every direction around each place: docs/CITY_INTELLIGENCE.md section 5.
+# Heights come from Copernicus DEM GLO-30, 30 m cells, a surface model: it includes treetops and roofs in part.
+eye_m = 1.6 # an observer's eyes above the ground
+# Ground closer than this is left out. At that range a 30 m surface model mostly shows the trees and buildings at
+# the spot itself, which visitors record instead (docs/place-checks.md). By judgement.
+near_m = 90
+# Within this distance every 30 m cell counts. Beyond it, land is read in 270 m blocks, each at its highest point,
+# so a peak is never smoothed away. At 50 km a block spans a third of a degree, less than the one-degree directions.
+fine_km = 50
+# Light bends gently towards the ground, which makes distant land look higher. 0.13 is Gauss's coefficient, the
+# usual value in surveying (Hirt and others 2010, JGR 115, D21102). It varies with the weather near the ground.
+refraction = 0.13
+# The highest land in India south of the Himalayas: Anamudi, 2,695 m. The pipeline keeps reading farther out until
+# not even land this high could stand above the horizon found so far, and it stops if any tile is higher.
+highest_m = 2695
+
 # Leads from research/candidates-bengaluru.md, for travel times only. These are not destinations:
 # nothing about them is confirmed, and they never reach the app. Each names the OpenStreetMap
 # record its position is read from, found by name and checked against the source's description.

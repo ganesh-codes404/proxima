@@ -40,6 +40,17 @@ class Change:
 
 
 @dataclass(frozen=True)
+class Horizon:
+    """How horizons are worked out. See [horizon] in the region file."""
+
+    eye_m: float
+    near_m: float
+    fine_km: float
+    refraction: float
+    highest_m: float
+
+
+@dataclass(frozen=True)
 class Region:
     id: str
     reference: tuple[float, float]
@@ -63,6 +74,7 @@ class Region:
     leads: tuple[Lead, ...]
     zooms: tuple[int, int]
     change: Change
+    horizon: Horizon
 
     @property
     def extract_name(self) -> str:
@@ -108,4 +120,5 @@ def load(region_id: str, folder: Path = PIPELINE / "regions") -> Region:
         leads=tuple(Lead(id=l["id"], name=l["name"], source=l["source"], osm=l.get("osm")) for l in raw.get("leads", [])),
         zooms=tuple(raw["darkness"]["zooms"]),
         change=Change(**raw["darkness"]["change"]),
+        horizon=Horizon(**raw["horizon"]),
     )

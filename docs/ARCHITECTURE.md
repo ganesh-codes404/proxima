@@ -111,7 +111,7 @@ Sizes were estimates. Phase 2 measured the travel files: 24 for Bengaluru, up to
 | `region.json` | Name, reference point, map box, default time bands, starting neighbourhoods, data versions | Under 50 KB | When starting points change |
 | `travel/<group>.json`, one per group of starting points covering about 10 km | For each starting point in the group: areas reachable in 15-minute steps, by car and two-wheeler. Later, minutes and km to every published destination, with road warnings and route lines. Times to leads stay in `research/generated/`, never in the app's files | Up to 248 KB each, measured | Every few months, from fresh map data |
 | `darkness.json` | For each destination and lead: the atlas's town-light value, its level, and the change in satellite lights since 2014 | Under 100 KB | Yearly |
-| `horizon.json` | For each destination and lead: the height of the horizon in every direction | About 1 KB each | When destinations are added |
+| `horizon.json` | For each destination: the height of the horizon in every direction, with Copernicus's notice and disclaimer. Leads' profiles stay in `research/generated/` | About 1.7 KB each, measured | When destinations are added |
 | `darkness.pmtiles` | The darkness overlay, as map tiles | 274 KB for Bengaluru, at zooms 4 to 8 | Yearly |
 | `provenance.json` | For every layer: source, version or date, licence, the command that made it, a checksum | Small | Every build |
 | `src/content/destinations/<region>.ts` | Reviewed destination records, written by people, not generated | Small | When a place is checked |

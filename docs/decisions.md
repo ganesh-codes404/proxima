@@ -2,6 +2,18 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, planner: Phase 4
+
+**Horizons count every cell in every direction it covers,** so each value is the highest land within half a degree either side. A narrow peak between two directions is never missed. Close by, counting whole 30 m cells errs towards a higher horizon, on purpose. See the [Phase 4 report](reports/bengaluru-horizon.md).
+
+**The pipeline reads land until no higher land could matter,** instead of stopping at a fixed 50 km. The limit is Anamudi, 2,695 m, the highest south of the Himalayas, and the run stops if any tile is higher. Beyond 50 km land is read in 270 m blocks at their highest cell.
+
+**Ground within 90 m is left out,** by judgement: a 30 m surface model shows mostly trees and buildings there, which visitors record.
+
+**Copernicus's notice and disclaimer travel with the data.** `horizon.json` carries both. The Plan screen must show the notice wherever it uses a horizon, and the disclaimer wherever Cosmos states its terms (licence Article 6).
+
+**SRTM was not used.** An independent second method and known summit heights checked the profiles instead.
+
 ## December 2026, planner: Phase 3
 
 **The pipeline reads the atlas,** with Rasterio, and gives the same level as the Node script for every Hyderabad draft. The Places map keeps the picture that script drew until Hyderabad moves to the pipeline, so nothing working was replaced.
