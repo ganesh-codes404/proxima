@@ -1,23 +1,45 @@
 import { DurableObject } from 'cloudflare:workers';
-import { cellFrom, forecastFor, type Answer, type Cell, type Forecast, type Store } from './forecast.ts';
+import weatherPoints from '../src/content/weather-points.json' with { type: 'json' };
+import {
+	cellFrom,
+	destinationForecasts,
+	forecastsFor,
+	idsFrom,
+	keyOf,
+	type Answer,
+	type Cell,
+	type Forecast,
+	type PlaceAnswer,
+	type Store,
+	type WeatherPoints
+} from './forecast.ts';
 
 type Env = { WEATHER: DurableObjectNamespace<WeatherStore> };
+const store = (env: Env) => env.WEATHER.get(env.WEATHER.idFromName('india'));
 
-// Pages are static files and never reach this code. It only answers /api/weather.
+// Pages are static files and never reach this code. It only answers /api/weather, for one 10 km square, and
+// /api/destination-weather, for published destinations by id.
 export default {
 	async fetch(request, env) {
 		const url = new URL(request.url);
-		if (url.pathname !== '/api/weather' || request.method !== 'GET') return new Response('Not found', { status: 404 });
-		const cell = cellFrom(url.searchParams);
-		if (!cell) return Response.json({ ok: false, reason: 'unavailable' }, { status: 400 });
-
-		const answer = await env.WEATHER.get(env.WEATHER.idFromName('india')).forecast(cell);
-		return Response.json(answer, {
-			status: answer.ok ? 200 : 503,
-			headers: { 'Cache-Control': answer.ok ? 'public, max-age=900' : 'no-store' }
-		});
+		if (request.method !== 'GET') return new Response('Not found', { status: 404 });
+		if (url.pathname === '/api/weather') {
+			const cell = cellFrom(url.searchParams);
+			if (!cell) return Response.json({ ok: false, reason: 'unavailable' }, { status: 400 });
+			const answer = await store(env).forecast(cell);
+			return Response.json(answer, { status: answer.ok ? 200 : 503, headers: cache(answer.ok) });
+		}
+		if (url.pathname === '/api/destination-weather') {
+			const ids = idsFrom(url.searchParams);
+			if (!ids) return Response.json({ ok: false, reason: 'unavailable' }, { status: 400 });
+			const forecasts = await store(env).destinations(ids);
+			return Response.json({ ok: true, forecasts }, { headers: cache(Object.values(forecasts).every(({ ok }) => ok)) });
+		}
+		return new Response('Not found', { status: 404 });
 	}
 } satisfies ExportedHandler<Env>;
+
+const cache = (ok: boolean) => ({ 'Cache-Control': ok ? 'public, max-age=900' : 'no-store' });
 
 /**
  * One shared store for recent forecasts and the daily call count.
@@ -33,20 +55,35 @@ export class WeatherStore extends DurableObject<Env> implements Store {
 		this.sql.exec('CREATE TABLE IF NOT EXISTS calls (day TEXT PRIMARY KEY, total INTEGER)');
 	}
 
-	/** Several people asking about one square at once share a single request. */
-	forecast(cell: Cell): Promise<Answer> {
-		const key = `${cell.lat},${cell.lon}`;
-		const current = this.underway.get(key);
-		if (current) return current;
-		const fresh = forecastFor(cell, {
-			store: this,
-			fetch: (url) => fetch(url, { signal: AbortSignal.timeout(8_000) }),
-			now: Date.now()
-		}).finally(() => this.underway.delete(key));
-		this.underway.set(key, fresh);
-		return fresh;
+	async forecast(cell: Cell): Promise<Answer> {
+		return (await this.forecasts([cell])).get(keyOf(cell))!;
 	}
 
+	destinations(ids: string[]): Promise<Record<string, PlaceAnswer>> {
+		return destinationForecasts(ids, weatherPoints.points as WeatherPoints, (cells) => this.forecasts(cells));
+	}
+
+	/** Several people asking about one square at once share a single request. */
+	private async forecasts(cells: Cell[]): Promise<Map<string, Answer>> {
+		const waiting = new Map<string, Promise<Answer>>();
+		const needed = new Map<string, Cell>();
+		for (const cell of cells) {
+			const key = keyOf(cell);
+			const current = this.underway.get(key);
+			if (current) waiting.set(key, current);
+			else needed.set(key, cell);
+		}
+		if (needed.size) {
+			const batch = forecastsFor([...needed.values()], { store: this, fetch: (url) => fetch(url, { signal: AbortSignal.timeout(8_000) }), now: Date.now() });
+			for (const key of needed.keys()) {
+				const mine = batch.then((found) => found.get(key)!).finally(() => this.underway.delete(key));
+				this.underway.set(key, mine);
+				waiting.set(key, mine);
+			}
+		}
+		const settled = await Promise.all([...waiting].map(async ([key, answer]): Promise<[string, Answer]> => [key, await answer]));
+		return new Map(settled);
+	}
 	read(cell: string): Forecast | null {
 		const [row] = this.sql
 			.exec<{ fetched_at: number; hours: string }>('SELECT fetched_at, hours FROM forecasts WHERE cell = ?', cell)

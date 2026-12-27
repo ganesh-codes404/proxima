@@ -1,6 +1,9 @@
-import type { HourWeather, Result, WeatherProvider } from '../core/contracts.ts';
+import type { DestinationWeatherProvider, HourWeather, Result, WeatherProvider } from '../core/contracts.ts';
 
 type Answer = { ok: true; asOf: string; hours: HourWeather[] } | { ok: false; reason: 'limit-reached' | 'unavailable' };
+type PlaceAnswer = Answer | { ok: false; reason: 'unknown-place' };
+/** The weather service answers at most this many destinations at once, its MOST_PLACES. A test keeps the two equal. */
+const MOST_PLACES = 100;
 
 const offline = () => globalThis.navigator?.onLine === false;
 
@@ -12,6 +15,39 @@ export function answerOf(answer: Answer): Result<HourWeather[]> {
 		ok: true,
 		data: answer.hours,
 		provenance: { kind: 'forecast', source: 'Open-Meteo', url: 'https://open-meteo.com/', asOf: answer.asOf }
+	};
+}
+
+/** A destination the weather service does not know has no forecast, for the same reason as an outage. */
+export const placeAnswerOf = (answer: PlaceAnswer): Result<HourWeather[]> =>
+	answer.ok || answer.reason !== 'unknown-place' ? answerOf(answer) : { ok: false, reason: 'unavailable' };
+
+/**
+ * Asks Cosmos's own weather service for destinations, by id only, in groups it accepts.
+ * A failure always comes back as a reason for each destination, never as an error.
+ */
+export function createDestinationWeatherProvider(request: typeof fetch = fetch): DestinationWeatherProvider {
+	return {
+		async forecasts(ids) {
+			const results: Record<string, Result<HourWeather[]>> = {};
+			for (let start = 0; start < ids.length; start += MOST_PLACES) {
+				const group = ids.slice(start, start + MOST_PLACES);
+				let answers: Record<string, PlaceAnswer> | null = null;
+				let reason: 'offline' | 'unavailable' = 'unavailable';
+				try {
+					const response = await request(`/api/destination-weather?ids=${group.join(',')}`, { signal: AbortSignal.timeout(20_000) });
+					const body = (await response.json()) as { ok: boolean; forecasts?: Record<string, PlaceAnswer> };
+					if (body.ok && body.forecasts && typeof body.forecasts === 'object') answers = body.forecasts;
+				} catch {
+					if (offline()) reason = 'offline';
+				}
+				for (const id of group) {
+					const answer = answers && Object.hasOwn(answers, id) ? answers[id]! : null;
+					results[id] = answer ? placeAnswerOf(answer) : { ok: false, reason };
+				}
+			}
+			return results;
+		}
 	};
 }
 

@@ -1,6 +1,7 @@
-import { forecastFor, type Forecast, type Store } from '../../../worker/forecast.ts';
-import type { WeatherProvider } from '../core/contracts.ts';
-import { answerOf } from './client.ts';
+import points from '#content/weather-points.json' with { type: 'json' };
+import { destinationForecasts, forecastFor, forecastsFor, type Forecast, type Store } from '../../../worker/forecast.ts';
+import type { DestinationWeatherProvider, HourWeather, Result, WeatherPoints, WeatherProvider } from '../core/contracts.ts';
+import { answerOf, placeAnswerOf } from './client.ts';
 
 // The phone app has no Cosmos server to ask, so it does the weather service's job itself:
 // the same rounded square, the same rules, and recent forecasts kept on the phone.
@@ -38,9 +39,31 @@ function onThisPhone(storage: Storage): Store {
 	};
 }
 
-export function createPhoneWeatherProvider(storage: Storage = localStorage, ask: (url: string) => Promise<Response> = (url) => fetch(url, { signal: AbortSignal.timeout(12_000) })): WeatherProvider {
+type Ask = (url: string) => Promise<Response>;
+const askOpenMeteo: Ask = (url) => fetch(url, { signal: AbortSignal.timeout(12_000) });
+
+export function createPhoneWeatherProvider(storage: Storage = localStorage, ask: Ask = askOpenMeteo): WeatherProvider {
 	const store = onThisPhone(storage);
 	return {
 		forecast: async (cell) => answerOf(await forecastFor(cell, { store, fetch: ask, now: Date.now() }))
+	};
+}
+
+/**
+ * Forecasts for destinations, asked of Open-Meteo for each one's own 10 km square, with the same rules, limits and
+ * saved forecasts as the weather service. Only published destinations have a square to ask about.
+ */
+export function createPhoneDestinationWeather(
+	storage: Storage = localStorage,
+	ask: Ask = askOpenMeteo,
+	known: WeatherPoints = points.points as WeatherPoints,
+	now: () => number = Date.now
+): DestinationWeatherProvider {
+	const store = onThisPhone(storage);
+	return {
+		async forecasts(ids) {
+			const answers = await destinationForecasts(ids, known, (cells) => forecastsFor(cells, { store, fetch: ask, now: now() }));
+			return Object.fromEntries(ids.map((id): [string, Result<HourWeather[]>] => [id, placeAnswerOf(answers[id]!)]));
+		}
 	};
 }

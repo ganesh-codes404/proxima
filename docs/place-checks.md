@@ -14,7 +14,7 @@ Only three things confirm a fact: a visit, a phone call, or an official source w
 4. **Call,** using the questions below. Record the date and the person's role. Never record their name or number.
 5. **Visit** if possible, in daylight first.
 6. **Second review.** Someone else reads the evidence, using the sheet in [reviews/](reviews/). For Bengaluru the pipeline writes that sheet, [reviews/bengaluru.md](reviews/bengaluru.md), with these questions for every lead. The app will not show a place without the date of this review.
-7. **Publish** only if guests may watch the sky from an open area late at night. A room for the night does not prove that. Publish in `src/content/destinations/`, in the region's own file, with a re-check date no more than six months after the check.
+7. **Publish** only if guests may watch the sky from an open area late at night. A room for the night does not prove that. Publish in `src/content/destinations/`, in the region's own file, with a re-check date no more than six months after the check. Then run `npm run weather-points`, so the weather service knows the place's 10 km square. The tests fail until you do.
 
 Hide a place as soon as a problem is reported, then investigate. Add the report to its `reports` with `status: 'open'`: the app hides the place until the report is marked resolved. Never record who reported it.
 

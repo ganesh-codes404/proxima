@@ -1,4 +1,4 @@
-import type { HourWeather } from '../src/lib/core/contracts.ts';
+import type { HourWeather, WeatherPoints } from '../src/lib/core/contracts.ts';
 
 // Everything the weather service decides, kept apart from Cloudflare so it can be tested.
 
@@ -11,13 +11,23 @@ export const FRESH_FOR = 3 * HOUR;
 export const USABLE_FOR = 12 * HOUR;
 /** Open-Meteo's free limit is 10,000 a day. Stop well before it. */
 export const DAILY_CALLS = 8_000;
-const CALLS_PER_FETCH = 2;
+/**
+ * Calls counted for each square: one for cloud and rain, one for haze. Open-Meteo does not say how a request for
+ * several places counts, so each place counts in full.
+ */
+export const CALLS_PER_PLACE = 2;
+/** Squares in one request to Open-Meteo. It states no limit. This keeps addresses short, by judgement. */
+export const MOST_PER_REQUEST = 50;
+/** Destinations in one request to the weather service, so one request can use at most 200 calls. */
+export const MOST_PLACES = 100;
 
 export type Forecast = { fetchedAt: number; hours: HourWeather[] };
 export type Cell = { lat: number; lon: number };
 export type Answer =
 	| { ok: true; asOf: string; hours: HourWeather[] }
 	| { ok: false; reason: 'limit-reached' | 'unavailable' };
+export type PlaceAnswer = Answer | { ok: false; reason: 'unknown-place' };
+export type { WeatherPoints };
 
 export interface Store {
 	read(cell: string): Forecast | null;
@@ -39,34 +49,115 @@ export function cellFrom(query: URLSearchParams): Cell | null {
 	return lat === null || lon === null ? null : { lat, lon };
 }
 
-export async function forecastFor(
-	cell: Cell,
-	{ store, fetch, now }: { store: Store; fetch: (url: string) => Promise<Response>; now: number }
-): Promise<Answer> {
-	const key = `${cell.lat},${cell.lon}`;
-	const saved = store.read(key);
-	if (saved && now - saved.fetchedAt < FRESH_FOR) return answer(saved);
+/** Destination ids from a request: lower-case letters, digits and dashes, separated by commas. */
+export function idsFrom(query: URLSearchParams): string[] | null {
+	const text = query.get('ids') ?? '';
+	const ids = text.split(',');
+	if (!text || ids.length > MOST_PLACES || !ids.every((id) => /^[a-z0-9-]{1,80}$/.test(id))) return null;
+	return [...new Set(ids)];
+}
 
-	const older = (reason: 'limit-reached' | 'unavailable'): Answer =>
-		saved && now - saved.fetchedAt < USABLE_FOR ? answer(saved) : { ok: false, reason };
+export const keyOf = ({ lat, lon }: Cell) => `${lat},${lon}`;
+type Deps = { store: Store; fetch: (url: string) => Promise<Response>; now: number };
+
+export async function forecastFor(cell: Cell, deps: Deps): Promise<Answer> {
+	return (await forecastsFor([cell], deps)).get(keyOf(cell))!;
+}
+
+/**
+ * Forecasts for many squares. Saved ones are reused for three hours. The rest are asked for together, up to
+ * `MOST_PER_REQUEST` squares in one request, while the day's calls allow. A square that cannot be fetched gets its
+ * older forecast, with its true age, for up to 12 hours.
+ */
+export async function forecastsFor(cells: Cell[], { store, fetch, now }: Deps): Promise<Map<string, Answer>> {
+	const answers = new Map<string, Answer>();
+	const saved = new Map<string, Forecast | null>();
+	const needed: Cell[] = [];
+	for (const cell of cells) {
+		const key = keyOf(cell);
+		if (saved.has(key)) continue;
+		const forecast = store.read(key);
+		saved.set(key, forecast);
+		if (forecast && now - forecast.fetchedAt < FRESH_FOR) answers.set(key, answer(forecast));
+		else needed.push(cell);
+	}
+	const older = (key: string, reason: 'limit-reached' | 'unavailable'): Answer => {
+		const forecast = saved.get(key);
+		return forecast && now - forecast.fetchedAt < USABLE_FOR ? answer(forecast) : { ok: false, reason };
+	};
 
 	const day = new Date(now).toISOString().slice(0, 10);
-	if (store.callsOn(day) + CALLS_PER_FETCH > DAILY_CALLS) return older('limit-reached');
-	// Counted before asking, so failed requests count too.
-	store.addCalls(day, CALLS_PER_FETCH);
-
-	try {
-		const [weather, air] = await Promise.all([
-			fetch(weatherUrl(cell)).then(readJson),
-			// Haze is helpful but optional. Without it, the cloud forecast still stands.
-			fetch(airUrl(cell)).then(readJson).catch(() => null)
-		]);
-		const fresh = { fetchedAt: now, hours: combine(weather, air) };
-		store.write(key, fresh);
-		return answer(fresh);
-	} catch {
-		return older('unavailable');
+	const affordable = Math.max(0, Math.floor((DAILY_CALLS - store.callsOn(day)) / CALLS_PER_PLACE));
+	for (const cell of needed.slice(affordable)) answers.set(keyOf(cell), older(keyOf(cell), 'limit-reached'));
+	const asking = needed.slice(0, affordable);
+	for (let start = 0; start < asking.length; start += MOST_PER_REQUEST) {
+		const group = asking.slice(start, start + MOST_PER_REQUEST);
+		// Counted before asking, so failed requests count too.
+		store.addCalls(day, CALLS_PER_PLACE * group.length);
+		const found = await fetchGroup(group, fetch);
+		group.forEach((cell, i) => {
+			const key = keyOf(cell);
+			const hours = found[i];
+			if (!hours) return answers.set(key, older(key, 'unavailable'));
+			const fresh = { fetchedAt: now, hours };
+			store.write(key, fresh);
+			answers.set(key, answer(fresh));
+		});
 	}
+	return answers;
+}
+
+/** The hours for each square in a group, or null for a square Open-Meteo gave nothing usable for. */
+async function fetchGroup(group: Cell[], fetch: Deps['fetch']): Promise<(HourWeather[] | null)[]> {
+	const [weather, air] = await Promise.all([
+		fetch(weatherUrl(group))
+			.then(readJson)
+			.then((answer) => eachPlace(answer, group.length))
+			.catch(() => null),
+		// Haze is helpful but optional. Without it, the cloud forecast still stands.
+		fetch(airUrl(group))
+			.then(readJson)
+			.then((answer) => eachPlace(answer, group.length))
+			.catch(() => null)
+	]);
+	return group.map((_, i) => {
+		try {
+			return weather ? combine(weather[i], air?.[i] ?? null) : null;
+		} catch {
+			return null;
+		}
+	});
+}
+
+/**
+ * One answer for each place asked for, in the order asked. Open-Meteo answers several places with a list, in order,
+ * and marks every entry after the first with its position as `location_id`. Coordinates cannot be matched, because
+ * Open-Meteo moves each point to its own grid.
+ */
+export function eachPlace(answer: unknown, count: number): unknown[] {
+	if (count === 1 && !Array.isArray(answer)) return [answer];
+	if (!Array.isArray(answer) || answer.length !== count) throw new Error('Open-Meteo answered for the wrong number of places');
+	const placed: unknown[] = Array.from({ length: count });
+	answer.forEach((entry, i) => {
+		const at = (entry as { location_id?: unknown } | null)?.location_id ?? 0;
+		const position = typeof at === 'number' && Number.isInteger(at) ? at : -1;
+		if (position !== i) throw new Error('Open-Meteo answered out of order');
+		placed[i] = entry;
+	});
+	return placed;
+}
+
+/** Forecasts for destinations, by id. An id that is not a published destination is never looked up. */
+export async function destinationForecasts(
+	ids: string[],
+	points: WeatherPoints,
+	forecasts: (cells: Cell[]) => Promise<Map<string, Answer>>
+): Promise<Record<string, PlaceAnswer>> {
+	const known = ids.filter((id) => Object.hasOwn(points, id));
+	const found = await forecasts(known.map((id) => ({ lat: points[id]!.lat, lon: points[id]!.lon })));
+	return Object.fromEntries(
+		ids.map((id): [string, PlaceAnswer] => [id, Object.hasOwn(points, id) ? found.get(keyOf(points[id]!))! : { ok: false, reason: 'unknown-place' }])
+	);
 }
 
 const answer = ({ fetchedAt, hours }: Forecast): Answer => ({
@@ -75,11 +166,12 @@ const answer = ({ fetchedAt, hours }: Forecast): Answer => ({
 	hours
 });
 
-const place = ({ lat, lon }: Cell) => `latitude=${lat}&longitude=${lon}&timeformat=unixtime`;
-const weatherUrl = (cell: Cell) =>
-	`https://api.open-meteo.com/v1/forecast?${place(cell)}&forecast_days=9&hourly=cloud_cover,precipitation_probability`;
-const airUrl = (cell: Cell) =>
-	`https://air-quality-api.open-meteo.com/v1/air-quality?${place(cell)}&forecast_days=7&hourly=aerosol_optical_depth,pm2_5`;
+const place = (cells: Cell[]) =>
+	`latitude=${cells.map(({ lat }) => lat).join(',')}&longitude=${cells.map(({ lon }) => lon).join(',')}&timeformat=unixtime`;
+const weatherUrl = (cells: Cell[]) =>
+	`https://api.open-meteo.com/v1/forecast?${place(cells)}&forecast_days=9&hourly=cloud_cover,precipitation_probability`;
+const airUrl = (cells: Cell[]) =>
+	`https://air-quality-api.open-meteo.com/v1/air-quality?${place(cells)}&forecast_days=7&hourly=aerosol_optical_depth,pm2_5`;
 
 async function readJson(response: Response): Promise<unknown> {
 	if (!response.ok) throw new Error(`Open-Meteo answered ${response.status}`);

@@ -2,6 +2,18 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, planner: Phase 7
+
+**Destinations are asked about by id, and the app asks for all of them.** The weather service looks each id up in `src/content/weather-points.json`, which lists only published destinations with their 10 km squares. So the service cannot be used to fetch weather for anywhere else, and no draft reaches it. The planner always asks for every published destination in the region, never only those in reach, so the list cannot reveal the starting point. The phone app asks Open-Meteo for the same squares itself.
+
+**`weather-points.json` is made by `npm run weather-points`, not by hand.** The weather service cannot read the destination list, which holds drafts. A test fails whenever the file and the published destinations disagree.
+
+**One request asks for up to 50 squares, and each square counts as 2 calls.** Open-Meteo states no limit on places per request, and does not say how a request for several places counts, so each place counts in full: cloud and haze. When the day's calls cannot cover every square, the ones it can afford are fetched and the rest say the limit was reached, or show an older forecast with its age.
+
+**Answers are matched to places by position.** Open-Meteo answers in the order asked and marks every entry after the first with `location_id`. Its coordinates cannot be used, because Open-Meteo moves each point to its own grid: 13.0 came back as 12.97. An answer out of order is refused.
+
+**Destinations share Tonight's saved forecasts, 9 days ahead.** A destination in the same 10 km square as a town costs nothing extra.
+
 ## December 2026, planner: Phase 6
 
 **The darkness words follow the atlas levels, not the proposal's numbers.** With Krisciunas and Schaefer's moonlight and Crumey's eyesight checked against the papers, 0.6, 0.3 and 0.1 called a sky "Excellent" after the Milky Way was lost. The thresholds are now the darkness factor at the edges of the atlas authors' levels: 0.817, 0.472 and 0.287. See [PLANNING_ENGINE.md](PLANNING_ENGINE.md), section 15.

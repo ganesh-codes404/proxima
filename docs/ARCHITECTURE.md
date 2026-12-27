@@ -147,7 +147,7 @@ Large downloads stay outside the project, in a folder Git ignores, with checksum
 
 - The exact position is used once, on the device, to choose the nearest starting neighbourhood, then dropped, as with towns today.
 - Travel files are fetched by group, and each group covers about 10 km. The host learns no more than today's rounded weather requests reveal. The alternative is to bundle every group with the app.
-- Weather requests name destinations, never the person's position.
+- Weather requests name destinations, never the person's position. The app asks for every published destination in the region, never only those in reach, so the list says nothing about where the person starts (built in Phase 7).
 - No accounts and no stored history. The chosen starting point is remembered on the device only.
 
 ## 10. Running costs

@@ -52,6 +52,12 @@ export type HourWeather = {
 export interface WeatherProvider {
 	forecast(at: RoundedPoint): Promise<Result<HourWeather[]>>;
 }
+/** src/content/weather-points.json: each published destination's 10 km weather square, by id. */
+export type WeatherPoints = Record<string, { region: string; lat: number; lon: number }>;
+/** Forecasts for published destinations, asked for by id or by each destination's own 10 km square. Never by the person's position. */
+export interface DestinationWeatherProvider {
+	forecasts(ids: string[]): Promise<Record<string, Result<HourWeather[]>>>;
+}
 
 export type SkyGlow = { band: 1 | 2 | 3 | 4 | 5; dataYear: number };
 export interface LightPollutionProvider {
