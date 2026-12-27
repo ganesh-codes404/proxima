@@ -104,12 +104,12 @@ The smallest step would be new endpoints on the existing Worker, with Cloudflare
 
 ### Data made for each region
 
-Sizes are rough estimates, to be measured in Phase 2.
+Sizes were estimates. Phase 2 measured the travel files: 24 for Bengaluru, up to 248 KB each, 3.2 MB in all.
 
 | File | Holds | Size | Rebuilt |
 | --- | --- | --- | --- |
 | `region.json` | Name, reference point, map box, default time bands, starting neighbourhoods, data versions | Under 50 KB | When starting points change |
-| `travel/<group>.json`, one per group of starting points covering about 10 km | For each starting point in the group: minutes and km to every destination and lead, by car and two-wheeler, with road warnings. Areas reachable in 15-minute steps. Route lines to published destinations | 50 to 300 KB each | Every few months, from fresh map data |
+| `travel/<group>.json`, one per group of starting points covering about 10 km | For each starting point in the group: areas reachable in 15-minute steps, by car and two-wheeler. Later, minutes and km to every published destination, with road warnings and route lines. Times to leads stay in `research/generated/`, never in the app's files | Up to 248 KB each, measured | Every few months, from fresh map data |
 | `darkness.json` | For each destination and lead: the atlas's town-light value, its level, and the change in satellite lights since 2014 | Under 100 KB | Yearly |
 | `horizon.json` | For each destination and lead: the height of the horizon in every direction | About 1 KB each | When destinations are added |
 | `glow.pmtiles` | The darkness overlay, as map tiles | A few MB, kept under the 25 MiB per-file limit | Yearly |

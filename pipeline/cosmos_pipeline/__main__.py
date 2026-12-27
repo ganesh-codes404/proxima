@@ -1,0 +1,51 @@
+"""Run the pipeline for one region.
+
+    cd pipeline
+    uv run python -m cosmos_pipeline bengaluru tiles      # download, cut and build routing tiles
+    uv run python -m cosmos_pipeline bengaluru origins    # starting neighbourhoods and their review sheet
+    uv run python -m cosmos_pipeline bengaluru travel     # reachable areas, map area and travel times to leads
+    uv run python -m cosmos_pipeline bengaluru closures   # night closures in the map data, and whether Valhalla obeys them
+    uv run python -m cosmos_pipeline bengaluru all
+
+Needs Colima running (`colima start`) for every step after tiles.
+"""
+
+import sys
+
+from . import osm, valhalla
+from .provenance import Ledger
+from .settings import load
+
+STEPS = ("tiles", "origins", "travel", "closures")
+
+
+def main(argv: list[str]) -> None:
+    if len(argv) != 2 or argv[1] not in (*STEPS, "all"):
+        sys.exit(__doc__)
+    region = load(argv[0])
+    ledger = Ledger(region.content / "provenance.json")
+    steps = STEPS if argv[1] == "all" else (argv[1],)
+    extract = osm.fetch_extract(region, ledger)
+    pbf = osm.clip(region, extract, ledger)
+    if "tiles" in steps:
+        valhalla.build(pbf, ledger)
+    needs_router = [step for step in steps if step != "tiles"]
+    if needs_router:
+        from . import closures, travel  # noqa: PLC0415 (only needed with the router)
+
+        client = valhalla.serve()
+        try:
+            for step in needs_router:
+                if step == "origins":
+                    travel.make_origins(region, pbf, client, ledger)
+                elif step == "travel":
+                    travel.make_travel(region, pbf, client, ledger)
+                elif step == "closures":
+                    closures.report(region, pbf, client, ledger)
+        finally:
+            valhalla.stop()
+    ledger.save()
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

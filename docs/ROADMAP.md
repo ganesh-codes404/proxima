@@ -1,6 +1,6 @@
 # Roadmap: a stargazing planner that starts from where you live
 
-> **Status: approved 27 December 2026. Phases 0 and 1 are done.** Each phase ends with something that can be tested on its own and is committed locally. The next phase starts only after your approval, as with earlier increments. This roadmap replaces the unapproved Increment 4. Nothing is deployed or launched.
+> **Status: approved 27 December 2026. Phases 0 and 1 are done. Phase 2 is built and waits for two checks by you: the starting neighbourhoods and the trips by hand.** Each phase ends with something that can be tested on its own and is committed locally. The next phase starts only after your approval, as with earlier increments. This roadmap replaces the unapproved Increment 4. Nothing is deployed or launched.
 
 The goal: a person opens Cosmos, chooses when they want to go stargazing, and Cosmos finds the best realistic destinations reachable from where they live, even well outside their city.
 
@@ -45,7 +45,7 @@ Read [ARCHITECTURE.md](ARCHITECTURE.md), [CITY_INTELLIGENCE.md](CITY_INTELLIGENC
 - the type checks pass, and every existing test passes;
 - new tests reject a destination without a confirmed access fact, a candidate in the build, a region box that crosses outside India, and a calculated field with no source.
 
-## Phase 2: offline pipeline and travel times
+## Phase 2: offline pipeline and travel times (built, 27 December 2026; report in [reports/bengaluru-travel.md](reports/bengaluru-travel.md))
 
 **Builds:**
 

@@ -17,6 +17,14 @@ npm run build     # static site in build/, refused if a draft place is in it
 npm run preview   # builds, then serves the finished site and weather on http://localhost:8787
 ```
 
+The offline pipeline makes each region's travel data. It needs [uv](https://docs.astral.sh/uv/), [Colima](https://github.com/abiosoft/colima), the Docker command-line tool and osmium-tool, all free from Homebrew. It never runs in the app.
+
+```sh
+npm run pipeline-test                                   # its tests, offline, in seconds
+colima start                                            # then, to make the data again:
+cd pipeline && uv run python -m cosmos_pipeline bengaluru all
+```
+
 ## Put it on an iPhone
 
 You need a Mac with [Xcode](https://apps.apple.com/app/xcode/id497799835), which is free and large, Node 24 or newer, and an ordinary Apple Account. No paid developer account is needed.
@@ -54,10 +62,12 @@ Both the site and the app's drawings run entirely on your device. Two things go 
 | `src/lib/map` | The map's area, style, provider and town light |
 | `src/lib/server` | Keeps candidates and drafts out of the finished site |
 | `src/content` | Stars, star patterns, towns, how often skies are clear, meteor showers, town light, regions and destinations (`destinations/`, one file per region) |
+| `src/content/regions` | Each region's data made by the pipeline: starting neighbourhoods, map area, reachable areas and closures, with `provenance.json`. Never edited by hand |
 | `src/content/art` | NASA's Milky Way and Moon, planet maps and 8,874 stars, made small by `npm run sky-art` |
 | `ios` | The iPhone app around the same screens. `npm run iphone` refreshes it |
 | `worker` | The weather service: saves forecasts for three hours and stays under the free limit |
-| `research` | Unconfirmed place leads, never shown in the app |
+| `research` | Unconfirmed place leads, and travel times to them in `research/generated`, never shown in the app |
+| `pipeline` | Offline Python that makes each region's data from OpenStreetMap with Valhalla. See the [Phase 2 report](docs/reports/bengaluru-travel.md) |
 | `tests/fixtures` | Reference data from NASA JPL and others |
 
 ## Rules that matter most

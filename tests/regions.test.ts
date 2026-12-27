@@ -4,6 +4,8 @@ import { DEFAULT_ZONES, regions } from '#content/regions.ts';
 import type { Origin, Region } from '#lib/core/contracts.ts';
 import { REGION } from '#lib/map/region.ts';
 import { homeRegion, regionById, regionProblems } from '#lib/regions/regions.ts';
+import generated from '../src/content/regions/bengaluru/region.json' with { type: 'json' };
+import provenance from '../src/content/regions/bengaluru/provenance.json' with { type: 'json' };
 
 const today = new Date('2026-12-27T12:00:00Z');
 
@@ -29,11 +31,19 @@ describe('the real regions', () => {
 		expect(new Set(regions.map(({ id }) => id)).size).toBe(regions.length);
 	});
 
-	test('Bengaluru comes first in the plan, and starts from its city point only', () => {
+	test("Bengaluru's map area and starting points come from the pipeline, and its point from the city", () => {
 		const bengaluru = regionById('bengaluru');
 		expect(bengaluru.reference).toEqual(cities.find(({ id }) => id === 'bengaluru')!.at);
-		expect(bengaluru.mapBox).toBeNull(); // worked out from travel times in Phase 2
-		expect(bengaluru.origins).toEqual([]);
+		expect(bengaluru.mapBox).toEqual(generated.mapBox);
+		expect(bengaluru.origins.length).toBeGreaterThan(50);
+		expect(bengaluru.data.map(({ layer }) => layer)).toEqual(['roads', 'routing', 'speed-limits']);
+	});
+
+	test("every region's data versions repeat its provenance file exactly", () => {
+		for (const { layer, ...version } of regionById('bengaluru').data) {
+			const recorded = provenance.layers[layer as keyof typeof provenance.layers];
+			expect(version, layer).toEqual({ source: recorded.source, url: recorded.url, version: recorded.version, retrieved: recorded.retrieved, licence: recorded.licence, checksum: recorded.checksum });
+		}
 	});
 
 	test("Hyderabad keeps the map area the Places screen already shows", () => {

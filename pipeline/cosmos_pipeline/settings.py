@@ -1,0 +1,94 @@
+"""Region settings, read from pipeline/regions/<id>.toml, and the folders the pipeline uses."""
+
+import tomllib
+from dataclasses import dataclass
+from pathlib import Path
+
+PIPELINE = Path(__file__).resolve().parent.parent
+REPO = PIPELINE.parent
+CACHE = PIPELINE / "cache"  # downloads and routing tiles: large, ignored by Git, rebuilt from provenance.json
+
+
+@dataclass(frozen=True)
+class Mode:
+    costing: str
+    top_speed: int
+
+    def request(self) -> dict:
+        return {"costing": self.costing, "costing_options": {self.costing: {"top_speed": self.top_speed}}}
+
+
+@dataclass(frozen=True)
+class Lead:
+    id: str
+    name: str
+    source: str
+    osm: str | None  # None until a map record is found; such a lead gets no travel times
+
+
+@dataclass(frozen=True)
+class Region:
+    id: str
+    reference: tuple[float, float]
+    extract_url: str
+    extract_md5: str
+    clip: dict[str, float]
+    places: tuple[str, ...]
+    spacing_km: float
+    built_up: tuple[str, ...]
+    join_km: float
+    search_km: float
+    group_km: float
+    coverage_km: float
+    minutes: tuple[int, ...]
+    extent_minutes: int
+    extent_margin_km: float
+    generalize_m: float
+    speed_limits: dict[str, str]
+    modes: dict[str, Mode]
+    compare: dict[str, Mode]
+    leads: tuple[Lead, ...]
+
+    @property
+    def extract_name(self) -> str:
+        return self.extract_url.rsplit("/", 1)[1]
+
+    @property
+    def content(self) -> Path:
+        """Generated data the app may use, committed with its provenance."""
+        return REPO / "src" / "content" / "regions" / self.id
+
+    @property
+    def research(self) -> Path:
+        """Generated data about leads. Never read by the app."""
+        return REPO / "research" / "generated" / self.id
+
+
+def load(region_id: str, folder: Path = PIPELINE / "regions") -> Region:
+    with open(folder / f"{region_id}.toml", "rb") as file:
+        raw = tomllib.load(file)
+    origins, travel, extract = raw["origins"], raw["travel"], raw["extract"]
+    if raw["id"] != region_id:
+        raise ValueError(f"{region_id}.toml says its id is {raw['id']}")
+    return Region(
+        id=raw["id"],
+        reference=(raw["reference"]["lat"], raw["reference"]["lon"]),
+        extract_url=extract["url"],
+        extract_md5=extract["md5"],
+        clip=extract["clip"],
+        places=tuple(origins["places"]),
+        spacing_km=origins["spacing_km"],
+        built_up=tuple(origins["built_up"]),
+        join_km=origins["join_km"],
+        search_km=origins["search_km"],
+        group_km=origins["group_km"],
+        coverage_km=origins["coverage_km"],
+        minutes=tuple(travel["minutes"]),
+        extent_minutes=travel["extent_minutes"],
+        extent_margin_km=travel["extent_margin_km"],
+        generalize_m=travel["generalize_m"],
+        speed_limits=travel["speed_limits"],
+        modes={name: Mode(**mode) for name, mode in travel["modes"].items()},
+        compare={name: Mode(**mode) for name, mode in travel.get("compare", {}).items()},
+        leads=tuple(Lead(id=l["id"], name=l["name"], source=l["source"], osm=l.get("osm")) for l in raw.get("leads", [])),
+    )

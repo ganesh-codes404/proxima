@@ -6,3 +6,9 @@ build/
 .DS_Store
 *.log
 .wrangler/
+
+# Pipeline downloads, tiles and Python environment: large, and rebuilt from provenance.json
+pipeline/cache/
+pipeline/.venv/
+__pycache__/
+.pytest_cache/

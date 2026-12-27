@@ -2,6 +2,26 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, planner: Phase 2
+
+**Villages the city has grown around count as starting points.** With suburbs, quarters and neighbourhoods only, parts of Bengaluru were 14 km from a starting point, because the map tags many places on the edge of the city as villages. Villages and hamlets inside the built-up area now count, after the other kinds. This widens decision D4's "neighbourhoods". The [Phase 2 report](reports/bengaluru-travel.md) has the numbers.
+
+**Well-known names first.** Places with a Wikidata or Wikipedia link in OpenStreetMap are taken before others, so a recognisable name wins over an obscure one nearby.
+
+**The built-up area comes from land use in the map,** not satellite light, which arrives in Phase 3.
+
+**Two-wheelers use Valhalla's motorcycle option.** It kept off every road closed to motorcycles. The scooter option drove one and failed from some starting points.
+
+**Top speeds are India's legal maximums:** 120 km/h for cars, 80 for two-wheelers, from S.O. 1522(E) of 6 April 2018. The lower limits on two-lane roads are not applied, so times lean short. The app already says "at least".
+
+**Travel times to leads stay out of the app's files.** They are in `research/generated/`, and a test checks that no lead's id or name is in the app's region data.
+
+**Reachable areas are smoothed in proportion to their size** and stored as encoded polylines. Without this, the files came to 91 MB; with it, 3.2 MB.
+
+**Bengaluru's region record reads its generated data,** so the app's own rules check it: spacing, map records, provenance, and a map wholly inside India. This adds about 7 KB, compressed, to the Places page. No screen shows it yet.
+
+**Generated files are made from OpenStreetMap,** so they are published under the ODbL, with credit, as CITY_INTELLIGENCE.md section 6 recommends.
+
 ## December 2026, planner: Phase 1
 
 **Places became destinations.** The nine Hyderabad drafts moved to `src/content/destinations/hyderabad.ts` with every confirmed fact, link and date unchanged, checked by script. New facts start as not confirmed: hours, months closed, parking, water, horizon notes and the sky seen on a visit. Screens read exactly as before, checked by comparing their text before and after.

@@ -43,11 +43,11 @@ Default zones, from the brief: quick escape 0 to 45 minutes, weekend outing 45 t
 | Item | Value or method | Status |
 | --- | --- | --- |
 | Reference point | 12.97194 N, 77.59369 E, from GeoNames | Already in `src/content/cities.ts` |
-| Where people start | Places tagged `place=suburb`, `neighbourhood` or `quarter` in OpenStreetMap, inside the built-up area, thinned so no two are closer than 3 km, each moved to the nearest drivable road. The list is reviewed by hand and committed with OpenStreetMap ids | *To be derived* in Phase 2 |
-| Built-up area | Where satellite night lights are above a threshold. The threshold is chosen once, written down, and checked against the map | *To be derived* |
-| Region extent | All areas reachable by car within the longest default band from any starting point, plus a margin | *To be derived* from the travel-time run |
-| Map box | The smallest box around that extent, tested to lie wholly inside India. It will reach into Tamil Nadu and Andhra Pradesh, and possibly Kerala | *To be derived*, with a test |
-| Road data | Geofabrik's Southern Zone extract of OpenStreetMap, listed at 518 MB on 27 December 2026, covering the southern states | Download in Phase 2 |
+| Where people start | Places tagged `place=suburb`, `quarter` or `neighbourhood` in OpenStreetMap inside the built-up area, plus villages and hamlets the city has grown around. Each is moved to the nearest drivable road, then thinned so no two are closer than 3 km, well-known names first (those with a Wikidata or Wikipedia link). The list is reviewed by hand and committed with OpenStreetMap ids | **104 derived** in Phase 2, [waiting for review](reviews/bengaluru-origins.md) |
+| Built-up area | Land OpenStreetMap marks as residential, commercial, industrial or retail, with patches less than 300 m apart joined, keeping the part that contains the city's point. Satellite light arrives in Phase 3 and can be compared then | **799 km²**, derived in Phase 2 |
+| Region extent | All areas reachable by car within 3 hours, the end of the longest band that has one, from any starting point, plus 10 km | **Derived** in Phase 2 |
+| Map box | The smallest box around that extent, tested to lie wholly inside India | **75.4° to 80.2° E, 10.8° to 15.4° N**, tested |
+| Road data | Geofabrik's Southern Zone extract of OpenStreetMap, dated 26 December 2026 (562 MB), cut to 73.5° to 81.5° E, 9° to 17° N | **Downloaded**, checksum matched |
 | First leads | [research/candidates-bengaluru.md](../research/candidates-bengaluru.md): five to call first, three to look into, five rejected with reasons | Exists |
 | Traffic context | TomTom's 2025 index puts the average at 36 min 9 s per 10 km, and the evening rush at 45 min 27 s. Bengaluru Traffic Police dispute the peak-hour figure, giving 34.5 minutes against TomTom's 38 | Published figures, used only as described in section 6 |
 
@@ -123,8 +123,8 @@ The horizon is used for:
 
 ### Outputs
 
-- **A table of travel times** from every starting point to every destination and lead, by car (Valhalla's `auto`) and by two-wheeler. Valhalla's `motor_scooter` avoids motorways and is marked beta. `motorcycle` is the alternative. The Phase 2 report compares them. The matrix documentation lists only some ways of travelling, so check whether two-wheeler tables are supported. If not, ask for each route one at a time, which is fine offline.
-- **Reachable areas** from each starting point, in 15-minute steps. Valhalla's usual limits, in the sample settings found, are 4 contours and 120 minutes. Raise them in our own settings, or make several requests.
+- **A table of travel times** from every starting point to every destination and lead, by car (Valhalla's `auto`) and by two-wheeler (`motorcycle`, chosen over `motor_scooter` in the [Phase 2 report](reports/bengaluru-travel.md)). Valhalla's matrix supports both. Where the matrix finds no way because the last stretch is private, as at a hotel that admits only guests' cars, each trip is asked for on its own and carries a warning. Travel times to leads are kept in `research/generated/`, never in the app's files.
+- **Reachable areas** from each starting point, in 15-minute steps to 3 hours. Our settings raise Valhalla's limits of 4 contours and 120 minutes to 12 and 180.
 - **Routes** to published destinations, drawn on the map.
 - **Road warnings** for the last part of each route: unpaved surfaces, tracks, fords, roads marked private or no entry, and roads closed at certain times.
 
@@ -138,7 +138,7 @@ The horizon is used for:
 
 Some highways through forests and tiger reserves close at night.
 
-- **Check the map data.** Find out whether OpenStreetMap tags these closures by time, and whether Valhalla follows those tags.
+- **Check the map data.** Done in Phase 2: 9 roads are tagged, and Valhalla obeys every one it could be tested on. The highways through Bandipur are not tagged.
 - **Otherwise keep our own list,** reviewed by hand, with a source for every closure.
 - **Exclude the trip** when the route uses a closed road at the planned time, for that night and hour.
 
@@ -228,11 +228,11 @@ No code changes should be needed:
 
 ## 10. Open questions
 
-- Are two-wheeler travel-time tables supported by Valhalla, or do they need route-by-route requests?
-- Which night closures are tagged in OpenStreetMap, and does Valhalla follow them?
+- ~~Are two-wheeler travel-time tables supported by Valhalla?~~ Yes, for `motorcycle` and `motor_scooter`.
+- ~~Which night closures are tagged in OpenStreetMap, and does Valhalla follow them?~~ See the [Phase 2 report](reports/bengaluru-travel.md). Our own list, with official sources, is needed for Bandipur.
 - What is the confirmed licence of EOG's night-light data?
 - Will you open a NASA Earthdata account (decision D11)?
-- How many starting neighbourhoods does Bengaluru need for every person to be within about 2 km of one? This is measured in Phase 2.
+- ~~How many starting neighbourhoods does Bengaluru need for every person to be within about 2 km of one?~~ With 3 km spacing, 104 put 74% of homes within 2 km and 96% within 3 km.
 
 ## Sources checked on 27 December 2026
 

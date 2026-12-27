@@ -1,0 +1,109 @@
+# Region settings for Bengaluru. The pipeline reads this; the app never does.
+# What each setting means, and why it has this value: docs/CITY_INTELLIGENCE.md section 3.
+
+id = "bengaluru" # the same id as in src/content/regions.ts
+
+# The city's point. A test checks it matches src/content/cities.ts.
+[reference]
+lat = 12.97194
+lon = 77.59369
+
+[extract]
+# Geofabrik's dated extract, so a later run reads exactly the same map.
+url = "https://download.geofabrik.de/asia/india/southern-zone/southern-zone-261226.osm.pbf"
+md5 = "5e219f860b53c5dd620d56489ba0e4b0" # as published beside the file
+# Cut to a box about 440 km around the city: far wider than the longest band, so routes near
+# the edge of reach are not cut short. All of it lies in Karnataka, Tamil Nadu, Kerala,
+# Andhra Pradesh and Puducherry, or in the sea.
+clip = { west = 73.5, south = 9.0, east = 81.5, north = 17.0 }
+
+[origins]
+# Preferred in this order when two are too close. Villages and hamlets count only inside the built-up
+# area, where the city has grown around them: without them, parts of the city were 14 km from a starting point.
+places = ["suburb", "quarter", "neighbourhood", "village", "hamlet"]
+spacing_km = 3.0 # decision D4
+built_up = ["residential", "commercial", "industrial", "retail"] # OpenStreetMap landuse values
+join_km = 0.3 # patches of built-up land this close are treated as one
+search_km = 60 # look no further than this from the city's point
+group_km = 10 # travel files are fetched per square of this size (docs/ARCHITECTURE.md section 9)
+coverage_km = 2 # docs/CITY_INTELLIGENCE.md section 10 asks how much of the city lies this close to a starting point
+
+[travel]
+minutes = [15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180] # reachable areas, in 15-minute steps
+extent_minutes = 180 # the region's map covers what a car reaches in this time, from any starting point
+extent_margin_km = 10
+generalize_m = 250 # smoothing for the 15-minute area, growing in proportion: 3 km for 3 hours. Then a 0.001-degree grid
+
+# Top speeds are India's legal maximums, from the Ministry of Road Transport and Highways, S.O. 1522(E), 6 April 2018:
+# cars 120 km/h on expressways, 100 on divided roads of four lanes or more, 70 elsewhere;
+# motorcycles, which include scooters, 80, 80 and 60. Valhalla's own default for cars is 140.
+# A top speed caps every road, so the lower limits on two-lane roads are not applied: Valhalla's usual speed for a
+# rural two-lane state highway is 75 km/h. Times lean optimistic, which is why the app says "at least".
+[travel.speed_limits]
+source = "Ministry of Road Transport and Highways, notification S.O. 1522(E), Gazette of India, 6 April 2018"
+url = "https://www.acma.in/uploads/ciculer-attachement/FN-April2018-Speedlimits.pdf" # a copy of the Gazette page, read on 27 December 2026
+checksum = "sha256:b653f90b286bacd6a33e2394ca6d688da944f502a0db3e38406aa7d5b36095fd"
+retrieved = "2026-12-27"
+
+[travel.modes.car]
+costing = "auto"
+top_speed = 120
+
+[travel.modes.two-wheeler]
+costing = "motorcycle" # chosen over motor_scooter in docs/reports/bengaluru-travel.md
+top_speed = 80
+
+[travel.compare.motor-scooter]
+costing = "motor_scooter"
+top_speed = 80
+
+# Leads from research/candidates-bengaluru.md, for travel times only. These are not destinations:
+# nothing about them is confirmed, and they never reach the app. Each names the OpenStreetMap
+# record its position is read from, found by name and checked against the source's description.
+[[leads]]
+id = "mayura-sangama-mekedatu"
+name = "Hotel Mayura Sangama, Mekedatu"
+source = "https://kstdc.co/hotels/hotel-mayura-sangama-mekedatu/"
+osm = "node/1734930929" # "Mayura Sangama Lodges", tourism=hotel, at the Sangama
+
+[[leads]]
+id = "mayura-pine-top-nandi-hills"
+name = "Hotel Mayura Pine Top, Nandi Hills"
+source = "https://kstdc.co/hotels/hotel-mayura-pine-top-nandi-hills/"
+osm = "node/4827607328" # "Mayura Pinetop", tourism=hotel, on Nandi Hills
+
+[[leads]]
+id = "galibore-nature-camp"
+name = "Galibore Nature Camp"
+source = "https://www.junglelodges.com/resort/galibore-nature-camp/"
+osm = "node/2496032563" # "Galibore Fishing Camp", tourism=camp_site, at Galibore on the Cauvery. Check it is the same camp
+
+[[leads]]
+id = "bheemeshwari-camp"
+name = "Bheemeshwari Adventure and Nature Camp"
+source = "https://www.junglelodges.com/resort/bheemeshwari-adventure-and-nature-camp/"
+osm = "node/818760748" # "Bheemeshwari Jungle Lodges Adventure Camp", tourism=hostel
+
+[[leads]]
+id = "vainu-bappu-observatory"
+name = "Vainu Bappu Observatory, Kavalur"
+source = "https://www.iiap.res.in/centers/vbo/"
+osm = "way/387468570" # man_made=observatory, operator Indian Institute of Astrophysics
+
+[[leads]]
+id = "mayura-bharachukki"
+name = "Hotel Mayura Bharachukki, Shivanasamudra"
+source = "https://kstdc.co/hotels/hotel-mayura-bharachukki-shivanasamudra/"
+# No map record found on 27 December 2026, so no travel times. The falls are 1.8 km away and are not used instead.
+
+[[leads]]
+id = "mayura-pavithra-yediyur"
+name = "Mayura Pavithra, Yediyur"
+source = "https://kstdc.co/hotels/mayura-pavithra-yediyur/"
+osm = "node/2351375691" # "Mayura Pavithra Restaurant", in Edeyuru (Yediyur). The map has the restaurant, not the cottages
+
+[[leads]]
+id = "devarayanadurga"
+name = "Devarayanadurga"
+source = "https://karnatakatourism.org/en/destinations/devarayanadurga/"
+osm = "node/1134502251" # the hill's summit, natural=peak. Whether anyone may be there at night is unknown

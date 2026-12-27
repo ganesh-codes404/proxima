@@ -1,8 +1,10 @@
 import type { Region, Zone } from '#lib/core/contracts.ts';
 import { cities } from './cities.ts';
+import bengaluru from './regions/bengaluru/region.json' with { type: 'json' };
 
 // Stargazing regions. A region reaches as far as trips from its city go, and the city's boundary plays no part.
-// Starting neighbourhoods, map areas and data versions come from the pipeline (docs/ROADMAP.md, Phase 2).
+// Starting neighbourhoods, map areas and data versions come from the pipeline: see pipeline/ and
+// src/content/regions/<id>/provenance.json. Never edit region.json by hand; run the pipeline again.
 // Rules every region must pass are in src/lib/regions/regions.ts.
 
 /** The default bands of travel time. People will be able to choose their own. */
@@ -32,10 +34,11 @@ export const regions: Region[] = [
 	},
 	{
 		...fromCity('bengaluru'),
-		mapBox: null, // worked out from travel times in Phase 2, then checked to lie wholly inside India
+		// What a car reaches in 3 hours from any starting point, plus 10 km. Worked out by the pipeline.
+		mapBox: bengaluru.mapBox,
 		zones: DEFAULT_ZONES,
 		modes: ['car', 'two-wheeler'],
-		origins: [],
-		data: []
+		origins: bengaluru.origins,
+		data: bengaluru.data
 	}
 ];

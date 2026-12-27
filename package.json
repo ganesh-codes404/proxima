@@ -22,7 +22,8 @@
     "clear-nights": "node scripts/build-clear-nights.mjs",
     "sky-glow": "node scripts/build-sky-glow.mjs",
     "sky-art": "node scripts/build-sky-art.mjs",
-    "fixtures": "node scripts/fetch-jpl.mjs"
+    "fixtures": "node scripts/fetch-jpl.mjs",
+    "pipeline-test": "cd pipeline && uv run pytest"
   },
   "devDependencies": {
     "@capacitor/cli": "9.2.0",
