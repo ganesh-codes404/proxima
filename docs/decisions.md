@@ -2,6 +2,28 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, planner: Phase 8
+
+**Places is now Plan, at `/plan` and `/plan/<id>`.** A region with starting neighbourhoods gets the planner. A region without them, Hyderabad for now, keeps the old list of places on the same screen, and its places' pages say trip plans need starting neighbourhoods first.
+
+**The choices live in the address, after the # sign.** Browsers never send that part to a server, so a plan can be bookmarked or shared without the host seeing it. Every value is checked when read, and anything unknown is dropped. On the device, only the starting neighbourhood's id is remembered (`cosmos:start`), never a position.
+
+**"Use my location" looks no further than 10 km** (`PLAN_FROM_KM`) from a starting neighbourhood, by judgement: starting points are about 3 km apart, so 10 km covers a region's edge without claiming somewhere far away. Further out, the screen says so and asks the person to choose.
+
+**"This weekend" means the Friday and Saturday evenings.** On a Saturday it means tonight only. "Choose dates" allows up to 31 nights, none past and none more than a year ahead.
+
+**The longest trip offers each travel-time line, plus 6 hours for a night's stay** (`LONGEST_STAY`), by judgement. Trips of 3 hours or more still need a confirmed stay (D8).
+
+**Live traffic is a link that carries only the destination.** Google Maps for everyone, as its documentation allows with no starting point, so the maps app starts from wherever the person is. Apple Maps is offered too on Apple devices; it has no two-wheeler mode, so that link is for driving.
+
+**The travel files' `destinations` now have a set shape,** for Phase 9: `destinations[origin][destination][mode]` is a trip (minutes, km, city km, warnings, closures) with an optional route, an encoded polyline with precision 5. The app checks it (`travelProblems`).
+
+**Outlines are drawn simpler than they are stored.** The reachable areas follow roads, so their edges are jagged at 0.001°. The map simplifies them to within 0.004° (about 400 m) before drawing; the planner still uses its own trip times, not the drawing. Dashed and dotted lines broke up on those edges, so the lines are solid, told apart by width and brightness, and each is labelled at the highest point of its area that is on screen.
+
+**The Copernicus notice is shown wherever a horizon was modelled,** on each trip plan, and with the disclaimer under "Where the information comes from" on the Plan screen.
+
+**Invented places, for development only.** With no published Bengaluru destination, `/dev/plan` shows the screen with seven invented places, each named "(not a real place)", over the real starting neighbourhoods, lines and darkness map. The pages exist only while `npm run dev` runs, and the build's check found no trace of them.
+
 ## December 2026, planner: Phase 7
 
 **Destinations are asked about by id, and the app asks for all of them.** The weather service looks each id up in `src/content/weather-points.json`, which lists only published destinations with their 10 km squares. So the service cannot be used to fetch weather for anywhere else, and no draft reaches it. The planner always asks for every published destination in the region, never only those in reach, so the list cannot reveal the starting point. The phone app asks Open-Meteo for the same squares itself.

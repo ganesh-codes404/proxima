@@ -2,7 +2,7 @@
 
 Is tonight worth it, and where should I go? Cosmos helps ordinary people in India enjoy the night sky.
 
-This is a private project in early development. It is a website and an iPhone app built from the same code. It has four screens, for any Indian town. **Tonight** shows the real sky as it looks in the city, away from it and above the clouds, with a cloud forecast, a verdict with reasons, and what to look for. **Places** is built, with nine places near Hyderabad waiting for a [second review](docs/reviews/hyderabad.md), so it lists none yet. Twelve Bengaluru leads wait for [phone calls](docs/reviews/bengaluru.md). **Coming up** rates meteor showers and eclipses for the next 12 months. **Learn** answers five questions beginners ask. The Moon, five planets and the Orion Nebula can also be seen up close.
+This is a private project in early development. It is a website and an iPhone app built from the same code. It has four screens, for any Indian town. **Tonight** shows the real sky as it looks in the city, away from it and above the clouds, with a cloud forecast, a verdict with reasons, and what to look for. **Plan** finds the best nights and checked places within reach of a starting neighbourhood, in three groups, with a trip plan and a live-traffic link for each. Bengaluru has 104 starting neighbourhoods but no checked place yet, so Plan says so, and twelve leads wait for [phone calls](docs/reviews/bengaluru.md). Hyderabad has no starting neighbourhoods yet, so Plan lists its places instead; all nine wait for a [second review](docs/reviews/hyderabad.md), so it lists none yet. **Coming up** rates meteor showers and eclipses for the next 12 months. **Learn** answers five questions beginners ask. The Moon, five planets and the Orion Nebula can also be seen up close.
 
 ## Run it
 
@@ -10,7 +10,8 @@ You need Node 22.17 or newer.
 
 ```sh
 npm install
-npm run dev       # the site on http://localhost:5173, plus the weather service. Shows draft places
+npm run dev       # the site on http://localhost:5173, plus the weather service. Shows draft places,
+                  # and /dev/plan previews Plan with invented places
 npm test          # all tests, offline
 npm run check     # type checks
 npm run build     # static site in build/, refused if a draft place is in it
@@ -39,7 +40,7 @@ To try the app without an iPhone, pick a simulated one at the top of Xcode's win
 
 With a free account the app stops opening after 7 days. Press play in Xcode again to renew it.
 
-Both the site and the app's drawings run entirely on your device. Two things go online: the weather service asks Open-Meteo for forecasts, and the Places map loads roads and names from OpenFreeMap. No account or key is needed.
+Both the site and the app's drawings run entirely on your device. Two things go online: the weather service asks Open-Meteo for forecasts, and the maps load roads and names from OpenFreeMap. "Check live traffic" opens Google Maps or Apple Maps with only the destination. No account or key is needed.
 
 ## Where things are
 
@@ -55,11 +56,12 @@ Both the site and the app's drawings run entirely on your device. Two things go 
 | `src/lib/coming-up` | The next 12 months, how often skies are clear, and what that screen says |
 | `src/lib/learn` | The five questions and the frame around each answer |
 | `src/lib/tonight` | What to look for, and everything the screen says |
-| `src/lib/ui` | The sky panel, time slider and town picker |
+| `src/lib/ui` | The sky panel, time slider, town picker, and the Plan screen's parts |
 | `src/lib/destinations` | Rules that decide whether a destination may be shown, and the check that keeps unpublished ones and leads out of the build |
-| `src/lib/regions` | Stargazing regions: the rules each must pass, and which region a town uses |
-| `src/lib/planner` | The trip planner: darkness, weather, travel, horizon and events for each place and night, ranked with ranges, with an itinerary in plain words. Pure functions, no screen yet. See [PLANNING_ENGINE.md](docs/PLANNING_ENGINE.md) |
-| `src/lib/places` | What the Places screen says about a destination, and how near it is |
+| `src/lib/regions` | Stargazing regions: the rules each must pass, which region a town or position uses, and reading their travel files |
+| `src/lib/planner` | The trip planner: darkness, weather, travel, horizon and events for each place and night, ranked with ranges, with an itinerary in plain words. Pure functions, shown by the Plan screen. See [PLANNING_ENGINE.md](docs/PLANNING_ENGINE.md) |
+| `src/lib/plan` | The Plan screen's choices (kept in the address after the # sign), its words, the live-traffic links and how its data is gathered for the planner |
+| `src/lib/places` | What a place's page says about a destination, and how near it is |
 | `src/lib/map` | The map's area, style, provider and town light |
 | `src/lib/server` | Keeps candidates and drafts out of the finished site |
 | `src/content` | Stars, star patterns, star counts for the planner (`npm run star-counts`), each published destination's weather square (`npm run weather-points`), towns, how often skies are clear, meteor showers, town light, regions and destinations (`destinations/`, one file per region) |

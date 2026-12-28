@@ -1,17 +1,27 @@
 <script lang="ts">
 	import { tick } from 'svelte';
 	import { regions } from '#content/regions.ts';
+	import type { Destination, Region } from '#lib/core/contracts.ts';
 	import { shownDestinations } from '#lib/destinations/shown.ts';
 	import { GLOW_RAMP, GLOW_YEAR } from '#lib/map/glow.ts';
 	import { byDrive, pinsFor, withinDrive } from '#lib/places/near.ts';
 	import * as words from '#lib/places/words.ts';
-	import { homeRegion } from '#lib/regions/regions.ts';
-	import DraftNote from '#lib/ui/DraftNote.svelte';
-	import Header from '#lib/ui/Header.svelte';
-	import { place } from '#lib/ui/place.svelte.ts';
-	import PlaceMap from '#lib/ui/PlaceMap.svelte';
+	import DraftNote from './DraftNote.svelte';
+	import PlaceMap from './PlaceMap.svelte';
 
-	let { data } = $props();
+	// The list of checked places near a city, for regions that have no starting neighbourhoods yet, so the planner
+	// cannot plan there. Until December 2026 this was the Places screen.
+
+	type Props = {
+		places: Destination[];
+		/** The region to list, or null when the town is far from every region. */
+		home: Region | null;
+		townName: string;
+		now: Date | null;
+		/** Another region to look at, or to plan from. */
+		onlook: (regionId: string) => void;
+	};
+	let { places, home, townName, now, onlook }: Props = $props();
 
 	const limits = [
 		{ minutes: null, name: 'Any drive' },
@@ -20,21 +30,13 @@
 	];
 	let limit = $state<number | null>(null);
 	let chosen = $state<string | null>(null);
-	let lookingAt = $state<string | null>(null); // a region picked on this screen only, leaving the town alone
 
-	$effect(() => {
-		void place.city.id; // choosing a town in the header always wins
-		lookingAt = null;
-	});
-
-	const home = $derived(regions.find(({ id }) => id === lookingAt) ?? homeRegion(place.city.at));
-	const all = $derived(place.now && home ? shownDestinations(data.places, home.id, place.now).toSorted(byDrive) : []);
+	const all = $derived(now && home ? shownDestinations(places, home.id, now).toSorted(byDrive) : []);
 	const list = $derived(withinDrive(all, limit));
 	const pins = $derived(pinsFor(list));
-	const elsewhere = $derived.by(() => {
-		const { now } = place;
-		return now ? regions.filter(({ id }) => id !== home?.id && shownDestinations(data.places, id, now).length) : [];
-	});
+	const elsewhere = $derived(
+		now ? regions.filter(({ id, origins }) => id !== home?.id && (origins.length > 0 || shownDestinations(places, id, now).length > 0)) : []
+	);
 	const ramp = `linear-gradient(90deg, #0e0f10, rgb(${GLOW_RAMP.from.join(' ')}) 25%, rgb(${GLOW_RAMP.to.join(' ')}))`;
 
 	async function showInList(ids: string[]) {
@@ -47,12 +49,6 @@
 	}
 </script>
 
-<svelte:head>
-	<title>Places to see the stars | Cosmos</title>
-	<meta name="description" content="Checked places to look at the night sky near Indian cities, with how and when each one was checked." />
-</svelte:head>
-
-<Header />
 {#if all.length && home}
 	<main class="split">
 		<div class="map"><PlaceMap {pins} {chosen} onchoose={showInList} /></div>
@@ -81,7 +77,7 @@
 					<li id="place-{item.id}" class={{ chosen: chosen === item.id }}>
 						<span class="number" aria-hidden="true">{i + 1}</span>
 						<div>
-							<h2><a href="/places/{item.id}">{item.name}</a></h2>
+							<h2><a href="/plan/{item.id}">{item.name}</a></h2>
 							<p>{words.accessShort(item.nightAccess)}. {item.skyGlow ? words.glowShort[item.skyGlow.value.band] : 'Darkness not known'}.</p>
 							<p>{words.skyViewShort(item.openSky)}.</p>
 							<p class="quiet">{words.driveLine(item, home.name)}</p>
@@ -110,15 +106,15 @@
 	</main>
 {:else}
 	<main class="page">
-		{#if !place.now}
+		{#if !now}
 			<h1>Places to see the stars</h1>
 			<p class="lead">Looking for checked places…</p>
 			<noscript><p>This screen needs JavaScript, so it can hide places whose checks are out of date.</p></noscript>
 		{:else}
-			<h1>No checked places near {place.city.name} yet</h1>
+			<h1>No checked places near {home?.name ?? townName} yet</h1>
 			<p class="lead">We only list a place once someone has confirmed that you can be there at night, and a second person has read the proof.</p>
 			{#each elsewhere as region (region.id)}
-				<button type="button" class="text-button" onclick={() => (lookingAt = region.id)}>See places near {region.name}</button>
+				<button type="button" class="text-button" onclick={() => onlook(region.id)}>{region.origins.length ? `Plan a trip from ${region.name}` : `See places near ${region.name}`}</button>
 			{/each}
 			<section>
 				<h2>If you already have a spot in mind</h2>

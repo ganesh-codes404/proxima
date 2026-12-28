@@ -1,5 +1,5 @@
 import { regions } from '#content/regions.ts';
-import type { GeoPoint, Region } from '../core/contracts.ts';
+import type { GeoPoint, Origin, Region } from '../core/contracts.ts';
 import { kmBetween } from '../core/location.ts';
 import { indiaDate, isDate } from '../core/night.ts';
 import { boxContains, boxInside, INDIA_ONLY } from '../map/region.ts';
@@ -24,6 +24,27 @@ export function homeRegion(at: GeoPoint, from: Region[] = regions): Region | nul
 	const closest = from.reduce((a, b) => (kmBetween(b.reference, at) < kmBetween(a.reference, at) ? b : a));
 	return kmBetween(closest.reference, at) < HOME_REGION_KM ? closest : null;
 }
+
+/**
+ * "Use my location" picks the nearest starting neighbourhood only within this distance. Further out, trips from
+ * the nearest one could be off by more than the 15-minute steps of the map. A judgement: see docs/decisions.md
+ */
+export const PLAN_FROM_KM = 10;
+
+/** The starting neighbourhood nearest to a point, in any region, or null when none is within `limitKm`. */
+export function nearestOrigin(at: GeoPoint, from: Region[] = regions, limitKm = PLAN_FROM_KM): { region: Region; origin: Origin } | null {
+	let best: { region: Region; origin: Origin; km: number } | null = null;
+	for (const region of from) {
+		for (const origin of region.origins) {
+			const km = kmBetween(origin.at, at);
+			if (km <= limitKm && (!best || km < best.km)) best = { region, origin, km };
+		}
+	}
+	return best && { region: best.region, origin: best.origin };
+}
+
+/** Regions with starting neighbourhoods, where the planner can plan. */
+export const planningRegions = (from: Region[] = regions) => from.filter(({ origins }) => origins.length > 0);
 
 const ID = /^[a-z0-9-]+$/;
 

@@ -261,7 +261,9 @@ def make_reach(region: Region, origins: list[dict], client: Client, ledger: Ledg
             "note": "Areas reachable on clear roads, never a traffic prediction. Each list follows `minutes`.",
             "encoding": "Each area is a list of pieces; each piece a list of rings, the outline first, then any holes; each ring an encoded polyline with precision 3 (0.001 degrees), latitude first.",
             "reach": {o["id"]: {name: [coordinates(a) for a in found[o["id"]][name]] for name in region.modes} for o in members},
-            "destinations": {},  # travel times to published destinations, once there are any (docs/ROADMAP.md, Phase 9)
+            # Filled in Phase 9: destinations[origin][destination][mode] = {minutes, km, cityKm, warnings, closures, route?},
+            # the route an encoded polyline with precision 5, latitude first. The app reads it in src/lib/regions/travel.ts.
+            "destinations": {},
         })
         ledger.output(path)
     ledger.command("travel", f"Valhalla /isochrone, contours every 15 minutes to {max(region.minutes)}, denoise {DENOISE}, generalize {region.generalize_m} m",

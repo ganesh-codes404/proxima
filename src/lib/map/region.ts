@@ -17,7 +17,7 @@ export const boxContains = ({ west, south, east, north }: BoundingBox, { lat, lo
 export const boxInside = (inner: BoundingBox, outer: BoundingBox) =>
 	inner.west >= outer.west && inner.east <= outer.east && inner.south >= outer.south && inner.north <= outer.north;
 
-/** What the Places map shows for now: Hyderabad's region. The Plan screen will show each region's own (Phase 8). */
+/** What the place list's map shows: Hyderabad's region, which has places but no starting neighbourhoods yet. The Plan map uses each region's own box. */
 export const REGION: BoundingBox = regions.find(({ id }) => id === 'hyderabad')!.mapBox!;
 
 export const inRegion = (point: GeoPoint) => boxContains(REGION, point);

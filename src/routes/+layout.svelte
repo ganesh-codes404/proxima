@@ -9,7 +9,7 @@
 	let { children } = $props();
 	const screens = [
 		{ path: '/', name: 'Tonight' },
-		{ path: '/places', name: 'Places' },
+		{ path: '/plan', name: 'Plan' },
 		{ path: '/coming-up', name: 'Coming up' },
 		{ path: '/learn', name: 'Learn' }
 	];

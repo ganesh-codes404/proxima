@@ -1,6 +1,10 @@
 <script lang="ts">
-	import { untrack } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import type { HourWeather, Result } from '#lib/core/contracts.ts';
+	import { destinationWeather } from '#lib/plan/sources.ts';
+	import { regionFiles } from '#lib/regions/files.ts';
+	import { regionForecasts } from '#lib/weather/destinations.ts';
+	import YourTrip from '#lib/ui/YourTrip.svelte';
 	import { roundPoint } from '#lib/core/location.ts';
 	import { GLOW_YEAR } from '#lib/map/glow.ts';
 	import { shownDestinations } from '#lib/destinations/shown.ts';
@@ -47,6 +51,17 @@
 		{ name: 'Toilets', text: words.yesNo(spot.toilets), fact: spot.toilets },
 		{ name: 'Phone signal', text: words.signalWord(spot.phoneSignal), fact: spot.phoneSignal }
 	]);
+	// The choices from the Plan screen ride along after "#", so the way back keeps them.
+	let hash = $state('');
+	onMount(() => {
+		const read = () => (hash = location.hash);
+		read();
+		addEventListener('hashchange', read);
+		return () => removeEventListener('hashchange', read);
+	});
+	const weatherForTrips = destinationWeather();
+	const files = $derived(regionFiles(region.id));
+
 	const osm = $derived(`https://www.openstreetmap.org/?mlat=${spot.at.lat}&mlon=${spot.at.lon}#map=15/${spot.at.lat}/${spot.at.lon}`);
 </script>
 
@@ -57,7 +72,7 @@
 
 <Header />
 <main class="page">
-	<p><a href="/places">All places</a></p>
+	<p><a href="/plan{hash}">Back to Plan</a></p>
 	<h1>{spot.name}</h1>
 	{#if !now}
 		<p class="lead">Checking that this page is still up to date…</p>
@@ -71,6 +86,8 @@
 			{words.driveLine(spot, region.name)}.
 			{#if spot.pin === 'exact'}<a href={osm}>See it on OpenStreetMap</a>{:else}The pin shows the area, not the gate. Ask for directions when you book.{/if}
 		</p>
+
+		<YourTrip {spot} {region} {files} forecasts={() => regionForecasts(region.id, weatherForTrips)} now={now} />
 
 		<section>
 			<h2>Tonight here</h2>
