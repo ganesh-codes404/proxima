@@ -1,4 +1,4 @@
-"""Starting neighbourhoods, reachable areas, the region's map area, and travel times to leads.
+"""Starting neighbourhoods, reachable areas, the region's map area, travel times to leads, and (through trips.py) trips to published destinations.
 
 All times are for clear roads, at Valhalla's usual speed for each kind of road, capped at India's legal maximums
 for divided highways: 120 km/h for cars, 80 for two-wheelers. On two-lane roads Valhalla's speeds can exceed the
@@ -21,7 +21,7 @@ from . import origins as places
 from .geo import Flat, box_around, from_flat, km_between, to_flat
 from .osm import USER_AGENT, by_id, features, geometry
 from .provenance import Ledger, sha256_file, write_json
-from .settings import CACHE, REPO, Mode, Region
+from .settings import CACHE, REPO, Mode, Region, published
 from .valhalla import THREADS, Client
 
 GRID = 0.001  # degrees, about 110 m: reachable areas are stored on this grid
@@ -261,8 +261,7 @@ def make_reach(region: Region, origins: list[dict], client: Client, ledger: Ledg
             "note": "Areas reachable on clear roads, never a traffic prediction. Each list follows `minutes`.",
             "encoding": "Each area is a list of pieces; each piece a list of rings, the outline first, then any holes; each ring an encoded polyline with precision 3 (0.001 degrees), latitude first.",
             "reach": {o["id"]: {name: [coordinates(a) for a in found[o["id"]][name]] for name in region.modes} for o in members},
-            # Filled in Phase 9: destinations[origin][destination][mode] = {minutes, km, cityKm, warnings, closures, route?},
-            # the route an encoded polyline with precision 5, latitude first. The app reads it in src/lib/regions/travel.ts.
+            # Filled for published destinations by trips.py, after the reachable areas: see that module.
             "destinations": {},
         })
         ledger.output(path)
@@ -313,7 +312,10 @@ def way_tags(pbf: Path, ways: set[int]) -> dict[int, dict]:
     from .osm import run
 
     picked = CACHE / "features" / "trip-ways.osm.pbf"
-    run("osmium", "getid", "--overwrite", "-o", str(picked), str(pbf), *(f"w{way}" for way in sorted(ways)))
+    ids = CACHE / "features" / "trip-ways.txt"  # a file, because trips from every starting point use too many ways for one command
+    ids.parent.mkdir(parents=True, exist_ok=True)
+    ids.write_text("".join(f"w{way}\n" for way in sorted(ways)))
+    run("osmium", "getid", "--overwrite", "-o", str(picked), "-i", str(ids), str(pbf))
     tags: dict[int, dict] = {}
     for line in run("osmium", "cat", "-f", "opl", str(picked)).splitlines():
         if line.startswith("w") and " T" in line:
@@ -427,6 +429,10 @@ def make_travel(region: Region, pbf: Path, client: Client, ledger: Ledger) -> No
 
     leads = make_lead_times(region, pbf, origins, client, ledger)
     write_trip_sheet(region, origins, leads)
+
+    from . import trips  # noqa: PLC0415 (trips builds on this module)
+
+    trips.write_trips(region.content / "travel", trips.destination_trips(region, pbf, client, origins, published(region.id)), ledger)
 
 
 # ---------------------------------------------------------------- trips to check by hand

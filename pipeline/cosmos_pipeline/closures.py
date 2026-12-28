@@ -59,6 +59,26 @@ def share_followed(road: list[tuple[float, float]], route: list[tuple[float, flo
     return road_line.intersection(route_line.buffer(within_km)).length / road_line.length
 
 
+TRACE_KM = 190  # Valhalla reads back at most 200 km of a path at once (service_limits.trace.max_distance)
+
+
+def pieces(points: list[tuple[float, float]], most_km: float = TRACE_KM) -> list[list[tuple[float, float]]]:
+    """A long path cut into pieces no longer than most_km, each starting where the last ended.
+
+    Where a piece ends partway along a road, that one stretch may be counted in both pieces: well under the
+    half-kilometre a warning needs.
+    """
+    found, piece, km = [], [points[0]], 0.0
+    for a, b in zip(points, points[1:]):
+        step = km_between(a, b)
+        if km + step > most_km and len(piece) > 1:
+            found.append(piece)
+            piece, km = [a], 0.0
+        piece.append(b)
+        km += step
+    return [*found, piece]
+
+
 def route(client: Client, start: tuple[float, float], end: tuple[float, float], request: dict, when: str | None = None) -> dict | None:
     """A trip, with the kilometres it spends on each OpenStreetMap way. None when Valhalla finds no way."""
     body = {"locations": [{"lat": start[0], "lon": start[1]}, {"lat": end[0], "lon": end[1]}], **request, "units": "kilometers"}
@@ -70,19 +90,28 @@ def route(client: Client, start: tuple[float, float], end: tuple[float, float], 
         return None
     ways: dict[int, float] = {}
     track_km = unpaved_km = 0.0
+    shape: list[tuple[float, float]] = []
+    edges: list[dict] = []
     for leg in trip["legs"]:
+        points = decode(leg["shape"])
+        shape += points
         # Read back the ways the trip used. The shape came from this router, so walking it edge by edge (or, where that
         # fails, matching it to the map) reproduces the trip. Access rules are switched off so the match cannot wander from it.
         costing = request["costing"]
         options = {costing: {**request["costing_options"][costing], "ignore_access": True, "ignore_restrictions": True, "ignore_oneways": True}}
-        walked = client.post("trace_attributes", {"encoded_polyline": leg["shape"], "costing": costing, "costing_options": options,
-                                                  "shape_match": "walk_or_snap", "filters": {"attributes": ["edge.way_id", "edge.length", "edge.use", "edge.unpaved"], "action": "include"}})
-        for edge in walked.get("edges", []):
+        walked_edges = []
+        for piece in pieces(points):
+            walked = client.post("trace_attributes", {"shape": [{"lat": lat, "lon": lon} for lat, lon in piece], "costing": costing, "costing_options": options,
+                                                      "shape_match": "walk_or_snap", "filters": {"attributes": ["edge.way_id", "edge.length", "edge.use", "edge.unpaved"], "action": "include"}})
+            walked_edges += walked.get("edges", [])
+        edges += walked_edges
+        for edge in walked_edges:
             ways[edge["way_id"]] = ways.get(edge["way_id"], 0.0) + edge["length"]
             track_km += edge["length"] if edge.get("use") == "track" else 0
             unpaved_km += edge["length"] if edge.get("unpaved") else 0
     return {"minutes": round(trip["summary"]["time"] / 60, 1), "km": round(trip["summary"]["length"], 1), "ways": ways,
-            "trackKm": round(track_km, 1), "unpavedKm": round(unpaved_km, 1)}
+            "trackKm": round(track_km, 1), "unpavedKm": round(unpaved_km, 1), "shape": shape,
+            "edges": [(edge["way_id"], edge["length"], edge.get("use") == "track", bool(edge.get("unpaved"))) for edge in edges]}
 
 
 def km_on(trip: dict, ways: set[int]) -> float:
@@ -126,7 +155,8 @@ def inner(line: list[tuple[float, float]], trim: float = 0.1) -> tuple[tuple[flo
     return (a.y, a.x), (b.y, b.x)
 
 
-def night_closures(region: Region, pbf: Path, client: Client) -> list[dict]:
+def closure_roads(pbf: Path) -> list[dict]:
+    """Roads the map closes to vehicles at some time of night, grouped by road and rule, with their ways, longest first."""
     groups: dict[tuple, dict] = {}
     for feature in features(pbf, *(f"w/{key}" for key in KEYS), name="conditional", kinds="linestring"):
         props = feature["properties"]
@@ -140,9 +170,12 @@ def night_closures(region: Region, pbf: Path, client: Client) -> list[dict]:
         group["ways"].append(int(feature["osm"].split("/")[1]))
         group["km"] += length_km(line)
         group["lines"].append(line)
+    return sorted(groups.values(), key=lambda g: -g["km"])
 
+
+def night_closures(region: Region, pbf: Path, client: Client) -> list[dict]:
     found = []
-    for group in sorted(groups.values(), key=lambda g: -g["km"]):
+    for group in closure_roads(pbf):
         lines = group.pop("lines")
         start, end, across = test_trip(lines)
         key, rule = next(iter(group["rules"].items()))

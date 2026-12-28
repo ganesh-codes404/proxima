@@ -14,7 +14,13 @@ Only three things confirm a fact: a visit, a phone call, or an official source w
 4. **Call,** using the questions below. Record the date and the person's role. Never record their name or number.
 5. **Visit** if possible, in daylight first.
 6. **Second review.** Someone else reads the evidence, using the sheet in [reviews/](reviews/). For Bengaluru the pipeline writes that sheet, [reviews/bengaluru.md](reviews/bengaluru.md), with these questions for every lead. The app will not show a place without the date of this review.
-7. **Publish** only if guests may watch the sky from an open area late at night. A room for the night does not prove that. Publish in `src/content/destinations/`, in the region's own file, with a re-check date no more than six months after the check. Then run `npm run weather-points`, so the weather service knows the place's 10 km square. The tests fail until you do.
+7. **Publish** only if guests may watch the sky from an open area late at night. A room for the night does not prove that. Publish in `src/content/destinations/`, in the region's own file, keeping the lead's id, with a re-check date no more than six months after the check. Then:
+   1. `npm run weather-points`, so the weather service knows the place's 10 km square;
+   2. `npm run published-places`, so the pipeline knows where it is;
+   3. in a region with starting neighbourhoods, `colima start`, then `cd pipeline && uv run python -m cosmos_pipeline <region> destinations`, for its darkness, horizon and a trip from every starting neighbourhood. Then `colima stop`;
+   4. `npm run place-status`, which lists anything still missing, then `npm test`. The tests fail until every step is done.
+
+`npm run place-status` also shows, for each draft, what is left before it may be published.
 
 Hide a place as soon as a problem is reported, then investigate. Add the report to its `reports` with `status: 'open'`: the app hides the place until the report is marked resolved. Never record who reported it.
 
@@ -34,5 +40,5 @@ Hide a place as soon as a problem is reported, then investigate. Add the report 
 
 - Lights and glow on the horizon, and in which direction
 - Trees or hills that block the sky
-- Whether the Milky Way is visible on a clear, moonless night. This is the only fact a visit alone can confirm, recorded as `skySeen`
+- Whether the Milky Way is visible on a clear, moonless night. This is the only fact a visit alone can confirm, recorded as `skySeen`. `npm run darkness-check` then sets it against the darkness model: see [reports/darkness-comparison.md](reports/darkness-comparison.md)
 - Anything that would make you uneasy bringing your own family

@@ -269,7 +269,7 @@ With these models, the proposal's thresholds called a sky "Excellent" after the 
 
 The words describe the place, so they leave the Moon out. On a night when moonlight leaves half the stars or fewer, the plan says "Moonlight may interfere" and gives no darkness reason. The factor used for ranking includes the Moon.
 
-Darkness differences are small at the dark end: a sky at the brighter edge of level 1 scores about 0.96, and one at the brighter edge of level 2 about 0.82. A Milky Way seen on a visit (`skySeen`) is still the better evidence.
+Darkness differences are small at the dark end: a sky at the brighter edge of level 1 scores about 0.96, and one at the brighter edge of level 2 about 0.82. A Milky Way seen on a visit (`skySeen`) is still the better evidence. Globe at Night observers near Bengaluru saw about 2.3 magnitudes fewer stars than this model predicts: see [reports/darkness-comparison.md](reports/darkness-comparison.md).
 
 ### Choices the proposal left open
 

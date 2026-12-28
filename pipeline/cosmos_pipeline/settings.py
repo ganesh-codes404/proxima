@@ -1,5 +1,7 @@
 """Region settings, read from pipeline/regions/<id>.toml, and the folders the pipeline uses."""
 
+import json
+import re
 import tomllib
 from dataclasses import dataclass
 from pathlib import Path
@@ -161,4 +163,24 @@ def lead(raw: dict) -> Lead:
     found = Lead(**{"osm": None, **raw})
     if found.found not in FOUND or found.kind not in KINDS:
         raise ValueError(f"{found.id}: found must be one of {FOUND}, and kind one of {KINDS}")
+    return found
+
+
+PUBLISHED = PIPELINE / "regions" / "published.json"
+ID = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+
+
+def published(region_id: str, path: Path = PUBLISHED) -> dict[str, tuple[float, float]]:
+    """Where each published destination in the region is, from the list `npm run published-places` makes from the records.
+
+    Only these get darkness, a horizon and trips in the region's data (decision D7). Drafts are never listed.
+    """
+    found = {}
+    for key, place in json.loads(path.read_text())["places"].items():
+        lat, lon = place["lat"], place["lon"]
+        if not ID.match(key) or not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in (lat, lon)) \
+                or not (-90 <= lat <= 90 and -180 <= lon <= 180):
+            raise ValueError(f"{path.name}: {key} needs an id of lowercase words and a position")
+        if place["region"] == region_id:
+            found[key] = (lat, lon)
     return found

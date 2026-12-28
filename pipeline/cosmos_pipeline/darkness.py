@@ -19,7 +19,7 @@ from rasterio.windows import Window
 from . import nightlights, overlay
 from .osm import USER_AGENT
 from .provenance import Ledger, sha256_file, write_json
-from .settings import CACHE, Region
+from .settings import CACHE, Region, published
 
 ATLAS_URL = "https://datapub.gfz-potsdam.de/download/10.5880.GFZ.1.4.2016.001/World_Atlas_2015.zip"
 ATLAS_DOI = "https://doi.org/10.5880/GFZ.1.4.2016.001"
@@ -138,12 +138,9 @@ def make_darkness(region: Region, pbf: Path, ledger: Ledger) -> None:
     atlas = Atlas(tif)
     try:
         leads = lead_positions(region, pbf)
-        destinations: dict[str, tuple[float, float]] = {}  # none confirmed in Bengaluru yet: decision D7
+        destinations = published(region.id)  # only published destinations reach the app's data: decision D7
         places = {**leads, **destinations}
-        darkness = {key: darkness_at(atlas, *at) for key, at in places.items()}
-        change, change_note = nightlights.change_for(region, places, ledger)
-        for key in darkness:
-            darkness[key]["change"] = change.get(key)
+        darkness, change, change_note = darkness_of(atlas, region, places, ledger)
 
         pmtiles = region.content / "darkness.pmtiles"
         overlay.build(atlas, box, region, pmtiles, ledger)
@@ -183,6 +180,30 @@ def make_darkness(region: Region, pbf: Path, ledger: Ledger) -> None:
     ledger.output(path)
     ledger.command("darkness", f"uv run python -m cosmos_pipeline {region.id} darkness",
                    f"run on {date.today().isoformat()}; atlas cells read with rasterio {rasterio.__version__} (GDAL {rasterio.__gdal_version__})")
+
+
+def darkness_of(atlas: Atlas, region: Region, places: dict[str, tuple[float, float]], ledger: Ledger) -> tuple[dict, dict, str]:
+    """The atlas value and the change since 2014 at each place."""
+    darkness = {key: darkness_at(atlas, *at) for key, at in places.items()}
+    change, change_note = nightlights.change_for(region, places, ledger)
+    for key in darkness:
+        darkness[key]["change"] = change.get(key)
+    return darkness, change, change_note
+
+
+def update_destinations(region: Region, ledger: Ledger) -> None:
+    """Darkness for the published destinations only, leaving the overlay and the leads as they are."""
+    path = region.content / "darkness.json"
+    data = json.loads(path.read_text())
+    places = published(region.id)
+    atlas = Atlas(fetch_atlas(ledger))
+    try:
+        darkness, change, _ = darkness_of(atlas, region, places, ledger) if places else ({}, {}, "")
+    finally:
+        atlas.close()
+    layers = list(data["layers"])
+    write_json(path, {**data, **ledger.header(*layers), "destinations": darkness})
+    ledger.output(path)
 
 
 def change_method(region: Region) -> str:

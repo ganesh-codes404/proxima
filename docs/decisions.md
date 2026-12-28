@@ -2,6 +2,22 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, planner: Phase 9
+
+**No destination was published.** Publishing needs calls or visits and a second reviewer (docs/place-checks.md). This phase built everything around them, so the first checked place becomes plannable with four commands. See the [Phase 9 report](reports/first-destinations.md).
+
+**The pipeline learns of published destinations from `pipeline/regions/published.json`,** made from the records by `npm run published-places`. It cannot read the records, which hold drafts. Two tests guard both ways: the region's data holds nothing for a destination that is not published, so no draft's position reaches the app, and every published destination has darkness, a horizon and a trip from every starting neighbourhood.
+
+**Each trip is routed on its own**, with Valhalla's `/route`, not taken from the matrix, so it comes with its path. The path is simplified to within 0.0005° (about 55 m, under a pixel where the app frames it) and stored with precision 5. In a trial to the ten leads, 2,080 trips took 22 seconds, their times matched the matrix (middle difference 0 minutes, the middle half within a minute), and the ten places would add about 70 KB to each group's file, now about 135 KB.
+
+**Warnings skip the first 3 km of a trip,** the person's own neighbourhood: in the trial, starting points inside gated layouts were otherwise warned of "a road the map marks private". Tracks and unpaved stretches need 0.5 km to count. Closures count along the whole trip. A closed road with no name or number is described ("an expressway slip road"), and an unnamed slip road closed at the same hours as a named road on the trip is folded into it.
+
+**Long trips are read back in pieces under 190 km.** Valhalla's `trace_attributes` refuses paths over 200 km. Raising that limit would change Valhalla's settings file and so rebuild every routing tile, which the limit does not affect.
+
+**Globe at Night is used to test the darkness model,** under CC BY 4.0, from its yearly files. Most Indian rows give universal time 5½ hours the wrong way, so it is worked out from local time. Positions given to fewer than 2 decimal places are dropped, as are impossible meter readings. The research file keeps positions to about 1 km and no comments. Observations count by place. The result, about 2.3 magnitudes fewer stars than the model predicts, changes no rule: see [the comparison](reports/darkness-comparison.md).
+
+**A visitor's Milky Way is set against the atlas level:** clear at levels 1 and 2, faint at 3, not seen from 4.
+
 ## December 2026, planner: Phase 8
 
 **Places is now Plan, at `/plan` and `/plan/<id>`.** A region with starting neighbourhoods gets the planner. A region without them, Hyderabad for now, keeps the old list of places on the same screen, and its places' pages say trip plans need starting neighbourhoods first.

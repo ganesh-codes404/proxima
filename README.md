@@ -12,6 +12,7 @@ You need Node 22.17 or newer.
 npm install
 npm run dev       # the site on http://localhost:5173, plus the weather service. Shows draft places,
                   # and /dev/plan previews Plan with invented places
+npm run place-status   # what each destination still needs before it may be published
 npm test          # all tests, offline
 npm run check     # type checks
 npm run build     # static site in build/, refused if a draft place is in it
@@ -25,6 +26,8 @@ npm run pipeline-test                                   # its tests, offline, in
 colima start                                            # then, to make the data again:
 cd pipeline && uv run python -m cosmos_pipeline bengaluru all
 ```
+
+After publishing a destination, `npm run published-places`, then the pipeline's `destinations` step, give it darkness, a horizon and trips: see [docs/place-checks.md](docs/place-checks.md). The `skycheck` step and `npm run darkness-check` set the darkness model against Globe at Night observations: see [the comparison](docs/reports/darkness-comparison.md).
 
 ## Put it on an iPhone
 
@@ -57,9 +60,9 @@ Both the site and the app's drawings run entirely on your device. Two things go 
 | `src/lib/learn` | The five questions and the frame around each answer |
 | `src/lib/tonight` | What to look for, and everything the screen says |
 | `src/lib/ui` | The sky panel, time slider, town picker, and the Plan screen's parts |
-| `src/lib/destinations` | Rules that decide whether a destination may be shown, and the check that keeps unpublished ones and leads out of the build |
+| `src/lib/destinations` | Rules that decide whether a destination may be shown, what one still needs before publishing, and the check that keeps unpublished ones and leads out of the build |
 | `src/lib/regions` | Stargazing regions: the rules each must pass, which region a town or position uses, and reading their travel files |
-| `src/lib/planner` | The trip planner: darkness, weather, travel, horizon and events for each place and night, ranked with ranges, with an itinerary in plain words. Pure functions, shown by the Plan screen. See [PLANNING_ENGINE.md](docs/PLANNING_ENGINE.md) |
+| `src/lib/planner` | The trip planner: darkness, weather, travel, horizon and events for each place and night, ranked with ranges, with an itinerary in plain words. Pure functions, shown by the Plan screen, and the comparison of its darkness model with what people saw. See [PLANNING_ENGINE.md](docs/PLANNING_ENGINE.md) |
 | `src/lib/plan` | The Plan screen's choices (kept in the address after the # sign), its words, the live-traffic links and how its data is gathered for the planner |
 | `src/lib/places` | What a place's page says about a destination, and how near it is |
 | `src/lib/map` | The map's area, style, provider and town light |

@@ -1,0 +1,1032 @@
+{
+	"about": "Made by scripts/darkness-check.mjs. Differences are observed minus expected: positive means darker than the model says. Never read by the app.",
+	"region": "bengaluru",
+	"globeAtNight": {
+		"source": "research/generated/bengaluru/globe-at-night.json",
+		"observations": 837,
+		"leftOut": {
+			"twilight": 12,
+			"moon-up": 36
+		},
+		"fit": 789,
+		"places": 57,
+		"meter": {
+			"places": 5,
+			"middle": -1.0397748780994682,
+			"low": -2.130231988955831,
+			"high": -0.6746990471471044
+		},
+		"chart": {
+			"places": 32,
+			"middle": -2.3393218960023767,
+			"low": -3.325730529757461,
+			"high": -1.5205563730729774
+		},
+		"chartsBeyondModel": 35,
+		"meterBefore2016": {
+			"places": 3,
+			"middle": -1.0397748780994682,
+			"low": -2.203116727594649,
+			"high": -0.8572369626232863
+		},
+		"meterAfter2015": {
+			"places": 1,
+			"middle": -2.130231988955831,
+			"low": -2.130231988955831,
+			"high": -2.130231988955831
+		},
+		"bands": [
+			{
+				"band": 1,
+				"meter": null,
+				"chart": {
+					"places": 1,
+					"middle": -4.22012365632166,
+					"low": -4.22012365632166,
+					"high": -4.22012365632166
+				}
+			},
+			{
+				"band": 2,
+				"meter": null,
+				"chart": {
+					"places": 2,
+					"middle": -2.5929908119844822,
+					"low": -3.846167677346055,
+					"high": -1.3398139466229093
+				}
+			},
+			{
+				"band": 3,
+				"meter": {
+					"places": 1,
+					"middle": -0.6746990471471044,
+					"low": -0.6746990471471044,
+					"high": -0.6746990471471044
+				},
+				"chart": {
+					"places": 9,
+					"middle": -1.8232536621181987,
+					"low": -2.689733304498178,
+					"high": -1.7926212355999152
+				}
+			},
+			{
+				"band": 4,
+				"meter": {
+					"places": 1,
+					"middle": -2.130231988955831,
+					"low": -2.130231988955831,
+					"high": -2.130231988955831
+				},
+				"chart": {
+					"places": 20,
+					"middle": -2.3393218960023767,
+					"low": -3.575784626475924,
+					"high": -1.3857187958914845
+				}
+			},
+			{
+				"band": 5,
+				"meter": {
+					"places": 3,
+					"middle": -1.0397748780994682,
+					"low": -2.203116727594649,
+					"high": -0.5278029486921163
+				},
+				"chart": null
+			}
+		],
+		"byPlace": [
+			{
+				"lat": 14.51,
+				"lon": 79.27,
+				"atlas": 0.009521,
+				"band": 1,
+				"observations": 1,
+				"years": [
+					2020
+				],
+				"meter": null,
+				"chart": {
+					"observed": 2,
+					"expected": 6.22012365632166,
+					"difference": -4.22012365632166,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 11.13,
+				"lon": 78.66,
+				"atlas": 0.06719,
+				"band": 2,
+				"observations": 1,
+				"years": [
+					2025
+				],
+				"meter": null,
+				"chart": {
+					"observed": 1,
+					"expected": 6.099344542707628,
+					"difference": -5.099344542707628,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.43,
+				"lon": 79.63,
+				"atlas": 0.0743,
+				"band": 2,
+				"observations": 1,
+				"years": [
+					2010
+				],
+				"meter": null,
+				"chart": {
+					"observed": 6,
+					"expected": 6.086637081261337,
+					"difference": -0.08663708126133685,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 11.48,
+				"lon": 77.18,
+				"atlas": 0.09088,
+				"band": 3,
+				"observations": 1,
+				"years": [
+					2018
+				],
+				"meter": null,
+				"chart": {
+					"observed": 3,
+					"expected": 6.058460545507326,
+					"difference": -3.0584605455073257,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.8,
+				"lon": 79.58,
+				"atlas": 0.1122,
+				"band": 3,
+				"observations": 2,
+				"years": [
+					2015
+				],
+				"meter": {
+					"observed": 20.785,
+					"expected": 21.459699047147105,
+					"difference": -0.6746990471471044,
+					"count": 2
+				},
+				"chart": {
+					"observed": 6,
+					"expected": 6.0248936981108505,
+					"difference": -0.024893698110850515,
+					"count": 2
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 11.4,
+				"lon": 76.7,
+				"atlas": 0.1267,
+				"band": 3,
+				"observations": 1,
+				"years": [
+					2013
+				],
+				"meter": null,
+				"chart": {
+					"observed": 3,
+					"expected": 6.003568046001381,
+					"difference": -3.003568046001381,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.87,
+				"lon": 79.65,
+				"atlas": 0.2865,
+				"band": 3,
+				"observations": 1,
+				"years": [
+					2009
+				],
+				"meter": null,
+				"chart": {
+					"observed": 4,
+					"expected": 5.823253662118199,
+					"difference": -1.8232536621181987,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.53,
+				"lon": 80.16,
+				"atlas": 0.3064,
+				"band": 3,
+				"observations": 1,
+				"years": [
+					2009
+				],
+				"meter": null,
+				"chart": {
+					"observed": 4,
+					"expected": 5.805728559474405,
+					"difference": -1.8057285594744048,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 13.36,
+				"lon": 80.08,
+				"atlas": 0.3219,
+				"band": 3,
+				"observations": 3,
+				"years": [
+					2024
+				],
+				"meter": null,
+				"chart": {
+					"observed": 4,
+					"expected": 5.792621235599915,
+					"difference": -1.7926212355999152,
+					"count": 3
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 11.68,
+				"lon": 78.04,
+				"atlas": 0.4646,
+				"band": 3,
+				"observations": 1,
+				"years": [
+					2025
+				],
+				"meter": null,
+				"chart": {
+					"observed": 3,
+					"expected": 5.689733304498178,
+					"difference": -2.689733304498178,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 11.67,
+				"lon": 78.05,
+				"atlas": 0.4788,
+				"band": 3,
+				"observations": 1,
+				"years": [
+					2025
+				],
+				"meter": null,
+				"chart": {
+					"observed": 3,
+					"expected": 5.680917157621417,
+					"difference": -2.6809171576214172,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 11.65,
+				"lon": 78.07,
+				"atlas": 0.5901,
+				"band": 3,
+				"observations": 1,
+				"years": [
+					2009
+				],
+				"meter": null,
+				"chart": {
+					"observed": 4,
+					"expected": 5.618455319308807,
+					"difference": -1.618455319308807,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 11.1,
+				"lon": 77.38,
+				"atlas": 0.7437,
+				"band": 4,
+				"observations": 1,
+				"years": [
+					2010
+				],
+				"meter": null,
+				"chart": {
+					"observed": 4,
+					"expected": 5.547275296845787,
+					"difference": -1.547275296845787,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.83,
+				"lon": 77.78,
+				"atlas": 0.7492,
+				"band": 4,
+				"observations": 1,
+				"years": [
+					2024
+				],
+				"meter": null,
+				"chart": {
+					"observed": 2,
+					"expected": 5.544981639964544,
+					"difference": -3.5449816399645444,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.87,
+				"lon": 80.09,
+				"atlas": 0.9582,
+				"band": 4,
+				"observations": 1,
+				"years": [
+					2023
+				],
+				"meter": null,
+				"chart": {
+					"observed": 1,
+					"expected": 5.4677805915843205,
+					"difference": -4.4677805915843205,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.9,
+				"lon": 80.06,
+				"atlas": 1.045,
+				"band": 4,
+				"observations": 476,
+				"years": [
+					2013
+				],
+				"meter": null,
+				"chart": {
+					"observed": 4,
+					"expected": 5.440399601754549,
+					"difference": -1.4403996017545486,
+					"count": 476
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 11.01,
+				"lon": 77.02,
+				"atlas": 1.29,
+				"band": 4,
+				"observations": 1,
+				"years": [
+					2015
+				],
+				"meter": null,
+				"chart": {
+					"observed": 5,
+					"expected": 5.373889561550707,
+					"difference": -0.3738895615507074,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.9,
+				"lon": 80.11,
+				"atlas": 1.401,
+				"band": 4,
+				"observations": 240,
+				"years": [
+					2011
+				],
+				"meter": null,
+				"chart": {
+					"observed": 3,
+					"expected": 5.347921550203104,
+					"difference": -2.347921550203104,
+					"count": 240
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 13.11,
+				"lon": 80.09,
+				"atlas": 1.48,
+				"band": 4,
+				"observations": 1,
+				"years": [
+					2012
+				],
+				"meter": null,
+				"chart": {
+					"observed": 3,
+					"expected": 5.3307222418016496,
+					"difference": -2.3307222418016496,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 11.01,
+				"lon": 76.96,
+				"atlas": 1.558,
+				"band": 4,
+				"observations": 1,
+				"years": [
+					2012
+				],
+				"meter": null,
+				"chart": {
+					"observed": 3,
+					"expected": 5.314671571137746,
+					"difference": -2.3146715711377457,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.92,
+				"lon": 80.12,
+				"atlas": 1.687,
+				"band": 4,
+				"observations": 3,
+				"years": [
+					2013
+				],
+				"meter": null,
+				"chart": {
+					"observed": 6,
+					"expected": 5.2899329029349484,
+					"difference": 0.7100670970650516,
+					"count": 3
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.3,
+				"lon": 76.63,
+				"atlas": 1.694,
+				"band": 4,
+				"observations": 1,
+				"years": [
+					2011
+				],
+				"meter": null,
+				"chart": {
+					"observed": 5,
+					"expected": 5.288649679444656,
+					"difference": -0.2886496794446556,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.32,
+				"lon": 76.65,
+				"atlas": 1.904,
+				"band": 4,
+				"observations": 1,
+				"years": [
+					2012
+				],
+				"meter": null,
+				"chart": {
+					"observed": 2,
+					"expected": 5.2526468263551,
+					"difference": -3.2526468263551003,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.93,
+				"lon": 80.19,
+				"atlas": 2.108,
+				"band": 4,
+				"observations": 1,
+				"years": [
+					2023
+				],
+				"meter": null,
+				"chart": {
+					"observed": 4,
+					"expected": 5.221676378302292,
+					"difference": -1.2216763783022921,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.94,
+				"lon": 80.17,
+				"atlas": 2.1165000000000003,
+				"band": 4,
+				"observations": 2,
+				"years": [
+					2023
+				],
+				"meter": null,
+				"chart": {
+					"observed": 0.5,
+					"expected": 5.220460262642684,
+					"difference": -4.720460262642684,
+					"count": 2
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.94,
+				"lon": 80.18,
+				"atlas": 2.138,
+				"band": 4,
+				"observations": 1,
+				"years": [
+					2023
+				],
+				"meter": null,
+				"chart": {
+					"observed": 0,
+					"expected": 5.217408843953675,
+					"difference": -5.217408843953675,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.94,
+				"lon": 80.19,
+				"atlas": 2.153,
+				"band": 4,
+				"observations": 1,
+				"years": [
+					2023
+				],
+				"meter": null,
+				"chart": {
+					"observed": 2,
+					"expected": 5.215300576852386,
+					"difference": -3.2153005768523863,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.95,
+				"lon": 80.19,
+				"atlas": 2.272,
+				"band": 4,
+				"observations": 1,
+				"years": [
+					2023
+				],
+				"meter": {
+					"observed": 17,
+					"expected": 19.13023198895583,
+					"difference": -2.130231988955831,
+					"count": 1
+				},
+				"chart": {
+					"observed": 3,
+					"expected": 5.199148697578218,
+					"difference": -2.1991486975782184,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.86,
+				"lon": 77.52,
+				"atlas": 2.333,
+				"band": 4,
+				"observations": 1,
+				"years": [
+					2015
+				],
+				"meter": null,
+				"chart": {
+					"observed": 4,
+					"expected": 5.1912423506171805,
+					"difference": -1.1912423506171805,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.96,
+				"lon": 80.19,
+				"atlas": 2.5220000000000002,
+				"band": 4,
+				"observations": 2,
+				"years": [
+					2023
+				],
+				"meter": null,
+				"chart": {
+					"observed": 1.5,
+					"expected": 5.168193586010062,
+					"difference": -3.6681935860100623,
+					"count": 2
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.96,
+				"lon": 80.2,
+				"atlas": 2.631,
+				"band": 4,
+				"observations": 1,
+				"years": [
+					2023
+				],
+				"meter": null,
+				"chart": {
+					"observed": 2,
+					"expected": 5.155804832321726,
+					"difference": -3.155804832321726,
+					"count": 1
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 13.03,
+				"lon": 80.16,
+				"atlas": 2.77,
+				"band": 4,
+				"observations": 2,
+				"years": [
+					2024
+				],
+				"meter": null,
+				"chart": {
+					"observed": 1,
+					"expected": 5.140863223805157,
+					"difference": -4.140863223805157,
+					"count": 2
+				},
+				"chartsBeyondModel": 0
+			},
+			{
+				"lat": 12.99,
+				"lon": 80.2,
+				"atlas": 2.968,
+				"band": 4,
+				"observations": 4,
+				"years": [
+					2019
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 4
+			},
+			{
+				"lat": 13.09,
+				"lon": 80.18,
+				"atlas": 3.235,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2009
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 13,
+				"lon": 77.72,
+				"atlas": 3.261,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2024
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 13.08,
+				"lon": 77.61,
+				"atlas": 3.507,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2014
+				],
+				"meter": {
+					"observed": 15.32,
+					"expected": 18.68645857708983,
+					"difference": -3.36645857708983,
+					"count": 1
+				},
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 13.07,
+				"lon": 77.51,
+				"atlas": 3.564,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2015
+				],
+				"meter": {
+					"observed": 17.63,
+					"expected": 18.669774878099467,
+					"difference": -1.0397748780994682,
+					"count": 1
+				},
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 13.02,
+				"lon": 77.7,
+				"atlas": 3.731,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2024
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 12.87,
+				"lon": 77.61,
+				"atlas": 3.828,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2013
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 13.03,
+				"lon": 77.67,
+				"atlas": 4.191,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2013
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 12.98,
+				"lon": 77.67,
+				"atlas": 4.492,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2009
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 13.01,
+				"lon": 77.5,
+				"atlas": 4.514,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2009
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 12.9,
+				"lon": 77.63,
+				"atlas": 4.635,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2011
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 13,
+				"lon": 77.66,
+				"atlas": 4.703,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2011
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 12.91,
+				"lon": 77.63,
+				"atlas": 4.745,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2023
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 12.93,
+				"lon": 77.62,
+				"atlas": 4.853,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2007
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 12.91,
+				"lon": 77.61,
+				"atlas": 4.918,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2016
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 13.03,
+				"lon": 77.58,
+				"atlas": 5.053,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2008
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 12.97,
+				"lon": 77.6,
+				"atlas": 5.199,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2009
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 12.97,
+				"lon": 77.59,
+				"atlas": 5.199,
+				"band": 5,
+				"observations": 3,
+				"years": [
+					2010,
+					2013,
+					2024
+				],
+				"meter": {
+					"observed": 18.26,
+					"expected": 18.275831019284766,
+					"difference": -0.01583101928476438,
+					"count": 1
+				},
+				"chart": null,
+				"chartsBeyondModel": 3
+			},
+			{
+				"lat": 13.02,
+				"lon": 77.56,
+				"atlas": 5.232,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2013
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 12.92,
+				"lon": 77.6,
+				"atlas": 5.247,
+				"band": 5,
+				"observations": 2,
+				"years": [
+					2014
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 2
+			},
+			{
+				"lat": 13.01,
+				"lon": 77.63,
+				"atlas": 5.279,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2023
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 13.01,
+				"lon": 77.62,
+				"atlas": 5.366,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2012
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 12.94,
+				"lon": 77.57,
+				"atlas": 5.622,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2017
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			},
+			{
+				"lat": 12.97,
+				"lon": 77.58,
+				"atlas": 5.634,
+				"band": 5,
+				"observations": 5,
+				"years": [
+					2006
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 5
+			},
+			{
+				"lat": 12.95,
+				"lon": 77.57,
+				"atlas": 5.644,
+				"band": 5,
+				"observations": 1,
+				"years": [
+					2011
+				],
+				"meter": null,
+				"chart": null,
+				"chartsBeyondModel": 1
+			}
+		]
+	},
+	"visits": []
+}

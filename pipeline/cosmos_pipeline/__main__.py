@@ -9,6 +9,11 @@
     uv run python -m cosmos_pipeline bengaluru horizon    # Copernicus elevation, and the horizon all round each place
     uv run python -m cosmos_pipeline bengaluru leads      # the protected-area screen, map candidates and the review sheet
     uv run python -m cosmos_pipeline bengaluru all
+    uv run python -m cosmos_pipeline bengaluru destinations  # after publishing: darkness, horizon and trips for published destinations only
+    uv run python -m cosmos_pipeline bengaluru skycheck   # Globe at Night observations in the map area, with the atlas at each
+
+The travel, darkness and horizon steps also cover published destinations, from pipeline/regions/published.json
+(`npm run published-places`). The destinations step refreshes only those, without rebuilding the rest.
 
 Needs Colima running (`colima start`) for origins, travel and closures.
 The darkness step needs the `pmtiles` tool, and a NASA Earthdata token for the change since 2014 (see darkness.py).
@@ -16,18 +21,20 @@ The horizon step downloads the Copernicus elevation tiles it needs, about 40 MB 
 The leads step reads what travel, darkness and horizon wrote, so it runs after them.
 """
 
+import json
 import sys
 
 from . import osm, valhalla
 from .provenance import Ledger
-from .settings import load
+from .settings import load, published
 
 STEPS = ("tiles", "origins", "travel", "closures", "darkness", "horizon", "leads")
-NEEDS_ROUTER = ("origins", "travel", "closures")
+EXTRA = ("destinations", "skycheck")  # not part of "all": the steps above already cover published destinations
+NEEDS_ROUTER = ("origins", "travel", "closures", "destinations")
 
 
 def main(argv: list[str]) -> None:
-    if len(argv) != 2 or argv[1] not in (*STEPS, "all"):
+    if len(argv) != 2 or argv[1] not in (*STEPS, *EXTRA, "all"):
         sys.exit(__doc__)
     region = load(argv[0])
     ledger = Ledger(region.content / "provenance.json")
@@ -49,8 +56,25 @@ def main(argv: list[str]) -> None:
                     travel.make_travel(region, pbf, client, ledger)
                 elif step == "closures":
                     closures.report(region, pbf, client, ledger)
+                elif step == "destinations":
+                    from . import trips  # noqa: PLC0415
+
+                    origins = json.loads((region.content / "region.json").read_text())["origins"]
+                    trips.write_trips(region.content / "travel", trips.destination_trips(region, pbf, client, origins, published(region.id)), ledger)
         finally:
             valhalla.stop()
+    if "destinations" in steps:
+        from . import darkness, terrain  # noqa: PLC0415
+
+        darkness.update_destinations(region, ledger)
+        terrain.update_destinations(region, ledger)
+        ledger.command("destinations", f"uv run python -m cosmos_pipeline {region.id} destinations",
+                       "for each destination in pipeline/regions/published.json: Valhalla /route and /trace_attributes from every starting point, "
+                       "the atlas and night lights at the place, and its horizon")
+    if "skycheck" in steps:
+        from . import skycheck  # noqa: PLC0415
+
+        skycheck.make_skycheck(region, ledger)
     if "darkness" in steps:
         from . import darkness  # noqa: PLC0415
 

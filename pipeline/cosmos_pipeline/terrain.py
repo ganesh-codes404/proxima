@@ -25,7 +25,7 @@ from rasterio.windows import Window
 from .horizon import EARTH_RADIUS, Grid, Profile, profile, tenths
 from .osm import USER_AGENT
 from .provenance import Ledger, sha256_file, write_json
-from .settings import CACHE, Horizon, Region
+from .settings import CACHE, Horizon, Region, published
 
 BUCKET = "https://copernicus-dem-30m.s3.amazonaws.com"
 REGISTRY = "https://registry.opendata.aws/copernicus-dem/"
@@ -277,13 +277,28 @@ def method(setting: Horizon) -> str:
             f"count in part.")
 
 
+def update_destinations(region: Region, ledger: Ledger) -> None:
+    """Horizons for the published destinations only, leaving the leads as they are."""
+    path = region.content / "horizon.json"
+    data = json.loads(path.read_text())
+    places = published(region.id)
+    found = {}
+    if places:
+        setting = region.horizon
+        terrain = Copernicus(fetch_tile_list(), highest=setting.highest_m)
+        found = {key: entry(profile(at, terrain, setting)) for key, at in places.items()}
+        terrain.record(ledger)
+    write_json(path, {**data, **ledger.header(*data["layers"]), "destinations": found})
+    ledger.output(path)
+
+
 def make_horizon(region: Region, pbf: Path, ledger: Ledger) -> None:
     from .travel import lead_positions  # noqa: PLC0415
 
     setting = region.horizon
     terrain = Copernicus(fetch_tile_list(), highest=setting.highest_m)
     leads = lead_positions(region, pbf)
-    destinations: dict[str, tuple[float, float]] = {}  # none confirmed in Bengaluru yet: decision D7
+    destinations = published(region.id)  # only published destinations reach the app's data: decision D7
     places = {**leads, **destinations}
     found = {key: profile(at, terrain, setting) for key, at in places.items()}
     terrain.record(ledger)

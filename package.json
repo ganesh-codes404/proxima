@@ -24,6 +24,9 @@
     "sky-art": "node scripts/build-sky-art.mjs",
     "star-counts": "node scripts/build-star-counts.mjs",
     "weather-points": "node scripts/build-weather-points.mjs",
+    "published-places": "node scripts/build-published-places.mjs",
+    "place-status": "node scripts/place-status.mjs",
+    "darkness-check": "node scripts/darkness-check.mjs",
     "fixtures": "node scripts/fetch-jpl.mjs",
     "pipeline-test": "cd pipeline && uv run pytest"
   },
