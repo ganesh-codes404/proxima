@@ -2,9 +2,8 @@
 
 The method, from docs/CITY_INTELLIGENCE.md section 3:
 
-1. The built-up area is land OpenStreetMap marks as homes, offices, shops or industry, with
-   patches joined where they lie close together. Only the part that contains the city's point is kept,
-   so nearby towns stay out.
+1. The city is the urban centre that holds the city's point, from the Global Human Settlement Layer
+   (settlement.py). Nearby towns are urban centres of their own, so they stay out.
 2. Every named place tagged suburb, quarter or neighbourhood inside it is a candidate, and so is
    every village or hamlet the city has grown around.
 3. Each candidate is moved to the nearest road a car can use. Valhalla does this, outside this module.
@@ -34,19 +33,6 @@ class Candidate:
     place: str  # one of PLACE_ORDER
     at: tuple[float, float]  # (lat, lon)
     known: bool = False  # has a Wikidata or Wikipedia link in OpenStreetMap, a sign that people know the name
-
-
-def built_up_area(patches: list[Geometry], inside: tuple[float, float], join_km: float) -> Geometry:
-    """Join patches of built-up land (in flat kilometres) and keep the piece that contains `inside`."""
-    if not patches:
-        raise ValueError("No built-up land was found")
-    joined = unary_union(patches).buffer(join_km, quad_segs=4)
-    pieces = list(joined.geoms) if isinstance(joined, MultiPolygon) else [joined]
-    city = next((piece for piece in pieces if piece.contains(Point(inside))), None)
-    if city is None:
-        raise ValueError("The city's point is not inside any built-up land")
-    # Undo the widening. Gaps narrower than twice the joining distance stay filled.
-    return city.buffer(-join_km, quad_segs=4)
 
 
 def in_order(candidates: list[Candidate], centre: tuple[float, float]) -> list[Candidate]:

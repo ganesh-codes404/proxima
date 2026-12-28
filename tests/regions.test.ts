@@ -4,8 +4,13 @@ import { DEFAULT_ZONES, regions } from '#content/regions.ts';
 import type { Origin, Region } from '#lib/core/contracts.ts';
 import { REGION } from '#lib/map/region.ts';
 import { homeRegion, regionById, regionProblems } from '#lib/regions/regions.ts';
-import generated from '../src/content/regions/bengaluru/region.json' with { type: 'json' };
-import provenance from '../src/content/regions/bengaluru/provenance.json' with { type: 'json' };
+
+type Made = { mapBox: unknown; origins: unknown[]; data: { layer: string }[] };
+type Provenance = { layers: Record<string, Record<string, string>> };
+/** What the pipeline wrote for each region, found by folder, so a region it has not run for is noticed. */
+const made = import.meta.glob<Made>('../src/content/regions/*/region.json', { import: 'default', eager: true });
+const provenances = import.meta.glob<Provenance>('../src/content/regions/*/provenance.json', { import: 'default', eager: true });
+const madeFor = (id: string) => made[`../src/content/regions/${id}/region.json`]!;
 
 const today = new Date('2026-12-27T12:00:00Z');
 
@@ -31,23 +36,28 @@ describe('the real regions', () => {
 		expect(new Set(regions.map(({ id }) => id)).size).toBe(regions.length);
 	});
 
-	test("Bengaluru's map area and starting points come from the pipeline, and its point from the city", () => {
-		const bengaluru = regionById('bengaluru');
-		expect(bengaluru.reference).toEqual(cities.find(({ id }) => id === 'bengaluru')!.at);
-		expect(bengaluru.mapBox).toEqual(generated.mapBox);
-		expect(bengaluru.origins.length).toBeGreaterThan(50);
-		expect(bengaluru.data.map(({ layer }) => layer)).toEqual(['roads', 'routing', 'speed-limits']);
-	});
-
-	test("every region's data versions repeat its provenance file exactly", () => {
-		for (const { layer, ...version } of regionById('bengaluru').data) {
-			const recorded = provenance.layers[layer as keyof typeof provenance.layers];
-			expect(version, layer).toEqual({ source: recorded.source, url: recorded.url, version: recorded.version, retrieved: recorded.retrieved, licence: recorded.licence, checksum: recorded.checksum });
+	test("every region's map area, starting points and data come from the pipeline, and its point from the city", () => {
+		expect(Object.keys(made).map((path) => path.split('/').at(-2)).toSorted()).toEqual(regions.map(({ id }) => id).toSorted());
+		for (const region of regions) {
+			expect(region.reference).toEqual(cities.find(({ id }) => id === region.id)!.at);
+			expect([region.mapBox, region.origins, region.data]).toEqual([madeFor(region.id).mapBox, madeFor(region.id).origins, madeFor(region.id).data]);
+			expect(region.origins.length, region.id).toBeGreaterThan(50);
+			expect(region.data.map(({ layer }) => layer)).toEqual(['roads', 'routing', 'speed-limits', 'settlement']);
 		}
 	});
 
-	test("Hyderabad keeps the map area the Places screen already shows", () => {
-		expect(regionById('hyderabad').mapBox).toEqual(REGION);
+	test("every region's data versions repeat its provenance file exactly", () => {
+		for (const region of regions) {
+			const { layers } = provenances[`../src/content/regions/${region.id}/provenance.json`]!;
+			for (const { layer, ...version } of region.data) {
+				const recorded = layers[layer]!;
+				expect(version, `${region.id} ${layer}`).toEqual({ source: recorded.source, url: recorded.url, version: recorded.version, retrieved: recorded.retrieved, licence: recorded.licence, checksum: recorded.checksum });
+			}
+		}
+	});
+
+	test("the place list's map keeps the area its glow picture was drawn for", () => {
+		expect(REGION).toEqual({ west: 75.5, south: 15, east: 81.5, north: 20.5 });
 	});
 
 	test('every region uses its city name and point, so there is one source for them', () => {

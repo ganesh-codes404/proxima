@@ -213,7 +213,6 @@ def write(sheet: Path, region: Region, leads: list[dict], candidates: list[dict]
     if unknown:
         raise RuntimeError(f"{sheet.name} has answers for {', '.join(unknown)}, which are no longer leads. Move them by hand first.")
     origins = reach.origins
-    city = region.id.title()
     stays = [c for c in candidates if c["tag"] not in ("viewpoint", "peak")]
     viewpoints = [c for c in candidates if c["tag"] == "viewpoint"]
     peaks = [c for c in candidates if c["tag"] == "peak"]

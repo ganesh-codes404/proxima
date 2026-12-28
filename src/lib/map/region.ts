@@ -1,4 +1,3 @@
-import { regions } from '#content/regions.ts';
 import type { BoundingBox, GeoPoint } from '../core/contracts.ts';
 
 /**
@@ -17,7 +16,11 @@ export const boxContains = ({ west, south, east, north }: BoundingBox, { lat, lo
 export const boxInside = (inner: BoundingBox, outer: BoundingBox) =>
 	inner.west >= outer.west && inner.east <= outer.east && inner.south >= outer.south && inner.north <= outer.north;
 
-/** What the place list's map shows: Hyderabad's region, which has places but no starting neighbourhoods yet. The Plan map uses each region's own box. */
-export const REGION: BoundingBox = regions.find(({ id }) => id === 'hyderabad')!.mapBox!;
+/**
+ * What the place list's map shows, and the area of its pre-made glow picture (scripts/build-sky-glow.mjs): the box
+ * Hyderabad's places were first shown in, in December 2026. Fixed, because the picture is drawn for exactly this box.
+ * The Plan map uses each region's own box, from the pipeline.
+ */
+export const REGION: BoundingBox = { west: 75.5, south: 15, east: 81.5, north: 20.5 };
 
 export const inRegion = (point: GeoPoint) => boxContains(REGION, point);

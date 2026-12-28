@@ -113,9 +113,13 @@
 		{:else}
 			<h1>No checked places near {home?.name ?? townName} yet</h1>
 			<p class="lead">We only list a place once someone has confirmed that you can be there at night, and a second person has read the proof.</p>
-			{#each elsewhere as region (region.id)}
-				<button type="button" class="text-button" onclick={() => onlook(region.id)}>{region.origins.length ? `Plan a trip from ${region.name}` : `See places near ${region.name}`}</button>
-			{/each}
+			{#if elsewhere.length}
+				<ul class="elsewhere">
+					{#each elsewhere as region (region.id)}
+						<li><button type="button" class="text-button" onclick={() => onlook(region.id)}>{region.origins.length ? `Plan a trip from ${region.name}` : `See places near ${region.name}`}</button></li>
+					{/each}
+				</ul>
+			{/if}
 			<section>
 				<h2>If you already have a spot in mind</h2>
 				<p>Call ahead, and ask:</p>
@@ -152,6 +156,17 @@
 	}
 	.page li + li {
 		margin-top: 0.35rem;
+	}
+	/* One link for each region, side by side where they fit. */
+	.page .elsewhere {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.5rem;
+		padding-left: 0;
+		list-style: none;
+	}
+	.page .elsewhere li + li {
+		margin-top: 0;
 	}
 
 	/* On a phone the map stays put and the list slides up over it. */

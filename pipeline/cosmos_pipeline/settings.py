@@ -102,8 +102,6 @@ class Region:
     clip: dict[str, float]
     places: tuple[str, ...]
     spacing_km: float
-    built_up: tuple[str, ...]
-    join_km: float
     search_km: float
     group_km: float
     coverage_km: float
@@ -145,8 +143,6 @@ def load(region_id: str, folder: Path = PIPELINE / "regions") -> Region:
         clip=extract["clip"],
         places=tuple(origins["places"]),
         spacing_km=origins["spacing_km"],
-        built_up=tuple(origins["built_up"]),
-        join_km=origins["join_km"],
         search_km=origins["search_km"],
         group_km=origins["group_km"],
         coverage_km=origins["coverage_km"],

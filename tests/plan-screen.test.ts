@@ -17,6 +17,7 @@ import { TECHNICAL } from '#lib/planner/words.ts';
 import { regionFiles } from '#lib/regions/files.ts';
 import { nearestOrigin, PLAN_FROM_KM, planningRegions, regionById } from '#lib/regions/regions.ts';
 import { decodeLine, encodeLine, reachAreas, routeOf, simplify, travelProblems, tripsFrom, type TravelFile } from '#lib/regions/travel.ts';
+import PlaceList from '#lib/ui/PlaceList.svelte';
 import PlanResults from '#lib/ui/PlanResults.svelte';
 import TripPlan from '#lib/ui/TripPlan.svelte';
 import { atlas, flat, invented, noon, ORIGIN, region as inventedRegion, request, trip, world } from './fixtures/invented-world.ts';
@@ -133,13 +134,14 @@ describe('starting points', () => {
 		const found = nearestOrigin(near(1));
 		expect(found && kmBetween(found.origin.at, near(1))).toBeLessThanOrEqual(kmBetween(some.at, near(1)));
 		expect(nearestOrigin({ lat: 15.3, lon: 75.1 })).toBeNull();
-		expect(nearestOrigin({ lat: 17.38, lon: 78.46 })).toBeNull(); // Hyderabad has no starting neighbourhoods yet
+		expect(nearestOrigin({ lat: 17.38, lon: 78.46 })?.region.id).toBe('hyderabad');
 		expect(PLAN_FROM_KM).toBe(10);
 	});
 
 	test('only regions with starting neighbourhoods can be planned', () => {
-		expect(planningRegions().map(({ id }) => id)).toEqual(['bengaluru']);
-		expect(regionFiles('hyderabad')).toBeNull();
+		expect(planningRegions().map(({ id }) => id)).toEqual(['hyderabad', 'bengaluru']);
+		expect(planningRegions([{ ...bengaluru, origins: [] }])).toEqual([]);
+		expect(regionFiles('atlantis')).toBeNull();
 	});
 
 	test('the device keeps the neighbourhood, never coordinates, and only one the region knows', () => {
@@ -345,11 +347,30 @@ describe('words on screen', () => {
 	});
 });
 
+describe('a town far from every region', () => {
+	test('offers each region with starting neighbourhoods as its own link, never run together', () => {
+		const { body } = render(PlaceList, { props: { places: [], home: null, townName: 'Pune', now: MONDAY, onlook: () => {} } });
+		const links = [...body.matchAll(/<li[^>]*><button[^>]*>(Plan a trip from [^<]+)<\/button><\/li>/g)].map((m) => m[1]);
+		expect(links).toEqual(['Plan a trip from Hyderabad', 'Plan a trip from Bengaluru']);
+		expect(body).toContain('No checked places near Pune yet');
+	});
+});
+
 describe('regions in the app', () => {
-	test('Bengaluru has everything the Plan screen needs, and its overlay is in the app', () => {
-		expect(files.overlayUrl).toMatch(/darkness\.pmtiles/);
+	test('every region has everything the Plan screen needs, and its overlay is in the app', async () => {
+		expect(regions.filter((r) => regionFiles(r.id)).map(({ id }) => id)).toEqual(['hyderabad', 'bengaluru']);
+		for (const region of regions) {
+			const found = regionFiles(region.id)!;
+			expect(found.overlayUrl).toMatch(new RegExp(`${region.id}/darkness\\.pmtiles`));
+			expect(region.mapBox, region.id).toEqual((await found.darkness()).overlay.bounds);
+			for (const group of new Set(region.origins.map((origin) => origin.group))) {
+				const ids = region.origins.filter((origin) => origin.group === group).map(({ id }) => id);
+				const file = await found.travel(group);
+				expect(travelProblems(file, ids), `${region.id} ${group}`).toEqual([]);
+				expect(Object.keys(file.reach).toSorted()).toEqual(ids.toSorted());
+			}
+		}
 		const region: Region = bengaluru;
 		expect(region.mapBox).toEqual((bengaluruDarkness as { overlay: { bounds: unknown } }).overlay.bounds);
-		expect(regions.filter((r) => regionFiles(r.id)).map(({ id }) => id)).toEqual(['bengaluru']);
 	});
 });

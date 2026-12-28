@@ -16,19 +16,19 @@ These trips go to leads, not destinations. Nothing about the leads is confirmed.
 
 | Trip | From | To | Cosmos, minutes | Cosmos, km | OSRM, minutes | Maps app, minutes | Read on | Directions |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Vijaya Nagar | Bheemeshwari Adventure and Nature Camp | 90 | 98.4 | 106 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=12.96641,77.53538&destination=12.31259,77.27691&travelmode=driving) |
-| 2 | Channaveeraiahna Palya | Devarayanadurga | 59 | 76.6 | 69 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=12.8743,77.48672&destination=13.37405,77.21434&travelmode=driving) |
-| 3 | Gottigere | Galibore Nature Camp | 294 | 88.2 | 176 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=12.85665,77.58775&destination=12.28206,77.37493&travelmode=driving) |
-| 4 | Electronics City Phase 1 | K Gudi Wilderness Camp | 149 | 196.0 | 176 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=12.84975,77.66517&destination=11.90405,77.12213&travelmode=driving) |
-| 5 | Chikkanayakanahalli | Hotel Mayura Biligiri, BR Hills | 146 | 189.5 | 172 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=12.8922,77.69423&destination=11.99614,77.14039&travelmode=driving) |
-| 6 | Panathur | Hotel Mayura Nisarga, Pearl Valley | 36 | 37.0 | 40 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=12.93515,77.70472&destination=12.68602,77.66503&travelmode=driving) |
-| 7 | Brookefield | Mayura Pavithra, Yediyur | 92 | 108.1 | 103 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=12.96554,77.71799&destination=12.98047,76.85644&travelmode=driving) |
-| 8 | Garudacharpalya | Hotel Mayura Pine Top, Nandi Hills | 67 | 69.8 | 72 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=12.99332,77.70047&destination=13.36878,77.68485&travelmode=driving) |
-| 9 | Banaswadi | Hotel Mayura Sangama, Mekedatu | 92 | 106.5 | 99 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=13.01422,77.65186&destination=12.28913,77.43176&travelmode=driving) |
-| 10 | Manchappanahalli | Vainu Bappu Observatory, Kavalur | 132 | 183.8 | 152 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=13.14139,77.72622&destination=12.57661,78.82218&travelmode=driving) |
-| 11 | Huvinayakanahalli | Bheemeshwari Adventure and Nature Camp | 123 | 133.9 | 135 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=13.14791,77.68968&destination=12.31259,77.27691&travelmode=driving) |
-| 12 | Kannamangala | Devarayanadurga | 64 | 85.3 | 78 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=13.21521,77.66685&destination=13.37405,77.21434&travelmode=driving) |
-| 13 | Dodda Cheemanahalli | Galibore Nature Camp | 341 | 140.4 | 220 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=13.24617,77.62124&destination=12.28206,77.37493&travelmode=driving) |
-| 14 | Judicial Layout | K Gudi Wilderness Camp | 170 | 205.3 | 194 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=13.08378,77.58605&destination=11.90405,77.12213&travelmode=driving) |
-| 15 | Vidyaranyapura | Hotel Mayura Biligiri, BR Hills | 160 | 190.4 | 173 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=13.07667,77.55764&destination=11.99614,77.14039&travelmode=driving) |
-| 16 | Peenya | Hotel Mayura Nisarga, Pearl Valley | 54 | 60.4 | 57 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=13.03294,77.52732&destination=12.68602,77.66503&travelmode=driving) |
+| 1 | 2nd Block | Bheemeshwari Adventure and Nature Camp | 89 | 97.5 | 103 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=12.96287,77.45987&destination=12.31259,77.27691&travelmode=driving) |
+| 2 | Rajarajeshwari Nagar | Devarayanadurga | 68 | 77.3 | 72 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=12.9277,77.5156&destination=13.37405,77.21434&travelmode=driving) |
+| 3 | JP Nagar | Galibore Nature Camp | 298 | 89.3 | 179 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=12.90952,77.5866&destination=12.28206,77.37493&travelmode=driving) |
+| 4 | Bandenallasandra | K Gudi Wilderness Camp | 159 | 204.4 | 183 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=12.79369,77.65093&destination=11.90405,77.12213&travelmode=driving) |
+| 5 | HSR Layout | Hotel Mayura Biligiri, BR Hills | 144 | 181.0 | 168 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=12.91143,77.63886&destination=11.99614,77.14039&travelmode=driving) |
+| 6 | Halanayakanahalli | Hotel Mayura Nisarga, Pearl Valley | 32 | 31.0 | 34 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=12.90066,77.68771&destination=12.68602,77.66503&travelmode=driving) |
+| 7 | Samethanahalli | Mayura Pavithra, Yediyur | 105 | 127.5 | 113 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=12.97932,77.79077&destination=12.98047,76.85644&travelmode=driving) |
+| 8 | C V Raman Nagar | Hotel Mayura Pine Top, Nandi Hills | 66 | 68.6 | 72 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=12.98565,77.66489&destination=13.36878,77.68485&travelmode=driving) |
+| 9 | Richards Town | Hotel Mayura Sangama, Mekedatu | 87 | 102.1 | 94 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=13.00449,77.61716&destination=12.28913,77.43176&travelmode=driving) |
+| 10 | Arkavathy Layout | Vainu Bappu Observatory, Kavalur | 148 | 196.9 | 162 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=13.06775,77.6219&destination=12.57661,78.82218&travelmode=driving) |
+| 11 | Yelahanka | Bheemeshwari Adventure and Nature Camp | 110 | 119.2 | 123 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=13.1007,77.59641&destination=12.31259,77.27691&travelmode=driving) |
+| 12 | Timmasandra | Devarayanadurga | 56 | 72.2 | 67 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=13.1715,77.58122&destination=13.37405,77.21434&travelmode=driving) |
+| 13 | Vidyaranyapura | Galibore Nature Camp | 327 | 118.5 | 192 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=13.07667,77.55764&destination=12.28206,77.37493&travelmode=driving) |
+| 14 | Chikka Banavara | K Gudi Wilderness Camp | 164 | 205.8 | 179 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=13.08002,77.50177&destination=11.90405,77.12213&travelmode=driving) |
+| 15 | Vajarahalli | Hotel Mayura Biligiri, BR Hills | 143 | 184.1 | 170 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=13.10186,77.40606&destination=11.99614,77.14039&travelmode=driving) |
+| 16 | Rajajinagar | Hotel Mayura Nisarga, Pearl Valley | 46 | 45.4 | 50 |  |  | [Directions](https://www.google.com/maps/dir/?api=1&origin=12.98842,77.55489&destination=12.68602,77.66503&travelmode=driving) |

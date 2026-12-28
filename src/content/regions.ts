@@ -1,6 +1,7 @@
 import type { Region, Zone } from '#lib/core/contracts.ts';
 import { cities } from './cities.ts';
 import bengaluru from './regions/bengaluru/region.json' with { type: 'json' };
+import hyderabad from './regions/hyderabad/region.json' with { type: 'json' };
 
 // Stargazing regions. A region reaches as far as trips from its city go, and the city's boundary plays no part.
 // Starting neighbourhoods, map areas and data versions come from the pipeline: see pipeline/ and
@@ -25,12 +26,12 @@ function fromCity(id: string) {
 export const regions: Region[] = [
 	{
 		...fromCity('hyderabad'),
-		// The area the Places map has shown since December 2026. See docs/decisions.md
-		mapBox: { west: 75.5, south: 15, east: 81.5, north: 20.5 },
+		// What a car reaches in 3 hours from any starting point, plus 10 km. Worked out by the pipeline.
+		mapBox: hyderabad.mapBox,
 		zones: DEFAULT_ZONES,
 		modes: ['car', 'two-wheeler'],
-		origins: [],
-		data: []
+		origins: hyderabad.origins,
+		data: hyderabad.data
 	},
 	{
 		...fromCity('bengaluru'),

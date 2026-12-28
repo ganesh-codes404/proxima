@@ -72,7 +72,7 @@ describe('darkness overlay', () => {
 
 	test("covers the region's own map box, which is wholly Indian", () => {
 		expect(darkness.overlay.bounds).toEqual(bengaluru.mapBox);
-		expect(tiled.sources.glow).toMatchObject({ type: 'raster', bounds: [75.4, 10.8, 80.2, 15.4], minzoom: 4, maxzoom: 8 });
+		expect(tiled.sources.glow).toMatchObject({ type: 'raster', bounds: [75.3, 10.8, 80.1, 15.3], minzoom: 4, maxzoom: 8 });
 	});
 
 	test('is the same year as the levels the app uses', () => {

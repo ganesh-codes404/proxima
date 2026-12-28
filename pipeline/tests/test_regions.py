@@ -4,6 +4,7 @@ import dataclasses
 import subprocess
 
 import pytest
+import shapely
 
 from cosmos_pipeline import osm, review
 from cosmos_pipeline.provenance import Ledger
@@ -69,3 +70,27 @@ def test_extracts_are_cut_to_the_box_and_merged_counting_shared_objects_once(tmp
     assert [line.split()[0] for line in found.splitlines()] == ["n1", "n2", "n3"]
     assert ledger.commands["clip"][-1].startswith("osmium merge")
     assert osm.clip(region, [south, west], ledger) == out  # the second time, nothing is redone
+
+
+def test_an_outline_is_read_with_its_holes():
+    text = "zone\n1\n 0 0\n 4 0\n 4 4\n 0 4\n 0 0\nEND\n!1\n 1 1\n 2 1\n 2 2\n 1 2\n 1 1\nEND\n2\n 10 10\n 11 10\n 11 11\n 10 10\nEND\nEND\n"
+    outline = osm.read_poly(text)
+    assert outline.area == 16 - 1 + 0.5
+    assert outline.contains(shapely.Point(3, 3)) and not outline.contains(shapely.Point(1.5, 1.5))
+
+
+def test_an_outline_sits_beside_its_extracts_folder():
+    assert [osm.outline_url(e) for e in HYDERABAD.extracts] == [
+        "https://download.geofabrik.de/asia/india/southern-zone.poly", "https://download.geofabrik.de/asia/india/western-zone.poly"]
+
+
+def test_reachable_areas_near_the_edge_of_the_map_data_are_refused(tmp_path, monkeypatch):
+    from cosmos_pipeline import travel
+
+    covered = shapely.box(77.0, 12.0, 78.5, 14.0)  # the map data stops at 78.5° E
+    monkeypatch.setattr(travel, "outlines", lambda region: (covered, ["outline sha256:0"]))
+    ledger = Ledger(tmp_path / "provenance.json")
+    travel.inside_map_data(BENGALURU, shapely.box(77.3, 12.5, 78.0, 13.5), ledger)  # 50 km inside: fine
+    assert ledger.commands["coverage"][1] == "outline sha256:0"
+    with pytest.raises(RuntimeError, match="edge of the map data"):
+        travel.inside_map_data(BENGALURU, shapely.box(77.3, 12.5, 78.47, 13.5), ledger)  # stops 3 km short of the edge

@@ -10,6 +10,7 @@ import subprocess
 import urllib.request
 from pathlib import Path
 
+import shapely
 from shapely.geometry import shape
 
 from .provenance import Ledger, sha256_file
@@ -40,6 +41,50 @@ def fetch(extract: Extract) -> Path:
 
 
 INDEX = "https://download.geofabrik.de/asia/india.html"  # lists every Indian extract
+
+
+def outline_url(extract: Extract) -> str:
+    """Geofabrik's outline of what an extract covers, a .poly file beside the extract's folder."""
+    folder = extract.url.rsplit("/", 1)[0]
+    return f"{folder}.poly"
+
+
+def read_poly(text: str) -> shapely.Geometry:
+    """An osmosis .poly outline: a name, then rings of "longitude latitude" lines, each ending with END. A ring whose
+    name starts with ! is a hole in the ring before it."""
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    shells: list[list] = []
+    i = 1
+    while i < len(lines) and lines[i] != "END":
+        hole, ring = lines[i].startswith("!"), []
+        i += 1
+        while lines[i] != "END":
+            lon, lat = map(float, lines[i].split()[:2])
+            ring.append((lon, lat))
+            i += 1
+        i += 1
+        if hole:
+            shells[-1].append(ring)
+        else:
+            shells.append([ring])
+    if not shells:
+        raise ValueError("The outline has no rings")
+    return shapely.union_all([shapely.Polygon(rings[0], rings[1:]) for rings in shells])
+
+
+def outlines(region: Region) -> tuple[shapely.Geometry, list[str]]:
+    """What the region's extracts cover together, and a line for each outline: where it came from and its checksum."""
+    found, notes = [], []
+    for extract in region.extracts:
+        url = outline_url(extract)
+        path = CACHE / "downloads" / url.rsplit("/", 1)[1]
+        if not path.exists():
+            request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+            with urllib.request.urlopen(request) as response:
+                path.write_bytes(response.read())
+        found.append(read_poly(path.read_text()))
+        notes.append(f"{url} {sha256_file(path)}")
+    return shapely.union_all(found), notes
 
 
 def fetch_extracts(region: Region, ledger: Ledger) -> list[Path]:

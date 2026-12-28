@@ -121,7 +121,7 @@ def test_route_is_simplified_and_encoded_latitude_first():
     assert points == [(12.0, 77.0), (12.1, 77.0), (12.1, 77.05)]
 
 
-def test_city_kilometres_are_the_part_inside_the_built_up_area():
+def test_city_kilometres_are_the_part_inside_the_urban_centre():
     flat = Flat(12.97, 77.59)
     square = to_flat(flat, Polygon([(77.5, 12.9), (77.7, 12.9), (77.7, 13.1), (77.5, 13.1)]))
     across = [(13.0, 77.4), (13.0, 77.8)]  # 0.4 degrees of longitude, half of it inside

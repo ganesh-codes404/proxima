@@ -43,10 +43,10 @@ Default zones, from the brief: quick escape 0 to 45 minutes, weekend outing 45 t
 | Item | Value or method | Status |
 | --- | --- | --- |
 | Reference point | 12.97194 N, 77.59369 E, from GeoNames | Already in `src/content/cities.ts` |
-| Where people start | Places tagged `place=suburb`, `quarter` or `neighbourhood` in OpenStreetMap inside the built-up area, plus villages and hamlets the city has grown around. Each is moved to the nearest drivable road, then thinned so no two are closer than 3 km, well-known names first (those with a Wikidata or Wikipedia link). The list is reviewed by hand and committed with OpenStreetMap ids | **104 derived** in Phase 2, [waiting for review](reviews/bengaluru-origins.md) |
-| Built-up area | Land OpenStreetMap marks as residential, commercial, industrial or retail, with patches less than 300 m apart joined, keeping the part that contains the city's point. Satellite light arrives in Phase 3 and can be compared then | **799 km²**, derived in Phase 2 |
+| Where people start | Places tagged `place=suburb`, `quarter` or `neighbourhood` in OpenStreetMap inside the city's urban centre, plus villages and hamlets the city has grown around. Each is moved to the nearest drivable road, then thinned so no two are closer than 3 km, well-known names first (those with a Wikidata or Wikipedia link). The list is reviewed by hand and committed with OpenStreetMap ids | **72 derived** in Phase 10 (104 in Phase 2, by the old rule), [waiting for review](reviews/bengaluru-origins.md) |
+| The city | The urban centre that holds the city's point, in the European Commission's Global Human Settlement Layer for 2020 (GHS-SMOD R2023A): 1 km cells with at least 1,500 people per km², in a cluster of at least 50,000, as the UN Statistical Commission defined it in 2020. Until Phase 10 it was land OpenStreetMap marks as built-up, which covers too little of Hyderabad ([report](reports/hyderabad-region.md)) | **919 km²**, derived in Phase 10 |
 | Region extent | All areas reachable by car within 3 hours, the end of the longest band that has one, from any starting point, plus 10 km | **Derived** in Phase 2 |
-| Map box | The smallest box around that extent, tested to lie wholly inside India | **75.4° to 80.2° E, 10.8° to 15.4° N**, tested |
+| Map box | The smallest box around that extent, tested to lie wholly inside India | **75.3° to 80.1° E, 10.8° to 15.3° N**, tested |
 | Road data | Geofabrik's Southern Zone extract of OpenStreetMap, dated 26 December 2026 (562 MB), cut to 73.5° to 81.5° E, 9° to 17° N | **Downloaded**, checksum matched |
 | First leads | [research/candidates-bengaluru.md](../research/candidates-bengaluru.md): five to call first, three to look into, five rejected with reasons | Exists |
 | Traffic context | TomTom's 2025 index puts the average at 36 min 9 s per 10 km, and the evening rush at 45 min 27 s. Bengaluru Traffic Police dispute the peak-hour figure, giving 34.5 minutes against TomTom's 38 | Published figures, used only as described in section 6 |
@@ -139,7 +139,7 @@ The horizon is used for:
 ### Being honest about time
 
 - **Clear-road times only.** Valhalla's times assume clear roads, using road types and speed limits from OpenStreetMap. Speed limits are often missing in India. Show these times as "on clear roads", never as a traffic prediction.
-- **Rush-hour allowance, decision D10.** For the part of the route inside the built-up area, add the gap between TomTom's average and evening rush figures for that hour. Label the result an estimate.
+- **Rush-hour allowance, decision D10.** For the part of the route inside the city's urban centre, add the gap between TomTom's average and evening rush figures for that hour. Label the result an estimate.
 - **Live traffic.** Every trip has a "Check live traffic" link that opens the person's own maps app.
 
 ### Night closures
@@ -252,7 +252,7 @@ No code changes should be needed:
 - How should destinations get drive times that do not shift with the other places in a request? Valhalla's matrix moved some lead times by up to 24 minutes when leads were added. See the [Phase 5 report](reports/bengaluru-leads.md).
 - Should rural resorts, tagged `tourism=hotel` or `leisure=resort`, join the map candidates?
 - Where should a visitor stand at Nandi Hills and Devarayanadurga? Their map points sit about 100 m from higher ground that sets their horizons.
-- ~~How many starting neighbourhoods does Bengaluru need for every person to be within about 2 km of one?~~ With 3 km spacing, 104 put 74% of homes within 2 km and 96% within 3 km.
+- ~~How many starting neighbourhoods does Bengaluru need for every person to be within about 2 km of one?~~ With 3 km spacing, 72 put 77% of the urban centre within 2 km of one, and none of it more than 5.4 km away (Phase 10). In Phase 2, by the old rule, 104 put 74% of the land mapped as homes within 2 km.
 
 ## Sources checked on 27 December 2026
 

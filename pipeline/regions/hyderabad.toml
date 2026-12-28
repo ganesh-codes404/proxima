@@ -12,8 +12,8 @@ lon = 78.45636
 [extract]
 # Geofabrik's dated extracts, so a later run reads exactly the same map. Three hours by car from Hyderabad reaches
 # Maharashtra, which Geofabrik puts in its western zone, so both zones are cut to the box and merged.
-# Chhattisgarh and Odisha (central and eastern zones) are expected to lie beyond three hours. That is to be confirmed
-# against the reachable areas when the travel step runs (docs/reports/hyderabad-region.md).
+# Chhattisgarh and Odisha (central and eastern zones) lie beyond three hours: the travel step checks that every
+# reachable area stays at least 5 km inside these two extracts' outlines, and it did on 29 December 2026.
 parts = [
   { url = "https://download.geofabrik.de/asia/india/southern-zone/southern-zone-261226.osm.pbf", md5 = "5e219f860b53c5dd620d56489ba0e4b0" },
   { url = "https://download.geofabrik.de/asia/india/western-zone/western-zone-261226.osm.pbf", md5 = "c3faab878462b29e6589b5b9f246bf2d" },
@@ -22,11 +22,10 @@ parts = [
 clip = { west = 74.5, south = 13.4, east = 82.5, north = 21.4 }
 
 [origins]
-# Preferred in this order when two are too close. Villages and hamlets count only inside the built-up area.
+# The city is its urban centre in the Global Human Settlement Layer: pipeline/cosmos_pipeline/settlement.py.
+# Places are preferred in this order when two are too close. Villages and hamlets count only inside the urban centre.
 places = ["suburb", "quarter", "neighbourhood", "village", "hamlet"]
 spacing_km = 3.0 # decision D4
-built_up = ["residential", "commercial", "industrial", "retail"] # OpenStreetMap landuse values
-join_km = 0.3 # patches of built-up land this close are treated as one
 search_km = 60 # look no further than this from the city's point
 group_km = 10 # travel files are fetched per square of this size (docs/ARCHITECTURE.md section 9)
 coverage_km = 2 # docs/CITY_INTELLIGENCE.md section 10 asks how much of the city lies this close to a starting point

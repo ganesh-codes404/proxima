@@ -28,7 +28,7 @@ A tent, a room or a campfire does not prove that guests may watch the sky late a
 | [Mayura Pavithra, Yediyur](#mayura-pavithra-yediyur) | state-run stay | 75 min, 93.7 km | 0.884 × natural | may have brightened, ×1.66 | 1.9° | nothing found |
 | [Devarayanadurga](#devarayanadurga) | public open space | 64 min, 73.9 km | 0.842 × natural | may have brightened, ×2.46 | 13.5° | 0.16 km from Thimlapura WLS (wildlife sanctuary) |
 | [Hotel Mayura Biligiri, BR Hills](#hotel-mayura-biligiri-br-hills) | state-run stay | 141 min, 175 km | 0.221 × natural | no clear rise, ×1.04 | 9.7° | inside Biligiri Ranganatha Swamy Temple (BRT) Wildlife Sanctuary (wildlife sanctuary) |
-| [K Gudi Wilderness Camp](#k-gudi-wilderness-camp) | camp | 152 min, 190.2 km | 0.16 × natural | may have brightened, ×1.63 | 10.3° | inside Biligiri Ranganatha Swamy Temple (BRT) Wildlife Sanctuary (wildlife sanctuary) |
+| [K Gudi Wilderness Camp](#k-gudi-wilderness-camp) | camp | 153 min, 192.1 km | 0.16 × natural | may have brightened, ×1.63 | 10.3° | inside Biligiri Ranganatha Swamy Temple (BRT) Wildlife Sanctuary (wildlife sanctuary) |
 | [Hotel Mayura Nisarga, Pearl Valley](#hotel-mayura-nisarga-pearl-valley) | state-run stay | 43 min, 43.7 km | 2.28 × natural | may have brightened, ×2.21 | 7.1° | 0.75 km from Mahadeeshwara State Forest (reserved or state forest) |
 | [Bannerghatta Nature Camp](#bannerghatta-nature-camp) | camp | no position |  |  |  |  |
 
@@ -47,8 +47,8 @@ Town light is the 2015 atlas's artificial glow overhead, compared with a natural
 | From | Car | Two-wheeler |
 | --- | --- | --- |
 | The city's point | 84 min, 99.6 km | 89 min, 100.1 km |
-| Nearest starting point, Judicial Layout | 64 min, 73.8 km | 65 min, 73.8 km |
-| Farthest starting point, Dr. Shivaram Karanth Layout | 132 min, 163.1 km | 132 min, 163.1 km |
+| Nearest starting point, Ganigarapalya | 67 min, 74.8 km | 68 min, 74.8 km |
+| Farthest starting point, Prestige Shantiniketan | 110 min, 118.1 km | 109 min, 113.6 km |
 
 By car from the city's point: no tracks, unpaved or limited roads on the map.
 
@@ -97,8 +97,8 @@ By car from the city's point: no tracks, unpaved or limited roads on the map.
 | From | Car | Two-wheeler |
 | --- | --- | --- |
 | The city's point | 63 min, 61.8 km | 63 min, 61.8 km |
-| Nearest starting point, Akkipete | 31 min, 25.9 km | 31 min, 25.9 km |
-| Farthest starting point, Begihalli | 94 min, 106.9 km | 89 min, 85.8 km |
+| Nearest starting point, Vishvanathapura | 40 min, 38.8 km | 42 min, 38 km |
+| Farthest starting point, Harappanahalli | 96 min, 108 km | 98 min, 96.2 km |
 
 By car from the city's point: 1.5 km on roads the map limits (motor_vehicle=private). Ask about this road.
 
@@ -146,8 +146,8 @@ By car from the city's point: 1.5 km on roads the map limits (motor_vehicle=priv
 | From | Car | Two-wheeler |
 | --- | --- | --- |
 | The city's point | 310 min, 107 km | 315 min, 107.5 km |
-| Nearest starting point, Judicial Layout | 290 min, 81.2 km | 291 min, 81.2 km |
-| Farthest starting point, Dr. Shivaram Karanth Layout | 358 min, 170.5 km | 358 min, 170.5 km |
+| Nearest starting point, Ganigarapalya | 293 min, 82.2 km | 294 min, 82.2 km |
+| Farthest starting point, Prestige Shantiniketan | 336 min, 125.5 km | 335 min, 121 km |
 
 By car from the city's point: 7.5 km on tracks, whose speed the router cannot judge; 7.5 km unpaved; 3.6 km on roads the map limits (access=private). Ask about this road.
 
@@ -196,8 +196,8 @@ By car from the city's point: 7.5 km on tracks, whose speed the router cannot ju
 | From | Car | Two-wheeler |
 | --- | --- | --- |
 | The city's point | 97 min, 105.3 km | 107 min, 104.6 km |
-| Nearest starting point, Judicial Layout | 79 min, 80.9 km | 82 min, 80.8 km |
-| Farthest starting point, Kadathanamale | 142 min, 158.6 km | 142 min, 158.6 km |
+| Nearest starting point, Ganigarapalya | 82 min, 81.9 km | 85 min, 81.8 km |
+| Farthest starting point, Dr. Shivaram Karanth Layout | 149 min, 169.3 km | 135 min, 153.9 km |
 
 By car from the city's point: no tracks, unpaved or limited roads on the map.
 
@@ -247,9 +247,9 @@ By car from the city's point: no tracks, unpaved or limited roads on the map.
 
 | From | Car | Two-wheeler |
 | --- | --- | --- |
-| The city's point | 144 min, 193.9 km | 156 min, 186.2 km |
-| Nearest starting point, Dandupalya | 120 min, 167.4 km | 137 min, 158.6 km |
-| Farthest starting point, Adakamaranahalli | 168 min, 218 km | 192 min, 226.8 km |
+| The city's point | 144 min, 193.9 km | 145 min, 177.1 km |
+| Nearest starting point, Samethanahalli | 129 min, 180.9 km | 136 min, 166.1 km |
+| Farthest starting point, Vajarahalli | 177 min, 243.7 km | 175 min, 207.3 km |
 
 By car from the city's point: no tracks, unpaved or limited roads on the map.
 
@@ -328,8 +328,8 @@ By car from the city's point: no tracks, unpaved or limited roads on the map.
 | From | Car | Two-wheeler |
 | --- | --- | --- |
 | The city's point | 75 min, 93.7 km | 78 min, 93.7 km |
-| Nearest starting point, Adakamaranahalli | 56 min, 71.1 km | 56 min, 71.1 km |
-| Farthest starting point, Thathanuru | 116 min, 140.1 km | 115 min, 126 km |
+| Nearest starting point, Kempalinganahalli | 50 min, 64.7 km | 50 min, 64.7 km |
+| Farthest starting point, Samethanahalli | 105 min, 127.5 km | 104 min, 115.9 km |
 
 By car from the city's point: no tracks, unpaved or limited roads on the map.
 
@@ -377,8 +377,8 @@ By car from the city's point: no tracks, unpaved or limited roads on the map.
 | From | Car | Two-wheeler |
 | --- | --- | --- |
 | The city's point | 64 min, 73.9 km | 68 min, 73.9 km |
-| Nearest starting point, Adakamaranahalli | 45 min, 51.3 km | 46 min, 51.3 km |
-| Farthest starting point, Kutaganahalli | 96 min, 129.9 km | 102 min, 105.2 km |
+| Nearest starting point, Kempalinganahalli | 40 min, 44.8 km | 42 min, 44.8 km |
+| Farthest starting point, Bandenallasandra | 92 min, 107.6 km | 94 min, 99.4 km |
 
 By car from the city's point: no tracks, unpaved or limited roads on the map.
 
@@ -426,8 +426,8 @@ By car from the city's point: no tracks, unpaved or limited roads on the map.
 | From | Car | Two-wheeler |
 | --- | --- | --- |
 | The city's point | 141 min, 175 km | 171 min, 163.9 km |
-| Nearest starting point, Kengeri | 124 min, 158.8 km | 154 min, 147.7 km |
-| Farthest starting point, Bachchahalli | 192 min, 235.5 km | 199 min, 225.5 km |
+| Nearest starting point, Rajarajeshwari Nagar | 130 min, 163.8 km | 159 min, 152.7 km |
+| Farthest starting point, Dr. Shivaram Karanth Layout | 194 min, 228.7 km | 183 min, 210.3 km |
 
 By car from the city's point: no tracks, unpaved or limited roads on the map.
 
@@ -474,9 +474,9 @@ By car from the city's point: no tracks, unpaved or limited roads on the map.
 
 | From | Car | Two-wheeler |
 | --- | --- | --- |
-| The city's point | 152 min, 190.2 km | 182 min, 179.1 km |
-| Nearest starting point, Kengeri | 135 min, 173.9 km | 165 min, 162.8 km |
-| Farthest starting point, Bachchahalli | 203 min, 250.7 km | 210 min, 240.7 km |
+| The city's point | 153 min, 192.1 km | 182 min, 179.1 km |
+| Nearest starting point, Rajarajeshwari Nagar | 142 min, 180.9 km | 170 min, 167.8 km |
+| Farthest starting point, Dr. Shivaram Karanth Layout | 206 min, 243.9 km | 194 min, 225.5 km |
 
 By car from the city's point: no tracks, unpaved or limited roads on the map.
 
@@ -524,8 +524,8 @@ By car from the city's point: no tracks, unpaved or limited roads on the map.
 | From | Car | Two-wheeler |
 | --- | --- | --- |
 | The city's point | 43 min, 43.7 km | 43 min, 43.7 km |
-| Nearest starting point, Suryanagar Phase 2 | 17 min, 15.9 km | 17 min, 15.9 km |
-| Farthest starting point, Dr. Shivaram Karanth Layout | 92 min, 103.6 km | 68 min, 66.7 km |
+| Nearest starting point, Iggaluru | 14 min, 14.4 km | 14 min, 14.4 km |
+| Farthest starting point, Dr. Shivaram Karanth Layout | 77 min, 83.7 km | 68 min, 66.7 km |
 
 By car from the city's point: no tracks, unpaved or limited roads on the map.
 
@@ -601,34 +601,30 @@ Contacts, not places. Ask where they observe, and whether the public may be ther
 
 OpenStreetMap places tagged as somewhere to stay, a viewpoint, a peak or an observatory, at atlas level 2 or darker and within 3 hours by car of at least one starting point. The map says nothing about who runs them or whether anyone may be there at night, so each needs an official page or a call before it can become a lead.
 
-Car times are the travel step's 15-minute steps: soonest from any starting point, and from Richmond Town, the starting point nearest the city's point. Places to stay within 500 m of one another count as one. Left out: 4 at a lead, 0 on military land, 128 with no name.
+Car times are the travel step's 15-minute steps: soonest from any starting point, and from Richmond Town, the starting point nearest the city's point. Places to stay within 500 m of one another count as one. Left out: 4 at a lead, 0 on military land, 114 with no name.
 
 Write a decision in the last column: `lead`, then add it to the region file with its official page, or `no` and why. Decisions are kept.
 
-### Places to stay (45)
+### Places to stay (39)
 
 | Place | Kind | Car, soonest | Car, from the centre | Town light | Map screen | Decision |
 | --- | --- | --- | --- | --- | --- | --- |
-| [TVC Campground](https://www.openstreetmap.org/way/1522801221) | camp site | 60–75 min | 75–90 min | 0.213 × | inside Tamarind Valley Collective (protected area of unknown kind); 0.34 km from Cauvery North WLS (wildlife sanctuary) |  |
+| [TVC Campground](https://www.openstreetmap.org/way/1522801221) | camp site | 45–60 min | 75–90 min | 0.213 × | inside Tamarind Valley Collective (protected area of unknown kind); 0.34 km from Cauvery North WLS (wildlife sanctuary) |  |
 | [Georgia Sunshine Village](https://www.openstreetmap.org/node/7997440065) | guest house, 2 on the map within 500 m | 75–90 min | 90–105 min | 0.41 × | nothing found |  |
-| [Hotel Raghu](https://www.openstreetmap.org/node/2019513034) | guest house | 90–105 min | 105–120 min | 0.478 × | nothing found |  |
-| [Soma Sekhar Turpinti](https://www.openstreetmap.org/node/11054441141) | guest house | 105–120 min | 135–150 min | 0.0905 × | nothing found |  |
-| [Nellore Andhra](https://www.openstreetmap.org/node/5126637921) | guest house | 120–135 min | 150–165 min | 0.281 × | nothing found |  |
+| [Hotel Raghu](https://www.openstreetmap.org/node/2019513034) | guest house | 75–90 min | 105–120 min | 0.478 × | nothing found |  |
+| [Soma Sekhar Turpinti](https://www.openstreetmap.org/node/11054441141) | guest house | 120–135 min | 135–150 min | 0.0905 × | nothing found |  |
 | [Forest dept quarters](https://www.openstreetmap.org/node/10921996616) | guest house | 120–135 min | 135–150 min | 0.326 × | inside Tenmalai Reserved Forest (reserved or state forest) |  |
 | [Chital 1](https://www.openstreetmap.org/node/4263833389) | guest house, 2 on the map within 500 m | 135–150 min | 150–165 min | 0.108 × | inside Bandipur National Park (national park) |  |
 | [KFD Ayyanakere Guest house](https://www.openstreetmap.org/node/12091959775) | guest house | 135–150 min | 165–180 min | 0.136 × | nothing found |  |
 | [Sirivasa Homestay](https://www.openstreetmap.org/node/12091959774) | guest house | 135–150 min | 165–180 min | 0.154 × | nothing found |  |
+| [Nellore Andhra](https://www.openstreetmap.org/node/5126637921) | guest house | 135–150 min | 150–165 min | 0.281 × | nothing found |  |
 | [The Radcliffe Bungalow](https://www.openstreetmap.org/way/1281339719) | chalet | 135–150 min | 165–180 min | 0.326 × | nothing found |  |
 | [Tanneerhulla Cottages](https://www.openstreetmap.org/way/1181247490) | chalet | 150–165 min | 165–180 min | 0.0581 × | nothing found |  |
 | [D&D Orchards Homestay](https://www.openstreetmap.org/node/2089874488) | guest house | 150–165 min | 165–180 min | 0.0606 × | 0.98 km from Brahmagiri Wildlife Sanctuary (wildlife sanctuary) |  |
 | [Balle elephant camp](https://www.openstreetmap.org/node/14503700179) | camp site | 150–165 min | 165–180 min | 0.0633 × | inside Nagarahole National Park (national park) |  |
-| [HPV701](https://www.openstreetmap.org/way/1200042838) | chalet, 59 on the map within 500 m | 150–165 min | 165–180 min | 0.0664 × | nothing found |  |
-| [Venappadath Guest House](https://www.openstreetmap.org/way/803803710) | guest house | 150–165 min | 165–180 min | 0.0954 × | nothing found |  |
 | [Coorg Oasis Cottages](https://www.openstreetmap.org/node/14280108902) | chalet, 3 on the map within 500 m | 150–165 min | 150–165 min | 0.104 × | nothing found |  |
 | [Abayaranyam](https://www.openstreetmap.org/node/287835456) | guest house | 150–165 min | 165–180 min | 0.117 × | inside Mudumalai National Park (national park) |  |
-| [PWD Rest House Sulthan Bathery](https://www.openstreetmap.org/node/5273064626) | guest house | 150–165 min | 165–180 min | 0.127 × | 0.71 km from unnamed land (protected area of unknown kind) |  |
 | [Wild Haven](https://www.openstreetmap.org/node/2614104608) | guest house | 150–165 min | 165–180 min | 0.141 × | nothing found |  |
-| [Jungle Retreat](https://www.openstreetmap.org/node/398990449) | guest house | 150–165 min | over 3 h | 0.144 × | nothing found |  |
 | [Bamboo Banks Farm Guest House](https://www.openstreetmap.org/way/29256292) | guest house | 150–165 min | 165–180 min | 0.144 × | inside Mudumalai National Park (national park) |  |
 | [GUEST HOUSE RKV](https://www.openstreetmap.org/way/858011048) | guest house | 150–165 min | over 3 h | 0.203 × | nothing found |  |
 | [DeepWoods Home Stay](https://www.openstreetmap.org/node/13296360207) | chalet | 150–165 min | over 3 h | 0.335 × | nothing found |  |
@@ -636,52 +632,48 @@ Write a decision in the last column: `lead`, then add it to the region file with
 | [Bachmani Guesthouse](https://www.openstreetmap.org/node/1662678215) | guest house | 165–180 min | over 3 h | 0.0295 × | 0.85 km from Brahmagiri Wildlife Sanctuary (wildlife sanctuary) |  |
 | [Ramcad Guesthouse](https://www.openstreetmap.org/node/1662679561) | guest house, 2 on the map within 500 m | 165–180 min | over 3 h | 0.0298 × | 0.14 km from Brahmagiri Wildlife Sanctuary (wildlife sanctuary) |  |
 | [Coorg Guest House](https://www.openstreetmap.org/node/1662665390) | guest house | 165–180 min | over 3 h | 0.0328 × | nothing found |  |
-| [Templetree Homestay](https://www.openstreetmap.org/node/6961195485) | guest house | 165–180 min | over 3 h | 0.0366 × | nothing found |  |
-| [Sahyadri Homestay](https://www.openstreetmap.org/node/11807492350) | guest house | 165–180 min | over 3 h | 0.0386 × | nothing found |  |
 | [Joychayan Home](https://www.openstreetmap.org/node/4575694290) | guest house | 165–180 min | over 3 h | 0.0392 × | nothing found |  |
-| [Madikeri Home Stay](https://www.openstreetmap.org/node/4694935894) | guest house | 165–180 min | over 3 h | 0.0419 × | nothing found |  |
-| [Spice Fields Cottage](https://www.openstreetmap.org/node/8377914611) | chalet | 165–180 min | over 3 h | 0.0446 × | nothing found |  |
-| [camp](https://www.openstreetmap.org/node/10113884080) | camp site, 2 on the map within 500 m | 165–180 min | over 3 h | 0.0448 × | nothing found |  |
+| [Pali Homestay](https://www.openstreetmap.org/node/14338164648) | guest house, 2 on the map within 500 m | 165–180 min | over 3 h | 0.04 × | nothing found |  |
 | [Unga Home](https://www.openstreetmap.org/node/4575694289) | guest house | 165–180 min | over 3 h | 0.0467 × | nothing found |  |
 | [Kashinathan Homestay](https://www.openstreetmap.org/node/7202918785) | guest house | 165–180 min | over 3 h | 0.0499 × | nothing found |  |
 | [Bodhivana](https://www.openstreetmap.org/node/7109099490) | hut | 165–180 min | over 3 h | 0.0517 × | nothing found |  |
 | [KN's Villa Holiday home](https://www.openstreetmap.org/node/5273378617) | guest house | 165–180 min | over 3 h | 0.0543 × | nothing found |  |
-| [Green Adventure Tent Stay Wayanad](https://www.openstreetmap.org/node/7310063845) | camp site | 165–180 min | over 3 h | 0.0547 × | nothing found |  |
+| [Coffee Village Retreat (New Villa)](https://www.openstreetmap.org/way/1427686575) | chalet, 2 on the map within 500 m | 165–180 min | over 3 h | 0.0545 × | nothing found |  |
 | [StayVista at Villa Estuaire](https://www.openstreetmap.org/node/14156558601) | chalet | 165–180 min | over 3 h | 0.0644 × | nothing found |  |
+| [HPV701](https://www.openstreetmap.org/way/1200042838) | chalet, 59 on the map within 500 m | 165–180 min | 165–180 min | 0.0664 × | nothing found |  |
 | [Raj Bhavan](https://www.openstreetmap.org/node/9115700124) | guest house | 165–180 min | over 3 h | 0.0862 × | 0.38 km from Bhadra WLS/Tiger Reserve (tiger reserve) |  |
 | [Golden Mist Plantation and Resort](https://www.openstreetmap.org/node/390865908) | guest house | 165–180 min | over 3 h | 0.0882 × | nothing found |  |
+| [Venappadath Guest House](https://www.openstreetmap.org/way/803803710) | guest house | 165–180 min | 165–180 min | 0.0954 × | nothing found |  |
+| [PWD Rest House Sulthan Bathery](https://www.openstreetmap.org/node/5273064626) | guest house | 165–180 min | 165–180 min | 0.127 × | 0.71 km from unnamed land (protected area of unknown kind) |  |
 | [Woodway Estate](https://www.openstreetmap.org/way/1229911787) | chalet | 165–180 min | over 3 h | 0.136 × | nothing found |  |
-| [APTDC](https://www.openstreetmap.org/way/455972885) | guest house | 165–180 min | over 3 h | 0.146 × | nothing found |  |
-| [Freakouts Glamping Zone](https://www.openstreetmap.org/way/1017754795) | camp site, 2 on the map within 500 m | 165–180 min | over 3 h | 0.15 × | nothing found |  |
+| [Jungle Retreat](https://www.openstreetmap.org/node/398990449) | guest house | 165–180 min | over 3 h | 0.144 × | nothing found |  |
 | [Stay Simple Greenline](https://www.openstreetmap.org/node/2493491383) | guest house | 165–180 min | over 3 h | 0.371 × | nothing found |  |
 
-### Viewpoints (20)
+### Viewpoints (18)
 
 Public places with nobody to call: look for an official page saying whether anyone may be there at night.
 
 | Place | Kind | Car, soonest | Car, from the centre | Town light | Map screen | Decision |
 | --- | --- | --- | --- | --- | --- | --- |
-| [BUKKAPATNAM](https://www.openstreetmap.org/node/4746588321) | viewpoint | 75–90 min | 120–135 min | 0.247 × | nothing found |  |
 | [Basavana Betta](https://www.openstreetmap.org/node/6031291200) | viewpoint | 75–90 min | 90–105 min | 0.31 × | inside Chilandi State Forest (reserved or state forest); 0.06 km from Cauvery WLS (wildlife sanctuary) |  |
-| [Bharachukki viewpoint](https://www.openstreetmap.org/node/1727492951) | viewpoint | 75–90 min | 90–105 min | 0.37 × | 0.1 km from Chilandi State Forest (reserved or state forest); 0.46 km from Cauvery WLS (wildlife sanctuary) |  |
 | [Watch Tower of Gaganachukki](https://www.openstreetmap.org/node/4393815946) | viewpoint | 75–90 min | 90–105 min | 0.449 × | 0.32 km from Chilandi State Forest (reserved or state forest); 0.87 km from Cauvery WLS (wildlife sanctuary) |  |
-| [Ashtachal](https://www.openstreetmap.org/node/7034674434) | viewpoint | 90–105 min | 120–135 min | 0.226 × | nothing found |  |
+| [BUKKAPATNAM](https://www.openstreetmap.org/node/4746588321) | viewpoint | 90–105 min | 120–135 min | 0.247 × | nothing found |  |
+| [Bharachukki viewpoint](https://www.openstreetmap.org/node/1727492951) | viewpoint | 90–105 min | 90–105 min | 0.37 × | 0.1 km from Chilandi State Forest (reserved or state forest); 0.46 km from Cauvery WLS (wildlife sanctuary) |  |
+| [Ashtachal](https://www.openstreetmap.org/node/7034674434) | viewpoint | 105–120 min | 120–135 min | 0.226 × | nothing found |  |
 | [Swamimalai Temple](https://www.openstreetmap.org/node/1707027058) | viewpoint | 105–120 min | 120–135 min | 0.39 × | inside Mangalam Reserved Forest (reserved or state forest) |  |
 | [Swamimalai Viewpoint](https://www.openstreetmap.org/node/11232804753) | viewpoint | 105–120 min | 120–135 min | 0.39 × | inside Mangalam Reserved Forest (reserved or state forest) |  |
 | [karidayur view point](https://www.openstreetmap.org/node/4229410394) | viewpoint | 120–135 min | 150–165 min | 0.471 × | nothing found |  |
 | [Valley View](https://www.openstreetmap.org/node/354952678) | viewpoint | 135–150 min | 150–165 min | 0.308 × | nothing found |  |
 | [Manjakuttai Sunrise View Point](https://www.openstreetmap.org/way/278166885) | viewpoint | 135–150 min | 150–165 min | 0.495 × | nothing found |  |
 | [Bisle Ghat View Point](https://www.openstreetmap.org/node/9387161996) | viewpoint | 165–180 min | over 3 h | 0.0375 × | 0.88 km from Pushpagiri Wildlife Sanctuary (wildlife sanctuary) |  |
-| [Nellarachal View Point](https://www.openstreetmap.org/node/14243888601) | viewpoint | 165–180 min | over 3 h | 0.0389 × | nothing found |  |
 | [Guddada Rangaswamy Betta](https://www.openstreetmap.org/node/14071152921) | viewpoint | 165–180 min | over 3 h | 0.0609 × | nothing found |  |
 | [Z Point](https://www.openstreetmap.org/node/3029492311) | viewpoint | 165–180 min | over 3 h | 0.0883 × | 0.86 km from Bhadra WLS/Tiger Reserve (tiger reserve) |  |
 | [Frog Hill Viewpoint](https://www.openstreetmap.org/node/1664462134) | viewpoint | 165–180 min | over 3 h | 0.124 × | nothing found |  |
 | [Needle Rock View Point](https://www.openstreetmap.org/node/1664459527) | viewpoint | 165–180 min | over 3 h | 0.137 × | nothing found |  |
-| [Penner river view](https://www.openstreetmap.org/node/4523304201) | viewpoint | 165–180 min | over 3 h | 0.155 × | nothing found |  |
 | [Mullayyanagiri](https://www.openstreetmap.org/node/1906509532) | viewpoint | 165–180 min | over 3 h | 0.181 × | nothing found |  |
 | [Bison Point](https://www.openstreetmap.org/node/321416009) | viewpoint | 165–180 min | over 3 h | 0.185 × | nothing found |  |
 | [Kalhatty Falls](https://www.openstreetmap.org/way/338242021) | viewpoint | 165–180 min | over 3 h | 0.217 × | nothing found |  |
 
-### Peaks (138)
+### Peaks (136)
 
 Listed in [leads.json](../../research/generated/bengaluru/leads.json) only. A peak has nobody to call and usually no road, so it is a lead only if an official page invites visitors at night.

@@ -4,7 +4,15 @@ Newest first. Add an entry when a choice would surprise someone reading the code
 
 ## December 2026, planner: Phase 10
 
-**Phase 10 stopped at Hyderabad's starting neighbourhoods.** Land OpenStreetMap marks as built-up holds 12% of the named neighbourhoods within 15 km of Hyderabad's point, against 69% in Bengaluru, so the rule gave 12 starting points. A new rule waits for a decision. See the [Phase 10 report](reports/hyderabad-region.md).
+**The city is its urban centre in the Global Human Settlement Layer** (approved 29 December 2026), not land OpenStreetMap marks as built-up. That land held 12% of the named neighbourhoods within 15 km of Hyderabad's point, against 69% in Bengaluru, so the old rule gave Hyderabad 12 starting points. The urban centre holds 97% of Hyderabad's and 96% of Bengaluru's, and is found the same way for any city, however well its land use is mapped. Starting points are still OpenStreetMap's named places 3 km apart (D4). Bengaluru's were made again by the new rule: 72 in place of 104, none of them reviewed yet. See the [Phase 10 report](reports/hyderabad-region.md).
+
+**The settlement grid is the 2020 one.** R2023A was published in 2023, so its 2025 and 2030 grids cannot be observations. The JRC's documentation sites were unavailable on 28 and 29 December 2026, so the file's checksum is the one Cosmos first downloaded, and the definition is quoted from the UN Statistical Commission's 2020 background document.
+
+**Urban-centre cells join only where they share an edge.** Cells meeting at a corner stay apart, the stricter reading of "contiguous".
+
+**Reachable areas must stay 5 km inside the extracts' outlines.** Roads end where an extract ends, so an area cut short at a missing state would stop at the edge rather than cross it. The travel step reads Geofabrik's outline of each extract and refuses to go on otherwise.
+
+**The place list's map keeps a fixed box,** 75.5° to 81.5° E, 15° to 20.5° N, the area its pre-made glow picture was drawn for. It used to read Hyderabad's hand-made map area, so Hyderabad's map area from the pipeline would have misplaced the picture. This was the one line of app code Hyderabad needed. The links to each city on that screen are now a list, because two of them ran together.
 
 **A region can be made from several Geofabrik extracts,** each cut to the region's box and then merged with osmium, so an object on a border counts once. Hyderabad needs the western zone for Maharashtra. A region with one extract records exactly what it did before.
 

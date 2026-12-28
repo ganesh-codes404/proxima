@@ -38,11 +38,11 @@ LIMITED_WORDS = {"private": "private", "no": "closed to traffic", "destination":
 
 
 def built_up(region: Region) -> shapely.Geometry:
-    """The built-up area the origins step drew, from its map file in docs/reviews/."""
+    """The city's urban centre, as the origins step drew it in its map file in docs/reviews/."""
     found = json.loads((REPO / "docs" / "reviews" / f"{region.id}-origins.geojson").read_text())
-    areas = [shape(f["geometry"]) for f in found["features"] if f["properties"].get("name") == "Built-up area"]
+    areas = [shape(f["geometry"]) for f in found["features"] if f["properties"].get("name") == "Urban centre"]
     if len(areas) != 1:
-        raise RuntimeError(f"docs/reviews/{region.id}-origins.geojson needs exactly one built-up area: run the origins step")
+        raise RuntimeError(f"docs/reviews/{region.id}-origins.geojson needs exactly one urban centre: run the origins step")
     return areas[0]
 
 

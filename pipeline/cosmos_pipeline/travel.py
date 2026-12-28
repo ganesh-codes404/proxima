@@ -17,14 +17,17 @@ import shapely
 from shapely import MultiPolygon, Point
 from shapely.geometry import mapping, shape
 
-from . import origins as places, review, valhalla
+from . import origins as places, review, settlement, valhalla
 from .geo import Flat, box_around, from_flat, km_between, to_flat
-from .osm import USER_AGENT, by_id, features, geometry
+from .osm import USER_AGENT, by_id, features, geometry, outlines
 from .provenance import Ledger, sha256_file, write_json
 from .settings import CACHE, REPO, Mode, Region, published
 from .valhalla import THREADS, Client
 
 GRID = 0.001  # degrees, about 110 m: reachable areas are stored on this grid
+# Reachable areas must stay this far inside the map data. Roads end where an extract ends, so an area cut short at a
+# state border would stop at the edge, not cross it. Geofabrik's outlines run out to sea along the coast.
+EDGE_KM = 5
 DENOISE = 0.2  # Valhalla drops pieces of a reachable area smaller than this share of the largest piece
 
 
@@ -62,18 +65,7 @@ def make_origins(region: Region, pbf: Path, client: Client, ledger: Ledger) -> N
     flat = Flat(*region.reference)
     centre = region.reference
 
-    patches, homes = [], []
-    for feature in features(pbf, f"wr/landuse={','.join(region.built_up)}", name="built-up", kinds="polygon"):
-        if feature["properties"].get("landuse") not in region.built_up:
-            continue  # a part of a larger shape, brought along by osmium, not itself built-up land
-        shape_ = shapely.make_valid(geometry(feature))
-        point = shape_.representative_point()
-        if km_between((point.y, point.x), centre) <= region.search_km:
-            patches.append(to_flat(flat, shape_))
-            if feature["properties"]["landuse"] == "residential":
-                homes.append(patches[-1])
-    area = places.built_up_area(patches, (0.0, 0.0), region.join_km)
-    homes_area = shapely.union_all(homes).intersection(area)  # where people live, as far as the map shows
+    area = to_flat(flat, settlement.city_area(region, settlement.fetch_grid(ledger)))  # the urban centre, in flat km
 
     found, unnamed, outside = [], 0, 0
     for feature in features(pbf, f"nwr/place={','.join(region.places)}", name="places", kinds="point,polygon"):
@@ -102,27 +94,25 @@ def make_origins(region: Region, pbf: Path, client: Client, ledger: Ledger) -> N
     )
     xy = [flat.xy(o["at"]["lat"], o["at"]["lon"]) for o in origins]
     summary = {
-        "builtUpKm2": round(area.area),
+        "cityKm2": round(area.area),
         "candidates": len(found),
         "unnamed": unnamed,
-        "outsideBuiltUp": outside,
+        "outsideCity": outside,
         "noRoad": roadless,
         "kept": len(origins),
         "groups": len({o["group"] for o in origins}),
         "coverageKm": region.coverage_km,
         "coverage": round(places.coverage(area, xy, region.coverage_km), 3),
         "farthestKm": round(places.farthest(area, xy), 1),
-        "homesKm2": round(homes_area.area),
-        "homesCoverage": round(places.coverage(homes_area, xy, region.coverage_km), 3),
-        "homesFarthestKm": round(places.farthest(homes_area, xy), 1),
     }
-    ledger.command("origins", f"osmium tags-filter wr/landuse={','.join(region.built_up)}", f"osmium tags-filter nwr/place={','.join(region.places)}",
+    ledger.command("origins", f"the urban centre (class {settlement.URBAN_CENTRE}) that holds the city's point, in GHS-SMOD R2023A for {settlement.YEAR}, "
+                   "its cells joined where they share an edge", f"osmium tags-filter nwr/place={','.join(region.places)}",
                    "Valhalla /locate, costing auto", f"keep if at least {region.spacing_km} km from every place kept before it")
 
     region_file = region.content / "region.json"
     old = json.loads(region_file.read_text()) if region_file.exists() else {}
     write_json(region_file, {
-        **ledger.header("roads", "routing"),
+        **ledger.header("roads", "routing", "settlement"),
         "id": region.id,
         "mapBox": old.get("mapBox") if old.get("origins") == origins else None,  # made again by the travel step
         "origins": origins,
@@ -136,7 +126,7 @@ def make_origins(region: Region, pbf: Path, client: Client, ledger: Ledger) -> N
 
 
 def write_review(region: Region, origins: list[dict], kept: list[places.Candidate], metres: dict[str, float], summary: dict, area) -> None:
-    """A sheet for a person to check the starting neighbourhoods, and a map file of them and the built-up area."""
+    """A sheet for a person to check the starting neighbourhoods, and a map file of them and the city's urban centre."""
     by_osm = {c.osm: c for c in kept}
     sheet = REPO / "docs" / "reviews" / f"{region.id}-origins.md"
     review.ours(sheet, f"# Starting neighbourhoods for {region.id.title()}: review")
@@ -147,21 +137,20 @@ def write_review(region: Region, origins: list[dict], kept: list[places.Candidat
     ]
     sheet.write_text(f"""# Starting neighbourhoods for {region.id.title()}: review
 
-Made by the pipeline (`pipeline/`, step `origins`) from OpenStreetMap data. **Not yet reviewed.** Nothing here is shown in the app yet.
+Made by the pipeline (`pipeline/`, step `origins`) from OpenStreetMap data and the Global Human Settlement Layer. **Not yet reviewed.**
 
 ## How they were chosen
 
-1. **Built-up area:** land OpenStreetMap marks as {', '.join(region.built_up)}, with patches less than {region.join_km * 1000:.0f} m apart joined, keeping the part that contains the city's point. It covers {summary['builtUpKm2']} km².
-2. **Candidates:** every named place inside it tagged {', '.join(region.places)}: {summary['candidates']}. Villages and hamlets count because the city has grown around them. Left out: {summary['unnamed']} with no name and {summary['outsideBuiltUp']} outside the built-up area, within {region.search_km:.0f} km of the city's point.
+1. **The city:** the urban centre that holds the city's point, in the European Commission's Global Human Settlement Layer for {settlement.YEAR} (GHS-SMOD R2023A, CC BY 4.0). An urban centre is 1 km cells with at least 1,500 people per km², in a cluster of at least 50,000 people, with gaps filled. Cells that are at least half built-up can be added. This is the definition the UN Statistical Commission endorsed in 2020. It covers {summary['cityKm2']} km².
+2. **Candidates:** every named place inside it tagged {', '.join(region.places)}: {summary['candidates']}. Villages and hamlets count because the city has grown around them. Left out: {summary['unnamed']} with no name and {summary['outsideCity']} outside the urban centre, within {region.search_km:.0f} km of the city's point.
 3. **Moved to a road:** each candidate was moved to the nearest road a car can use. {summary['noRoad']} had no road nearby and were dropped.
 4. **Spaced out:** places with a Wikidata or Wikipedia link first, as a sign that people know the name, then in the order {', '.join(region.places)}, nearer the centre first. Each was kept only if at least {region.spacing_km:.0f} km from every one kept before it.
 
 **Result:** {summary['kept']} starting neighbourhoods in {summary['groups']} squares of {region.group_km:.0f} km.
 
-- Of the {summary['homesKm2']} km² the map marks as homes, {summary['homesCoverage'] * 100:.0f}% lies within {region.coverage_km:.0f} km of a starting point, and none is more than {summary['homesFarthestKm']} km from one. The map does not mark every home, so this is a guide.
-- Of all built-up land, including industry and the airport, {summary['coverage'] * 100:.0f}% lies within {region.coverage_km:.0f} km, and none is more than {summary['farthestKm']} km away.
+- Of the urban centre, {summary['coverage'] * 100:.0f}% lies within {region.coverage_km:.0f} km of a starting point, and none of it is more than {summary['farthestKm']} km from one.
 
-The map file [{region.id}-origins.geojson]({region.id}-origins.geojson) shows the built-up area and every starting point. GitHub and [geojson.io](https://geojson.io) can display it.
+The map file [{region.id}-origins.geojson]({region.id}-origins.geojson) shows the urban centre and every starting point. GitHub and [geojson.io](https://geojson.io) can display it.
 
 ## What to check
 
@@ -179,7 +168,8 @@ Record the outcome here, with the date and your name, then run the pipeline agai
 """ + "\n".join(rows) + "\n")
     outline = shapely.simplify(area, 0.0005)
     collection = {"type": "FeatureCollection", "features": [
-        {"type": "Feature", "properties": {"name": "Built-up area", "fill": "#f2a33a", "fill-opacity": 0.15, "stroke": "#f2a33a"},
+        {"type": "Feature", "properties": {"name": "Urban centre", "fill": "#f2a33a", "fill-opacity": 0.15, "stroke": "#f2a33a",
+                                           "source": f"GHS-SMOD R2023A, {settlement.YEAR}, European Commission JRC, CC BY 4.0: {settlement.DOI}"},
          "geometry": json.loads(shapely.to_geojson(shapely.set_precision(outline, 0.0001)))},
         *({"type": "Feature", "properties": {"name": o["name"], "id": o["id"], "square": o["group"], "osm": o["osm"]},
            "geometry": {"type": "Point", "coordinates": [o["at"]["lon"], o["at"]["lat"]]}} for o in origins),
@@ -289,6 +279,19 @@ def matrix(client: Client, sources: list[tuple[str, tuple[float, float]]], targe
                 for (target, _), cell in zip(targets, row)
             }
     return table
+
+
+def inside_map_data(region: Region, extent, ledger: Ledger) -> None:
+    """Refuse reachable areas that come near the edge of the extracts, where missing roads could have cut them short."""
+    covered, notes = outlines(region)
+    flat = Flat(*region.reference)
+    near_edge = to_flat(flat, extent).buffer(EDGE_KM, quad_segs=4).difference(to_flat(flat, covered))
+    if near_edge.area > 0.01:
+        lon, lat = from_flat(flat, near_edge.representative_point()).coords[0]
+        raise RuntimeError(f"Reachable areas come within {EDGE_KM} km of the edge of the map data, near {lat:.2f}, {lon:.2f}: "
+                           f"add the Geofabrik extract that covers it to pipeline/regions/{region.id}.toml")
+    ledger.command("coverage", f"every area a car reaches in {region.extent_minutes} minutes lies at least {EDGE_KM} km inside the extracts' outlines",
+                   *notes)
 
 
 def lead_positions(region: Region, pbf: Path) -> dict[str, tuple[float, float]]:
@@ -418,13 +421,14 @@ def make_travel(region: Region, pbf: Path, client: Client, ledger: Ledger) -> No
     car = next(iter(region.modes))  # the first mode is the car
     step = region.minutes.index(region.extent_minutes)
     extent = shapely.union_all([found[o["id"]][car][step] for o in origins])
+    inside_map_data(region, extent, ledger)
     west, south, east, north = extent.bounds
     data["mapBox"] = box_around([(south, west), (north, east)], region.extent_margin_km)
     data["data"] = [
         {"layer": name, **{key: ledger.layers[name][key] for key in ("source", "url", "version", "retrieved", "licence", "checksum")}}
-        for name in ("roads", "routing", "speed-limits")
+        for name in ("roads", "routing", "speed-limits", "settlement")
     ]
-    data.update(ledger.header("roads", "routing", "speed-limits"))
+    data.update(ledger.header("roads", "routing", "speed-limits", "settlement"))
     write_json(region_file, data)
     ledger.output(region_file)
     print(f"reachable areas for {len(origins)} starting points in {time.time() - started:.0f} s; map area {data['mapBox']}")

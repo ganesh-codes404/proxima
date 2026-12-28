@@ -18,12 +18,11 @@ md5 = "5e219f860b53c5dd620d56489ba0e4b0" # as published beside the file
 clip = { west = 73.5, south = 9.0, east = 81.5, north = 17.0 }
 
 [origins]
-# Preferred in this order when two are too close. Villages and hamlets count only inside the built-up
-# area, where the city has grown around them: without them, parts of the city were 14 km from a starting point.
+# The city is its urban centre in the Global Human Settlement Layer: pipeline/cosmos_pipeline/settlement.py.
+# Places are preferred in this order when two are too close. Villages and hamlets count only inside the urban
+# centre, where the city has grown around them: without them, parts of the city were 14 km from a starting point.
 places = ["suburb", "quarter", "neighbourhood", "village", "hamlet"]
 spacing_km = 3.0 # decision D4
-built_up = ["residential", "commercial", "industrial", "retail"] # OpenStreetMap landuse values
-join_km = 0.3 # patches of built-up land this close are treated as one
 search_km = 60 # look no further than this from the city's point
 group_km = 10 # travel files are fetched per square of this size (docs/ARCHITECTURE.md section 9)
 coverage_km = 2 # docs/CITY_INTELLIGENCE.md section 10 asks how much of the city lies this close to a starting point

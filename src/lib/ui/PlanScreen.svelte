@@ -326,6 +326,11 @@
 				<a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>. Traffic adds to them, so check live traffic before you leave.
 			</p>
 			<p class="quiet">
+				Starting neighbourhoods are named places in OpenStreetMap, inside the city as the European Commission's
+				<a href="https://doi.org/10.2905/A0DF7A6F-49DE-46EA-9BDE-563437A6E2BA">Global Human Settlement Layer</a> draws it for 2020, under
+				<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+			</p>
+			<p class="quiet">
 				<a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Beyond 9 days,
 				Cosmos uses how often nights are clear in that month, from <a href="https://power.larc.nasa.gov/">NASA POWER</a>, and says so.
 			</p>

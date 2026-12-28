@@ -1,9 +1,11 @@
 """The pipeline's methods, on tiny made-up inputs. No map data or router needed."""
 
+import numpy as np
 import pytest
+from rasterio.transform import Affine
 from shapely import Point, box
 
-from cosmos_pipeline import origins as places
+from cosmos_pipeline import origins as places, settlement
 from cosmos_pipeline.closures import decode, share_followed
 from cosmos_pipeline.geo import Flat, box_around, from_flat, km_between, to_flat
 from cosmos_pipeline.travel import pick_trips
@@ -32,18 +34,28 @@ class TestDistances:
         assert box_around([(12.31, 76.52), (13.88, 78.66)], 10) == {"west": 76.4, "south": 12.2, "east": 78.8, "north": 14.0}
 
 
-class TestBuiltUpArea:
-    def test_keeps_the_piece_with_the_city_and_joins_close_patches(self):
-        city = box(-1, -1, 1, 1)
-        close = box(1.2, -1, 3, 1)  # 200 m away: joined
-        town = box(10, 10, 12, 12)  # a separate town: left out
-        area = places.built_up_area([city, close, town], (0, 0), join_km=0.3)
-        assert area.contains(Point(2, 0)) and area.contains(Point(1.1, 0))
-        assert not area.contains(Point(11, 11))
+class TestUrbanCentre:
+    # A 5 by 5 grid of 1-degree cells, west 0 and north 5, so a cell's centre is (row 4.5 - r, column c + 0.5).
+    grid = Affine(1, 0, 0, 0, -1, 5)
+    cells = np.array([
+        [30, 30, 12, 12, 30],  # the two cells on the right meet only at a corner, so each is an urban centre of its own
+        [30, 30, 21, 30, 12],
+        [12, 30, 21, 12, 12],
+        [12, 12, 11, 12, 30],  # a separate town
+        [12, 12, 11, 12, 30],
+    ], dtype=np.int16)
 
-    def test_refuses_land_that_misses_the_city(self):
+    def test_keeps_the_cells_that_share_an_edge_with_the_citys_cell(self):
+        area = settlement.urban_centre(self.cells, self.grid, (4.5, 0.5))
+        assert area.area == 5
+        assert area.covers(Point(1.5, 2.5)) and not area.covers(Point(3.5, 3.5)) and not area.covers(Point(4.5, 4.5))
+
+    def test_cells_meeting_at_a_corner_stay_apart(self):
+        assert settlement.urban_centre(self.cells, self.grid, (3.5, 3.5)).area == 1
+
+    def test_refuses_a_city_point_outside_every_urban_centre(self):
         with pytest.raises(ValueError):
-            places.built_up_area([box(5, 5, 6, 6)], (0, 0), 0.3)
+            settlement.urban_centre(self.cells, self.grid, (2.5, 2.5))
 
 
 class TestChoosingStartingPoints:
