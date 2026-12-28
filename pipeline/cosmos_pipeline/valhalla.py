@@ -42,35 +42,47 @@ def in_container(*command: str) -> list[str]:
     return ["run", "--rm", "-v", f"{CACHE}:/data", IMAGE, "sh", "-c", " ".join(command)]
 
 
-def write_config() -> Path:
+def folder(region_id: str) -> Path:
+    """Each region's own routing tiles and settings, so building one region never overwrites another's."""
+    return CACHE / "valhalla" / region_id
+
+
+def write_config(region_id: str) -> Path:
     config = json.loads(docker("run", "--rm", IMAGE, "valhalla_build_config"))
     mjolnir = config["mjolnir"]
+    base = f"/data/valhalla/{region_id}"
     mjolnir.update({
-        "tile_dir": "/data/valhalla/tiles",
-        "tile_extract": "/data/valhalla/tiles.tar",
-        "admin": "/data/valhalla/admins.sqlite",
-        "timezone": "/data/valhalla/timezones.sqlite",
+        "tile_dir": f"{base}/tiles",
+        "tile_extract": f"{base}/tiles.tar",
+        "admin": f"{base}/admins.sqlite",
+        "timezone": f"{base}/timezones.sqlite",
         "concurrency": THREADS,
     })
     for (section, key), value in LIMITS.items():
         config["service_limits"][section][key] = value
-    path = CACHE / "valhalla" / "valhalla.json"
+    path = folder(region_id) / "valhalla.json"
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(config, indent=1, sort_keys=True) + "\n")
     return path
 
 
-def build(pbf: Path, ledger: Ledger) -> None:
+def built_from(pbf: Path) -> str:
+    """What the tiles depend on: the router's image, the map data and our limits. Not the file paths."""
+    return f"{IMAGE}@{image_digest()} {sha256_file(pbf)} {json.dumps(sorted((f'{s}.{k}', v) for (s, k), v in LIMITS.items()))}"
+
+
+def build(region_id: str, pbf: Path, ledger: Ledger) -> None:
     """Time zones, country borders and routing tiles. Skipped when the inputs have not changed."""
-    config = write_config()
-    stamp = CACHE / "valhalla" / "built-from"
-    wanted = f"{IMAGE}@{image_digest()} {sha256_file(pbf)} {sha256_file(config)}"
+    write_config(region_id)
+    stamp = folder(region_id) / "built-from"
+    wanted = built_from(pbf)
     inside = f"/data/{pbf.relative_to(CACHE)}"
+    base = f"/data/valhalla/{region_id}"
     steps = [
-        "valhalla_build_timezones > /data/valhalla/timezones.sqlite",
-        f"valhalla_build_admins -c /data/valhalla/valhalla.json {inside}",
-        f"valhalla_build_tiles -c /data/valhalla/valhalla.json {inside}",
-        "valhalla_build_extract -c /data/valhalla/valhalla.json --overwrite",
+        f"valhalla_build_timezones > {base}/timezones.sqlite",
+        f"valhalla_build_admins -c {base}/valhalla.json {inside}",
+        f"valhalla_build_tiles -c {base}/valhalla.json {inside}",
+        f"valhalla_build_extract -c {base}/valhalla.json --overwrite",
     ]
     if not (stamp.exists() and stamp.read_text() == wanted):
         for step in steps:
@@ -88,10 +100,10 @@ def build(pbf: Path, ledger: Ledger) -> None:
     )
 
 
-def serve() -> "Client":
+def serve(region_id: str) -> "Client":
     stop()
     docker("run", "-d", "--name", CONTAINER, "-p", f"127.0.0.1:{PORT}:8002", "-v", f"{CACHE}:/data", IMAGE,
-           "valhalla_service", "/data/valhalla/valhalla.json", str(THREADS))
+           "valhalla_service", f"/data/valhalla/{region_id}/valhalla.json", str(THREADS))
     client = Client()
     for _ in range(120):
         try:

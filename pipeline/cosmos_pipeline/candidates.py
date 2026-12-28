@@ -22,7 +22,7 @@ from . import darkness, osm, review, screen
 from .closures import decode
 from .geo import km_between
 from .provenance import Ledger, write_json
-from .settings import REPO, Region
+from .settings import Region
 
 # OpenStreetMap tags for leads, as CITY_INTELLIGENCE.md section 7 lists them, and how the sheet names each.
 STAYS = {"camp_site": "camp site", "guest_house": "guest house", "chalet": "chalet", "alpine_hut": "hut", "wilderness_hut": "hut"}
@@ -157,15 +157,17 @@ def find_candidates(region: Region, pbf: Path, reach: Reach, atlas: darkness.Atl
 
 
 def make_leads(region: Region, pbf: Path, ledger: Ledger) -> None:
+    sheet, title = review.sheet_of(region)
+    review.ours(sheet, title)  # before any work, so a refusal leaves nothing half-written
     research = region.research
     travel = json.loads((research / "travel-to-leads.json").read_text())
     dark = {lead["id"]: lead for lead in json.loads((research / "darkness-leads.json").read_text())["leads"]}
     horizon = {lead["id"]: lead for lead in json.loads((research / "horizon-leads.json").read_text())["leads"]}
     positions = {lead["id"]: (lead["at"]["lat"], lead["at"]["lon"]) for lead in travel["leads"] if lead["at"]}
     for lead in region.leads:
-        missing = [name for name, data in (("travel", positions), ("darkness", dark), ("horizon", horizon)) if lead.osm and lead.id not in data]
+        missing = [name for name, data in (("travel", positions), ("darkness", dark), ("horizon", horizon)) if (lead.osm or lead.at) and lead.id not in data]
         if missing:
-            raise RuntimeError(f"{lead.id} has a map record but no {' or '.join(missing)} yet: run those steps first")
+            raise RuntimeError(f"{lead.id} has a position but no {' or '.join(missing)} yet: run those steps first")
 
     screening = screen.Screen(screen.load_areas(pbf), region.screen.near_km)
     atlas = darkness.Atlas(darkness.fetch_atlas(ledger))
@@ -192,7 +194,6 @@ def make_leads(region: Region, pbf: Path, ledger: Ledger) -> None:
         "leftOut": left_out,
     })
     ledger.output(path)
-    sheet = REPO / "docs" / "reviews" / f"{region.id}.md"
     review.write(sheet, region, leads, candidates, left_out, travel, dark, horizon, reach)
     ledger.command("leads", f"uv run python -m cosmos_pipeline {region.id} leads", f"run on {date.today().isoformat()}")
     print(f"{len(leads)} leads, {sum(1 for l in leads if l['screen'] and any(f['inside'] for f in l['screen']))} inside an area the map screens; "

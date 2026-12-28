@@ -2,6 +2,18 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, planner: Phase 10
+
+**Phase 10 stopped at Hyderabad's starting neighbourhoods.** Land OpenStreetMap marks as built-up holds 12% of the named neighbourhoods within 15 km of Hyderabad's point, against 69% in Bengaluru, so the rule gave 12 starting points. A new rule waits for a decision. See the [Phase 10 report](reports/hyderabad-region.md).
+
+**A region can be made from several Geofabrik extracts,** each cut to the region's box and then merged with osmium, so an object on a border counts once. Hyderabad needs the western zone for Maharashtra. A region with one extract records exactly what it did before.
+
+**Each region has its own routing tiles,** in `pipeline/cache/valhalla/<region>/`. What the tiles depend on is now the router's image, the map data and our limits, not the settings file, which names the folder. Bengaluru's tiles were moved, not rebuilt, after a check that they match.
+
+**The pipeline never overwrites a review sheet it did not write.** Each of its sheets starts with its own title, and a step stops before any work if the file has another. Hyderabad's sheet was written by hand.
+
+**Leads can give a position instead of a map record.** Hyderabad's drafts have no map records, so its nine leads repeat their records' positions, sources and words, and a test keeps them in step.
+
 ## December 2026, planner: Phase 9
 
 **No destination was published.** Publishing needs calls or visits and a second reviewer (docs/place-checks.md). This phase built everything around them, so the first checked place becomes plannable with four commands. See the [Phase 9 report](reports/first-destinations.md).

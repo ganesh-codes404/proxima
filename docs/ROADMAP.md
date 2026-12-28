@@ -1,6 +1,6 @@
 # Roadmap: a stargazing planner that starts from where you live
 
-> **Status: approved 27 December 2026. Phases 0 and 1 are done. Phase 2 is built and waits for two checks by you: the starting neighbourhoods and the trips by hand. Phase 3 is built, with the change since 2014 worked out from NASA's files. Phase 4 is built. Phase 5 is built: the sheet is ready for calls. Phase 6 is built: the planner, with no screen yet. Phase 7 is built: weather for destinations. Phase 8 is built: the Plan screen, which can plan no real place until Phase 9 publishes some. Phase 9's tools are built and its darkness comparison is written up; publishing waits for your calls and a second review.** Each phase ends with something that can be tested on its own and is committed locally. The next phase starts only after your approval, as with earlier increments. This roadmap replaces the unapproved Increment 4. Nothing is deployed or launched.
+> **Status: approved 27 December 2026. Phases 0 and 1 are done. Phase 2 is built and waits for two checks by you: the starting neighbourhoods and the trips by hand. Phase 3 is built, with the change since 2014 worked out from NASA's files. Phase 4 is built. Phase 5 is built: the sheet is ready for calls. Phase 6 is built: the planner, with no screen yet. Phase 7 is built: weather for destinations. Phase 8 is built: the Plan screen, which can plan no real place until Phase 9 publishes some. Phase 9's tools are built and its darkness comparison is written up; publishing waits for your calls and a second review. Phase 10 is paused: the pipeline handles a second region, but Hyderabad's map has too little land marked built-up for the rule that picks starting neighbourhoods, and choosing another rule waits for you.** Each phase ends with something that can be tested on its own and is committed locally. The next phase starts only after your approval, as with earlier increments. This roadmap replaces the unapproved Increment 4. Nothing is deployed or launched.
 
 The goal: a person opens Cosmos, chooses when they want to go stargazing, and Cosmos finds the best realistic destinations reachable from where they live, even well outside their city.
 
@@ -156,7 +156,7 @@ Places joins Plan. Only published destinations appear, and drafts appear only in
 
 **Done when** the planner recommends at least one checked destination in each category the region can support, and the comparison is written up.
 
-## Phase 10: Hyderabad
+## Phase 10: Hyderabad (paused, 28 December 2026, at starting neighbourhoods. Report in [reports/hyderabad-region.md](reports/hyderabad-region.md))
 
 **Builds:**
 

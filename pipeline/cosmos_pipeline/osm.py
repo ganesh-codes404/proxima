@@ -13,7 +13,7 @@ from pathlib import Path
 from shapely.geometry import shape
 
 from .provenance import Ledger, sha256_file
-from .settings import CACHE, Region
+from .settings import CACHE, Extract, Region
 
 USER_AGENT = "cosmos-pipeline (offline, run by hand)"
 
@@ -22,30 +22,46 @@ def run(*args: str) -> str:
     return subprocess.run(args, check=True, capture_output=True, text=True).stdout
 
 
-def fetch_extract(region: Region, ledger: Ledger) -> Path:
-    """Download the dated extract once, and refuse it unless it matches Geofabrik's published checksum."""
+def fetch(extract: Extract) -> Path:
+    """Download a dated extract once, and refuse it unless it matches Geofabrik's published checksum."""
     folder = CACHE / "downloads"
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / region.extract_name
-    if not path.exists() or md5_file(path) != region.extract_md5:
+    path = folder / extract.name
+    if not path.exists() or md5_file(path) != extract.md5:
         partial = path.with_suffix(".part")
-        request = urllib.request.Request(region.extract_url, headers={"User-Agent": USER_AGENT})
+        request = urllib.request.Request(extract.url, headers={"User-Agent": USER_AGENT})
         with urllib.request.urlopen(request) as response, open(partial, "wb") as file:
             shutil.copyfileobj(response, file, 1 << 20)
-        if md5_file(partial) != region.extract_md5:
+        if md5_file(partial) != extract.md5:
             partial.unlink()
-            raise RuntimeError(f"{region.extract_name} does not match the checksum Geofabrik publishes")
+            raise RuntimeError(f"{extract.name} does not match the checksum Geofabrik publishes")
         partial.rename(path)
+    return path
+
+
+INDEX = "https://download.geofabrik.de/asia/india.html"  # lists every Indian extract
+
+
+def fetch_extracts(region: Region, ledger: Ledger) -> list[Path]:
+    paths = [fetch(extract) for extract in region.extracts]
+    if len(paths) == 1:
+        extract, path = region.extracts[0], paths[0]
+        ledger.layer("roads", source="OpenStreetMap contributors, extract by Geofabrik", url=extract.url, version=data_date(path),
+                     licence="ODbL 1.0", checksum=sha256_file(path), note=f"MD5 {extract.md5}, as published by Geofabrik")
+        return paths
+    dates = sorted({data_date(path) for path in paths})
+    sums = [sha256_file(path) for path in paths]
     ledger.layer(
         "roads",
-        source="OpenStreetMap contributors, extract by Geofabrik",
-        url=region.extract_url,
-        version=data_date(path),
+        source="OpenStreetMap contributors, extracts by Geofabrik, merged",
+        url=INDEX,
+        version=" and ".join(dates),
         licence="ODbL 1.0",
-        checksum=sha256_file(path),
-        note=f"MD5 {region.extract_md5}, as published by Geofabrik",
+        checksum="sha256:" + hashlib.sha256("".join(sums).encode()).hexdigest(),
+        note="The checksum is of the extracts' own checksums, in this order: "
+             + "; ".join(f"{e.url} (MD5 {e.md5}, as published by Geofabrik) {s}" for e, s in zip(region.extracts, sums)),
     )
-    return path
+    return paths
 
 
 def md5_file(path: Path) -> str:
@@ -61,19 +77,25 @@ def data_date(path: Path) -> str:
     return run("osmium", "fileinfo", "-g", "header.option.osmosis_replication_timestamp", str(path)).strip()
 
 
-def clip(region: Region, extract: Path, ledger: Ledger) -> Path:
+def clip(region: Region, extracts: list[Path], ledger: Ledger) -> Path:
+    """Cut each extract to the region's box. Several are then merged: objects in both, along a border, count once."""
     box = region.clip
     out = CACHE / "extract" / f"{region.id}.osm.pbf"
     stamp = out.with_suffix(".source")
-    wanted = f"{sha256_file(extract)} {box}"
+    wanted = f"{' '.join(sha256_file(path) for path in extracts)} {box}"
     if out.exists() and stamp.exists() and stamp.read_text() == wanted:
         return out
     out.parent.mkdir(parents=True, exist_ok=True)
     bbox = f"{box['west']},{box['south']},{box['east']},{box['north']}"
-    command = ["osmium", "extract", "--bbox", bbox, "--strategy", "complete_ways", "--overwrite", "-o", str(out), str(extract)]
-    run(*command)
+    pieces = [out] if len(extracts) == 1 else [out.with_name(f"{region.id}-{path.stem.split('.')[0]}.osm.pbf") for path in extracts]
+    commands = [["osmium", "extract", "--bbox", bbox, "--strategy", "complete_ways", "--overwrite", "-o", str(piece), str(path)]
+                for piece, path in zip(pieces, extracts)]
+    if len(extracts) > 1:
+        commands.append(["osmium", "merge", "--overwrite", "-o", str(out), *map(str, pieces)])
+    for command in commands:
+        run(*command)
     stamp.write_text(wanted)
-    ledger.command("clip", " ".join(command).replace(str(CACHE), "pipeline/cache"))
+    ledger.command("clip", *(" ".join(command).replace(str(CACHE), "pipeline/cache") for command in commands))
     return out
 
 

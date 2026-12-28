@@ -39,15 +39,15 @@ def main(argv: list[str]) -> None:
     region = load(argv[0])
     ledger = Ledger(region.content / "provenance.json")
     steps = STEPS if argv[1] == "all" else (argv[1],)
-    extract = osm.fetch_extract(region, ledger)
-    pbf = osm.clip(region, extract, ledger)
+    extracts = osm.fetch_extracts(region, ledger)
+    pbf = osm.clip(region, extracts, ledger)
     if "tiles" in steps:
-        valhalla.build(pbf, ledger)
+        valhalla.build(region.id, pbf, ledger)
     needs_router = [step for step in steps if step in NEEDS_ROUTER]
     if needs_router:
         from . import closures, travel  # noqa: PLC0415 (only needed with the router)
 
-        client = valhalla.serve()
+        client = valhalla.serve(region.id)
         try:
             for step in needs_router:
                 if step == "origins":

@@ -26,15 +26,28 @@ KINDS = ("state-run stay", "camp", "observatory", "viewpoint", "private stay", "
 
 
 @dataclass(frozen=True)
+class Extract:
+    """One of Geofabrik's dated extracts. A region near a state border may need several, merged after cutting."""
+
+    url: str
+    md5: str  # as Geofabrik publishes it beside the file
+
+    @property
+    def name(self) -> str:
+        return self.url.rsplit("/", 1)[1]
+
+
+@dataclass(frozen=True)
 class Lead:
     id: str
     name: str
     source: str
-    osm: str | None  # None until a map record is found; such a lead gets no travel times
+    osm: str | None  # None until a map record is found; such a lead gets no travel times unless it has `at`
     found: str = "official stay"  # one of FOUND
     kind: str = "state-run stay"  # one of KINDS
     read: str = ""  # the day the source was read, as YYYY-MM-DD
     says: str = ""  # what the source says, in a sentence or two. Only what it says: nothing it does not
+    at: tuple[float, float] | None = None  # (lat, lon), for a place with no map record: a draft's own position
 
 
 @dataclass(frozen=True)
@@ -85,8 +98,7 @@ class Horizon:
 class Region:
     id: str
     reference: tuple[float, float]
-    extract_url: str
-    extract_md5: str
+    extracts: tuple[Extract, ...]
     clip: dict[str, float]
     places: tuple[str, ...]
     spacing_km: float
@@ -110,10 +122,6 @@ class Region:
     clubs: tuple[Club, ...]
 
     @property
-    def extract_name(self) -> str:
-        return self.extract_url.rsplit("/", 1)[1]
-
-    @property
     def content(self) -> Path:
         """Generated data the app may use, committed with its provenance."""
         return REPO / "src" / "content" / "regions" / self.id
@@ -133,8 +141,7 @@ def load(region_id: str, folder: Path = PIPELINE / "regions") -> Region:
     return Region(
         id=raw["id"],
         reference=(raw["reference"]["lat"], raw["reference"]["lon"]),
-        extract_url=extract["url"],
-        extract_md5=extract["md5"],
+        extracts=tuple(Extract(**part) for part in extract.get("parts") or [{"url": extract["url"], "md5": extract["md5"]}]),
         clip=extract["clip"],
         places=tuple(origins["places"]),
         spacing_km=origins["spacing_km"],
@@ -160,7 +167,10 @@ def load(region_id: str, folder: Path = PIPELINE / "regions") -> Region:
 
 
 def lead(raw: dict) -> Lead:
-    found = Lead(**{"osm": None, **raw})
+    at = raw.get("at")
+    found = Lead(**{"osm": None, **raw, "at": None if at is None else (at["lat"], at["lon"])})
+    if found.osm and found.at:
+        raise ValueError(f"{found.id}: give a map record or a position, not both")
     if found.found not in FOUND or found.kind not in KINDS:
         raise ValueError(f"{found.id}: found must be one of {FOUND}, and kind one of {KINDS}")
     return found

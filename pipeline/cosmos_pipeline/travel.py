@@ -17,7 +17,7 @@ import shapely
 from shapely import MultiPolygon, Point
 from shapely.geometry import mapping, shape
 
-from . import origins as places
+from . import origins as places, review, valhalla
 from .geo import Flat, box_around, from_flat, km_between, to_flat
 from .osm import USER_AGENT, by_id, features, geometry
 from .provenance import Ledger, sha256_file, write_json
@@ -139,6 +139,7 @@ def write_review(region: Region, origins: list[dict], kept: list[places.Candidat
     """A sheet for a person to check the starting neighbourhoods, and a map file of them and the built-up area."""
     by_osm = {c.osm: c for c in kept}
     sheet = REPO / "docs" / "reviews" / f"{region.id}-origins.md"
+    review.ours(sheet, f"# Starting neighbourhoods for {region.id.title()}: review")
     names = [o["name"] for o in origins]
     rows = [
         f"| {o['name']} | {by_osm[o['osm']].place}{', well known' if by_osm[o['osm']].known else ''} | [{o['osm']}](https://www.openstreetmap.org/{o['osm']}) | {o['at']['lat']:.5f}, {o['at']['lon']:.5f} | {o['group']} | {metres[o['osm']]:.0f} m | {places.needs_a_look(o['name'], names)} |"
@@ -291,9 +292,10 @@ def matrix(client: Client, sources: list[tuple[str, tuple[float, float]]], targe
 
 
 def lead_positions(region: Region, pbf: Path) -> dict[str, tuple[float, float]]:
+    """Each lead's position: from its map record, or as given for a place with none."""
     wanted = [lead for lead in region.leads if lead.osm]
-    found = by_id(pbf, [lead.osm for lead in wanted], name="leads")
-    positions = {}
+    found = by_id(pbf, [lead.osm for lead in wanted], name="leads") if wanted else {}
+    positions = {lead.id: lead.at for lead in region.leads if lead.at}
     for lead in wanted:
         if lead.osm not in found:
             raise RuntimeError(f"{lead.id}: {lead.osm} is not in the map data")
@@ -408,7 +410,7 @@ def make_travel(region: Region, pbf: Path, client: Client, ledger: Ledger) -> No
                  licence="Notification in the Gazette of India", checksum=limits["checksum"], retrieved=limits["retrieved"])
     ledger.layer("time-zones", source="timezone-boundary-builder, fetched by valhalla_build_timezones",
                  url="https://github.com/evansiroky/timezone-boundary-builder/releases/tag/2026f", version="2026f", licence="ODbL 1.0",
-                 checksum=sha256_file(CACHE / "valhalla" / "timezones.sqlite"),
+                 checksum=sha256_file(valhalla.folder(region.id) / "timezones.sqlite"),
                  note="Used by Valhalla for times of day, such as night closures")
 
     started = time.time()
@@ -467,6 +469,7 @@ def pick_trips(origins: list[dict], positions: dict[str, tuple[float, float]], r
 
 def write_trip_sheet(region: Region, origins: list[dict], leads: dict) -> None:
     sheet = REPO / "docs" / "reviews" / f"{region.id}-trips.md"
+    review.ours(sheet, f"# Travel times for {region.id.title()}: check by hand")
     kept: dict[str, list[str]] = {}
     if sheet.exists():  # keep what a person has already filled in
         for line in sheet.read_text().splitlines():

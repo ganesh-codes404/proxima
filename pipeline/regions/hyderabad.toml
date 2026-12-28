@@ -1,0 +1,181 @@
+# Region settings for Hyderabad. The pipeline reads this; the app never does.
+# What each setting means, and why it has this value: docs/CITY_INTELLIGENCE.md section 3.
+# Every setting that is not about the place itself is Bengaluru's, unchanged: a second city should need no new rules.
+
+id = "hyderabad" # the same id as in src/content/regions.ts
+
+# The city's point. A test checks it matches src/content/cities.ts.
+[reference]
+lat = 17.38405
+lon = 78.45636
+
+[extract]
+# Geofabrik's dated extracts, so a later run reads exactly the same map. Three hours by car from Hyderabad reaches
+# Maharashtra, which Geofabrik puts in its western zone, so both zones are cut to the box and merged.
+# Chhattisgarh and Odisha (central and eastern zones) are expected to lie beyond three hours. That is to be confirmed
+# against the reachable areas when the travel step runs (docs/reports/hyderabad-region.md).
+parts = [
+  { url = "https://download.geofabrik.de/asia/india/southern-zone/southern-zone-261226.osm.pbf", md5 = "5e219f860b53c5dd620d56489ba0e4b0" },
+  { url = "https://download.geofabrik.de/asia/india/western-zone/western-zone-261226.osm.pbf", md5 = "c3faab878462b29e6589b5b9f246bf2d" },
+] # each md5 as published beside its file
+# Cut to a box about 440 km around the city, as for Bengaluru: far wider than the longest band.
+clip = { west = 74.5, south = 13.4, east = 82.5, north = 21.4 }
+
+[origins]
+# Preferred in this order when two are too close. Villages and hamlets count only inside the built-up area.
+places = ["suburb", "quarter", "neighbourhood", "village", "hamlet"]
+spacing_km = 3.0 # decision D4
+built_up = ["residential", "commercial", "industrial", "retail"] # OpenStreetMap landuse values
+join_km = 0.3 # patches of built-up land this close are treated as one
+search_km = 60 # look no further than this from the city's point
+group_km = 10 # travel files are fetched per square of this size (docs/ARCHITECTURE.md section 9)
+coverage_km = 2 # docs/CITY_INTELLIGENCE.md section 10 asks how much of the city lies this close to a starting point
+
+[travel]
+minutes = [15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165, 180] # reachable areas, in 15-minute steps
+extent_minutes = 180 # the region's map covers what a car reaches in this time, from any starting point
+extent_margin_km = 10
+generalize_m = 250 # smoothing for the 15-minute area, growing in proportion: 3 km for 3 hours. Then a 0.001-degree grid
+
+# Top speeds are India's legal maximums: see bengaluru.toml for the reasoning, which is the same here.
+[travel.speed_limits]
+source = "Ministry of Road Transport and Highways, notification S.O. 1522(E), Gazette of India, 6 April 2018"
+url = "https://www.acma.in/uploads/ciculer-attachement/FN-April2018-Speedlimits.pdf" # a copy of the Gazette page, read on 27 December 2026
+checksum = "sha256:b653f90b286bacd6a33e2394ca6d688da944f502a0db3e38406aa7d5b36095fd"
+retrieved = "2026-12-27"
+
+[travel.modes.car]
+costing = "auto"
+top_speed = 120
+
+[travel.modes.two-wheeler]
+costing = "motorcycle" # chosen over motor_scooter in docs/reports/bengaluru-travel.md
+top_speed = 80
+
+[travel.compare.motor-scooter]
+costing = "motor_scooter"
+top_speed = 80
+
+[horizon]
+# See bengaluru.toml: the same method, for the same reasons.
+eye_m = 1.6
+near_m = 90
+fine_km = 50
+refraction = 0.13
+# The highest land in India south of the Himalayas: Anamudi, 2,695 m. It is far outside this region, but no land here
+# is higher, so the same bound holds.
+highest_m = 2695
+
+[darkness]
+zooms = [4, 8]
+
+[darkness.change]
+# See bengaluru.toml.
+from_year = 2014
+to_year = 2025
+falloff = 2.5
+near_km = 1
+reach_km = 100
+rise = 1.5
+coverage = 0.9
+
+[screen]
+near_km = 1
+darkest_band = 2
+same_place_m = 500
+
+# Leads. Hyderabad's are its nine draft destinations, each listed with the position, source and words of its record in
+# src/content/destinations/hyderabad.ts (a test checks they match). No map records were looked for, so each gives its
+# position with `at`. They get travel times, darkness and a horizon for review, which never reach the app: a draft
+# becomes a destination only through docs/place-checks.md. The leads step is not run for Hyderabad, because its review
+# sheet (docs/reviews/hyderabad.md) was written by hand.
+
+[[leads]]
+id = "forest-trek-park"
+name = "Forest Trek Park, Manchirevula"
+source = "https://deccanwoodsandtrails.com/product/nature-camp/"
+at = { lat = 17.37697, lon = 78.35379 }
+found = "official stay"
+kind = "camp"
+read = "2026-12-19"
+says = "A night camp in tents every Saturday, run by the state forest corporation."
+
+[[leads]]
+id = "the-breeze-ananthagiri"
+name = "The Breeze, Ananthagiri Hills"
+source = "https://deccanwoodsandtrails.com/the-breeze-at-vikarabad/"
+at = { lat = 17.32283, lon = 77.86186 }
+found = "official stay"
+kind = "camp"
+read = "2026-12-19"
+says = "Tents in the hills, with a bonfire and dinner after dark. Run by the state forest corporation."
+
+[[leads]]
+id = "haritha-ananthagiri"
+name = "Haritha Valley View Resort, Ananthagiri Hills"
+source = "https://vikarabad.telangana.gov.in/where-to-stay/"
+at = { lat = 17.31201, lon = 77.87549 }
+found = "official stay"
+kind = "state-run stay"
+read = "2026-12-19"
+says = "A state-run resort in the hills that holds campfires."
+
+[[leads]]
+id = "munnanur-jungle-resort"
+name = "Munnanur Jungle Resort, Amrabad"
+source = "https://deccanwoodsandtrails.com/munnanur-jungle-resort-on-the-tigers-trail/"
+at = { lat = 16.3755, lon = 78.7571 }
+found = "official stay"
+kind = "state-run stay"
+read = "2026-12-19"
+says = "Twelve rooms by a tiger reserve, with an evening bonfire. Run by the state forest corporation."
+
+[[leads]]
+id = "domalapenta"
+name = "Domalapenta rooms, Amrabad"
+source = "https://amrabadtigerreserve.com/domalapenta-akkamaha-devi-stay-package-2/"
+at = { lat = 16.1051, lon = 78.8969 }
+found = "official stay"
+kind = "state-run stay"
+read = "2026-12-19"
+says = "Rooms above the Krishna river, some with a balcony or a rooftop. Run by the tiger reserve."
+
+[[leads]]
+id = "vijay-vihar"
+name = "Vijay Vihar, Nagarjuna Sagar"
+source = "https://tourism.telangana.gov.in/all-hotels"
+at = { lat = 16.61097, lon = 79.29645 }
+found = "official stay"
+kind = "state-run stay"
+read = "2026-12-19"
+says = "A state-run hotel at Nagarjuna Sagar."
+
+[[leads]]
+id = "singoor"
+name = "Singoor state hotel"
+source = "https://tourism.telangana.gov.in/all-hotels"
+at = { lat = 17.75607, lon = 77.94068 }
+found = "official stay"
+kind = "state-run stay"
+read = "2026-12-19"
+says = "A state-run hotel at Singoor."
+
+[[leads]]
+id = "haritha-edupayala"
+name = "Haritha Hotel, Edupayala"
+source = "https://tourism.telangana.gov.in/all-hotels"
+at = { lat = 18.0144, lon = 78.1631 }
+found = "official stay"
+kind = "state-run stay"
+read = "2026-12-19"
+says = "A state-run hotel at Edupayala."
+
+[[leads]]
+id = "haritha-ranganayak-sagar"
+name = "Haritha Hotel, Ranganayak Sagar"
+source = "https://tourism.telangana.gov.in/all-hotels"
+at = { lat = 18.1529, lon = 78.8805 }
+found = "official stay"
+kind = "state-run stay"
+read = "2026-12-19"
+says = "A state-run hotel at Ranganayak Sagar."

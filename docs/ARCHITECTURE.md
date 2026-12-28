@@ -120,7 +120,7 @@ Sizes were estimates. Phase 2 measured the travel files: 24 for Bengaluru, up to
 
 ```
 pipeline/                       Python, offline only (pyproject.toml, uv.lock)
-  regions/bengaluru.toml        Region settings: reference point, map box, rules for starting points
+  regions/<region>.toml         Region settings: reference point, extracts and box, rules for starting points, leads
   cosmos_pipeline/              osm.py, travel.py, darkness.py, terrain.py, screen.py, candidates.py, review.py, provenance.py
   tests/                        pytest, with tiny fixtures
 src/content/regions/bengaluru/  Generated data, committed, with provenance
@@ -131,7 +131,7 @@ src/routes/plan/                The Plan screen
 worker/                         Weather, extended to lists of destinations
 ```
 
-Large downloads stay outside the project, in a folder Git ignores, with checksums recorded. These include the map extract, elevation tiles and satellite files.
+Large downloads stay outside the project, in a folder Git ignores, with checksums recorded. These include the map extracts, elevation tiles and satellite files. Each region's routing tiles have their own folder there.
 
 ## 8. A request, from start to finish
 

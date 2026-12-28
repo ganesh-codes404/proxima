@@ -22,6 +22,18 @@ EARLIER = ("Record", "Decision")
 WINDS = ("north", "north-east", "east", "south-east", "south", "south-west", "west", "north-west")
 
 
+def ours(sheet: Path, title: str) -> None:
+    """Refuse to overwrite a sheet the pipeline did not write. Each of ours starts with its own title."""
+    if sheet.exists() and sheet.read_text().split("\n", 1)[0] != title:
+        raise RuntimeError(f"{sheet.relative_to(REPO)} was not written by this step, so it is left alone. "
+                           f"Move it, or give the region another id, before running the step.")
+
+
+def sheet_of(region: Region) -> tuple[Path, str]:
+    """The leads step's review sheet and the title it starts with."""
+    return REPO / "docs" / "reviews" / f"{region.id}.md", f"# {region.id.title()}: leads to check"
+
+
 def bullets(heading: str) -> list[str]:
     """The bullets under a heading of docs/place-checks.md, each cut to its first sentence."""
     text = GUIDE.read_text()
@@ -208,7 +220,9 @@ def write(sheet: Path, region: Region, leads: list[dict], candidates: list[dict]
     steps = reach.minutes
     inside = [lead["name"] for lead in leads if lead["screen"] and any(f["inside"] and f["restricts"] for f in lead["screen"])]
 
-    lines = [f"# {city}: leads to check", "",
+    title = sheet_of(region)[1]
+    ours(sheet, title)
+    lines = [title, "",
              f"Made by the pipeline: `cd pipeline && uv run python -m cosmos_pipeline {region.id} leads`. Write your answers in the tables. "
              f"Every run keeps them.", "",
              "**Leads, not destinations.** Nothing here is confirmed, and nothing here reaches the app. A lead becomes a destination only "
