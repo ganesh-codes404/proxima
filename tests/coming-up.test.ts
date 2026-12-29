@@ -5,7 +5,7 @@ import { meteorShowers } from '#content/meteor-showers.ts';
 import towns from '#content/towns.json' with { type: 'json' };
 import { months, moonPhases, nextGood, nextMilkyWay, yearAhead, type Entry } from '#lib/coming-up/calendar.ts';
 import { clearPct, type ClearNights } from '#lib/coming-up/clear-nights.ts';
-import { dayOnly, eventName, outOfTen, sourceOf, whatToExpect, whenToLook } from '#lib/coming-up/words.ts';
+import { dayAndMonth, dayOnly, eventName, outOfTen, shortDay, sourceOf, whatToExpect, whenToLook } from '#lib/coming-up/words.ts';
 import { indiaDate } from '#lib/core/night.ts';
 import { topics } from '#lib/learn/topics.ts';
 import { night, position } from '#lib/sky/engine.ts';
@@ -184,6 +184,14 @@ describe('words', () => {
 	test('names and shares', () => {
 		expect(eventName(find(year, 'solar-eclipse').event)).toBe('Partial eclipse of the Sun');
 		expect([3, 38, 74, 97].map(outOfTen)).toEqual(['fewer than 1 in 10', 'about 4 in 10', 'about 7 in 10', 'nearly all']);
+	});
+});
+
+describe('the big answer on Coming up', () => {
+	test("gives an event's date by the calendar in India, so an early-morning shower keeps its own day", () => {
+		const from = new Date('2027-01-03T22:45:00Z'); // 4:15 am on 4 January in India
+		expect(shortDay({ from })).toBe('4 Jan.');
+		expect(dayAndMonth({ from })).toEqual({ day: 4, month: 'Jan' });
 	});
 });
 

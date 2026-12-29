@@ -52,6 +52,40 @@ export function headline(outlook: Outlook, things: ThingToSee[], { date, isTonig
 	return `${verdictWord[outlook.verdict]} ${when}${names.length ? `, for ${names.join(' and ')}` : ''}.`;
 }
 
+/** The question the screen answers, for the night shown. */
+export const askFor = ({ date, isTonight }: NightName) => (isTonight ? 'Is tonight worth it?' : `Is ${weekday(date)} worth it?`);
+
+export type Tone = 'yes' | 'maybe' | 'no' | 'plain';
+
+/** The answer in a word or two, drawn as large as the screen allows, and how good it is. */
+export function shortAnswer(outlook: Outlook, { isTonight }: NightName): { answer: string; tone: Tone } {
+	if (!outlook.known) return outlook.reason === 'nearly-over' ? { answer: 'Too late.', tone: 'plain' } : { answer: 'Not sure.', tone: 'plain' };
+	if (outlook.verdict === 'worth-it') return { answer: 'Yes.', tone: 'yes' };
+	if (outlook.verdict === 'maybe') return { answer: 'Maybe.', tone: 'maybe' };
+	return { answer: isTonight ? 'Not tonight.' : 'Skip it.', tone: 'no' };
+}
+
+/** What makes it worth stepping out for, under the answer. */
+export function forWhat(outlook: Outlook, things: ThingToSee[]): string | null {
+	if (!outlook.known || outlook.verdict === 'skip') return null;
+	const names = things.slice(0, 2).map((thing) => thing.name.split(',')[0]!.replace(/^The /, 'the '));
+	return names.length ? `Go out for ${names.join(' and ')}.` : null;
+}
+
+/** The three facts on the glance band, each a short word with its detail. */
+export function glance(seen: Conditions, moonLit: number): { name: string; word: string; detail: string }[] {
+	const high = seen.cloud[1];
+	const cloud = high <= 10 ? 'Clear' : high <= 30 ? 'Light' : high <= 70 ? 'Patchy' : 'Cloudy';
+	const lit = Math.round(moonLit * 100);
+	const moon = moonLit < 0.05 ? 'None' : moonLit < 0.35 ? 'Thin' : moonLit < 0.65 ? 'Half' : moonLit < 0.95 ? 'Bright' : 'Full';
+	const air = seen.haze === null ? 'Not known' : { 'Clear air': 'Clean', 'Slight haze': 'Light haze' }[hazeWord(seen.haze)] ?? hazeWord(seen.haze);
+	return [
+		{ name: 'Clouds', word: cloud, detail: `${range(seen.cloud)} of the sky${seen.rain >= 20 ? `, rain up to ${seen.rain}%` : ''}` },
+		{ name: 'Moon', word: moon, detail: `${lit}% lit` },
+		{ name: 'Air', word: air, detail: seen.haze === null ? 'No haze forecast yet' : hazeWord(seen.haze) }
+	];
+}
+
 export const bestHours = ({ from, until }: Span, now: Date) =>
 	from.getTime() - now.getTime() < 15 * 60_000
 		? `Best from now until ${roughly(until)}.`

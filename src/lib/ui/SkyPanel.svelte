@@ -390,7 +390,7 @@
 	type Standing = 'city' | 'away' | 'above';
 	const standings: { id: Standing; name: string }[] = [
 		{ id: 'city', name: 'In the city' },
-		{ id: 'away', name: 'Away from it' },
+		{ id: 'away', name: 'Away from lights' },
 		{ id: 'above', name: 'Above the clouds' }
 	];
 	let chosen = $state<Standing>('above');
@@ -598,7 +598,9 @@
 			<span class="gap"></span>
 			{#if !full}
 				<button type="button" class="tool" onclick={() => turnTo(facing.target, lookingUp ? 0 : 60 - levelTilt)}>{lookingUp ? 'Look lower' : 'Look up'}</button>
-				<button type="button" class="tool" bind:this={openButton} onclick={fill}>Full sky</button>
+				<button type="button" class="tool expand" bind:this={openButton} onclick={fill}>
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg><span class="unseen">Full screen</span>
+				</button>
 			{:else if canAim}
 				<button type="button" class="btn" onclick={() => (aiming ? stopAiming() : startAiming())}>{aiming ? 'Stop following' : 'Hold up to the sky'}</button>
 			{/if}
@@ -758,7 +760,7 @@
 		margin-inline: -0.75rem;
 	}
 	.turn p {
-		flex: 0 1 8.9rem;
+		flex: 0 1 9.5rem;
 		white-space: nowrap;
 		color: var(--quiet);
 		font: 400 0.8125rem var(--numbers);
@@ -830,7 +832,22 @@
 		outline: 2px solid var(--accent-ink);
 		outline-offset: 2px;
 	}
-	@media (max-width: 27rem) {
+	.expand {
+		display: grid;
+		place-items: center;
+		width: 2.75rem;
+		padding: 0;
+	}
+	.expand svg {
+		width: 1.25rem;
+		height: 1.25rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.8;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	@media (max-width: 22rem) {
 		.facing {
 			display: none;
 		}

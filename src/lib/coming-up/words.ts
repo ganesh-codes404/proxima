@@ -37,6 +37,14 @@ export function whenToLook({ from, until, event }: Pick<Entry, 'from' | 'until' 
 	return `${hourInIndia(from) < 5 ? 'Early ' : ''}${day}, ${say(from)} to ${say(until)}`;
 }
 export const dayOnly = ({ from }: Pick<Entry, 'from'>) => `${hourInIndia(from) < 5 ? 'early on ' : ''}${fullDate(indiaDate(from))}`;
+/** An event's date for the big answer: "4 Jan.", by the calendar date on the clock in India. */
+export const shortDay = ({ from }: Pick<Entry, 'from'>) =>
+	`${new Date(`${indiaDate(from)}T12:00:00Z`).toLocaleDateString('en-IN', { timeZone: 'UTC', day: 'numeric', month: 'short' })}.`;
+/** The day of the month and the month, for the list of events worth marking. */
+export const dayAndMonth = ({ from }: Pick<Entry, 'from'>) => {
+	const date = new Date(`${indiaDate(from)}T12:00:00Z`);
+	return { day: date.getUTCDate(), month: date.toLocaleDateString('en-IN', { timeZone: 'UTC', month: 'short' }) };
+};
 export const monthName = (id: string) =>
 	new Date(`${id}-15T12:00:00Z`).toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', month: 'long', year: 'numeric' });
 

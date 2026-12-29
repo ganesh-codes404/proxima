@@ -7,7 +7,7 @@ import { night as nightAt, position } from '#lib/sky/engine.ts';
 import { starPlacer } from '#lib/sky/stars.ts';
 import { eveningOf, planetHours, starById, stars, whatToSee } from '#lib/tonight/looking.ts';
 import { nearestTown, searchTowns, type Town } from '#lib/towns.ts';
-import { ago, bestHours, betterNight, clock, compass, explain, headline, whereabouts } from '#lib/tonight/words.ts';
+import { ago, askFor, bestHours, betterNight, clock, compass, explain, forWhat, glance, headline, shortAnswer, whereabouts } from '#lib/tonight/words.ts';
 
 const hyderabad = { lat: 17.38405, lon: 78.45636 };
 const ist = (text: string) => new Date(`${text}:00+05:30`);
@@ -112,6 +112,31 @@ describe('words', () => {
 		expect(headline(known('worth-it'), things.slice(2), { date: '2026-12-22', isTonight: false })).toBe('Worth it on Tuesday, for Orion.');
 		expect(headline(known('skip'), things, tonight)).toBe('Skip tonight.');
 		expect(headline({ known: false, reason: 'no-forecast' }, things, tonight)).toBe('No cloud forecast for tonight.');
+	});
+	test('the big answer is a word or two, brighter for a better night, and says what to go out for', () => {
+		const things = [thing('The Moon'), thing('Saturn'), thing('Orion, the hunter')];
+		expect(askFor(tonight)).toBe('Is tonight worth it?');
+		expect(askFor({ date: '2026-12-22', isTonight: false })).toBe('Is Tuesday worth it?');
+		expect(shortAnswer(known('worth-it'), tonight)).toEqual({ answer: 'Yes.', tone: 'yes' });
+		expect(shortAnswer(known('maybe'), tonight)).toEqual({ answer: 'Maybe.', tone: 'maybe' });
+		expect(shortAnswer(known('skip'), tonight)).toEqual({ answer: 'Not tonight.', tone: 'no' });
+		expect(shortAnswer(known('skip'), { date: '2026-12-22', isTonight: false })).toEqual({ answer: 'Skip it.', tone: 'no' });
+		expect(shortAnswer({ known: false, reason: 'no-forecast' }, tonight)).toEqual({ answer: 'Not sure.', tone: 'plain' });
+		expect(shortAnswer({ known: false, reason: 'nearly-over' }, tonight)).toEqual({ answer: 'Too late.', tone: 'plain' });
+		expect(forWhat(known('worth-it'), things)).toBe('Go out for the Moon and Saturn.');
+		expect(forWhat(known('skip'), things)).toBeNull();
+		expect(forWhat(known('maybe'), [])).toBeNull();
+	});
+	test('the glance band names cloud, Moon and air in a word each, with the numbers beside them', () => {
+		expect(glance({ cloud: [1, 3], rain: 0, haze: 0.2, pm25: null }, 0.61)).toEqual([
+			{ name: 'Clouds', word: 'Clear', detail: '1% to 3% of the sky' },
+			{ name: 'Moon', word: 'Half', detail: '61% lit' },
+			{ name: 'Air', word: 'Clean', detail: 'Clear air' }
+		]);
+		const poor = glance({ cloud: [40, 90], rain: 35, haze: null, pm25: null }, 0.02);
+		expect(poor.map(({ word }) => word)).toEqual(['Cloudy', 'None', 'Not known']);
+		expect(poor[0]!.detail).toBe('40% to 90% of the sky, rain up to 35%');
+		expect(poor[2]!.detail).toBe('No haze forecast yet');
 	});
 	test('times, directions and heights', () => {
 		expect(clock(ist('2026-12-19T19:05'))).toBe('7:05\u00a0pm');

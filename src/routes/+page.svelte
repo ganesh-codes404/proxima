@@ -13,6 +13,7 @@
 	import { isApp } from '#lib/app.ts';
 	import { closerTo, worldFor } from '#lib/closer/worlds.ts';
 	import { litAt } from '#lib/coming-up/calendar.ts';
+	import BigAnswer from '#lib/ui/BigAnswer.svelte';
 	import GlobeThumb from '#lib/ui/GlobeThumb.svelte';
 	import Header from '#lib/ui/Header.svelte';
 	import MoonFace from '#lib/ui/MoonFace.svelte';
@@ -52,7 +53,8 @@
 	const planetTimes = $derived(shown ? planets.map((planet) => ({ planet, up: planetHours(planet, city.at, shown.night) })) : []);
 	const evening = $derived(shown && now && eveningOf(shown.night, best, now));
 	const things = $derived(evening ? whatToSee(city.at, evening) : []);
-	const headline = $derived(shown ? words.headlineParts(shown.outlook, things, shown) : []);
+	const reply = $derived(shown ? words.shortAnswer(shown.outlook, shown) : null);
+	const goFor = $derived(shown ? words.forWhat(shown.outlook, things) : null);
 	const seen = $derived(evening && words.conditions(hours, evening));
 
 	const time = $derived.by(() => {
@@ -174,25 +176,29 @@
 		<Header />
 		<div class="answer">
 			{#if !shown}
-				<h1>Is tonight worth it?</h1>
-				<p>Working out tonight's sky…</p>
-				<noscript><p>Cosmos works out the sky in your browser, so it needs JavaScript.</p></noscript>
+				<BigAnswer ask="Is tonight worth it?" answer="Looking…">
+					<p>Working out tonight's sky…</p>
+					<noscript><p>Cosmos works out the sky in your browser, so it needs JavaScript.</p></noscript>
+				</BigAnswer>
 			{:else if !weather}
-				<h1>Is {shown.isTonight ? 'tonight' : words.weekday(shown.date)} worth it?</h1>
-				<p role="status">Checking the clouds over {city.name}…</p>
-			{:else}
-				<h1>{headline[0]} {#if headline[1]}<span class="outline">{headline[1]}</span>{/if}</h1>
-				<p role="status">
-					{#if shown.outlook.known && best}
-						{words.bestHours(best, now!)}
-					{:else if shown.outlook.known}
-						{words.betterNight(week, shown.date)}
-					{:else if shown.outlook.reason === 'nearly-over'}
-						Choose another night below.
-					{:else}
-						The sky is still right. Only the weather is missing.
-					{/if}
-				</p>
+				<BigAnswer ask={words.askFor(shown)} answer="Checking…" largest={140}>
+					<p role="status">Checking the clouds over {city.name}…</p>
+				</BigAnswer>
+			{:else if reply}
+				<BigAnswer ask={words.askFor(shown)} answer={reply.answer} tone={reply.tone} largest={150}>
+					{#if goFor}<p class="for">{goFor}</p>{/if}
+					<p class="hours" role="status">
+						{#if shown.outlook.known && best}
+							{words.bestHours(best, now!)}
+						{:else if shown.outlook.known}
+							{words.betterNight(week, shown.date) ?? 'Choose another night below.'}
+						{:else if shown.outlook.reason === 'nearly-over'}
+							Choose another night below.
+						{:else}
+							The sky is still right. Only the weather is missing.
+						{/if}
+					</p>
+				</BigAnswer>
 			{/if}
 		</div>
 		{#snippet tools()}
@@ -216,7 +222,7 @@
 <main>
 	{#if shown && time && now}
 		<fieldset class="nights">
-			<legend>Choose a night</legend>
+			<legend>This week</legend>
 			<div>
 				{#each week as { date, isTonight, outlook, night, growing } (date)}
 					<label class={outlook.known ? outlook.verdict : ''}>
@@ -235,18 +241,18 @@
 				<p>{words.weatherTrouble(weather.reason)}</p>
 				<button type="button" class="text-button" onclick={tryAgain}>Try again</button>
 			{:else if outlook && seen}
-				<h2>Why {words.verdictWord[outlook.verdict].toLowerCase()}?</h2>
+				<h2>{{ yes: 'Why yes?', maybe: 'Why maybe?', no: 'Why not?', plain: 'Why?' }[reply?.tone ?? 'plain']}</h2>
+				<dl class="glance">
+					{#each words.glance(seen, shown.night.moonLit) as fact (fact.name)}
+						<div><dt>{fact.name}</dt><dd>{fact.word}<small>{fact.detail}</small></dd></div>
+					{/each}
+				</dl>
 				{#each outlook.reasons as reason (reason)}
 					<p>
 						{words.explain(reason, seen, shown.night, best)}
 						{#if reason === 'bright-moon'}<a href="/learn/milky-way">What is the Milky Way?</a>{/if}
 					</p>
 				{/each}
-				<dl class="weather">
-					<div><dt>Cloud</dt><dd>{words.range(seen.cloud)}</dd></div>
-					<div><dt>Chance of rain</dt><dd>{seen.rain ? `Up to ${seen.rain}%` : 'None expected'}</dd></div>
-					<div><dt>Haze</dt><dd>{seen.haze === null ? 'Not known yet' : words.hazeWord(seen.haze)}</dd></div>
-				</dl>
 				{#if !outlook.hazeKnown}
 					<p class="quiet">There is no haze forecast for this night yet, so it is not counted.</p>
 				{/if}
@@ -284,6 +290,13 @@
 				<ul class="things">
 					{#each things as thing (thing.id)}
 						<li>
+							<div class="picture">
+								{#if worldFor(thing.id)}
+									<a href={closerTo(thing.id)} tabindex="-1" aria-hidden="true"><GlobeThumb world={worldFor(thing.id)!} {city} time={thing.time} size={120} /></a>
+								{:else}
+									<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M22 18l8 20M58 16l-6 24M30 38l11 3 11-1M34 58l7-17 11-1 8 20" /><g>{#each [[22, 18], [58, 16], [30, 38], [41, 41], [52, 40], [34, 58], [60, 60]] as [x, y], i (i)}<circle cx={x} cy={y} r={i > 1 && i < 5 ? 1.8 : 2.6} />{/each}</g></svg>
+								{/if}
+							</div>
 							<h3>{thing.name}</h3>
 							<p class="when">{words.roughly(thing.time)}, {words.whereabouts(thing)}</p>
 							<p class="about">{thing.what} {thing.find}</p>
@@ -293,13 +306,18 @@
 								</button>
 								{#if closerTo(thing.id)}<a href={closerTo(thing.id)}>{thing.id === 'orion' ? 'See the nebula inside it' : 'See it up close'}</a>{/if}
 							</p>
-							{#if worldFor(thing.id)}<a class="globe" href={closerTo(thing.id)} tabindex="-1" aria-hidden="true"><GlobeThumb world={worldFor(thing.id)!} {city} time={thing.time} /></a>{/if}
 						</li>
 					{/each}
 				</ul>
 				<p class="more"><a href="/learn/without-a-telescope">What else can I see without a telescope?</a></p>
 			</section>
 		{/if}
+
+		<a class="further" href="/plan">
+			<span class="display">Want more stars?</span>
+			<span>City lights hide most of them. Find the darkest sky you can reach from your neighbourhood, and the best night to go.</span>
+			<span class="btn">Find a dark sky</span>
+		</a>
 
 		<section>
 			<h2>Moon, planets and darkness</h2>
@@ -309,6 +327,8 @@
 					The sky is fully dark from {words.clock(shown.night.darkFrom)} to {words.clock(shown.night.darkUntil)}.
 				{/if}
 			</p>
+			<details class="times">
+			<summary>Rise and set times</summary>
 			<dl>
 				<div><dt>Moon rises</dt><dd>{clockOr(shown.night.moonrise)}</dd></div>
 				<div><dt>Moon sets</dt><dd>{clockOr(shown.night.moonset)}</dd></div>
@@ -317,6 +337,7 @@
 				{/each}
 			</dl>
 			<p class="quiet">Planet times are when each one is well clear of the horizon in a dark sky.</p>
+			</details>
 			<p><a href="/learn/moon-phases">Why does the Moon change shape?</a></p>
 		</section>
 
@@ -365,17 +386,16 @@
 		padding-inline: 1.25rem;
 	}
 	.answer {
-		padding-top: 0.35rem;
+		padding-top: 0.6rem;
 		text-shadow: 0 0 18px rgb(5 7 12 / 0.75);
 	}
-	h1 span {
-		display: block;
-		margin-top: 0.08em;
-		font-size: 0.6em;
-		text-shadow: none;
+	.answer .for {
+		font-size: 1.1875rem;
+		line-height: 1.35;
 	}
-	.answer p {
-		margin-top: 0.6rem;
+	.answer .hours {
+		margin-top: 0.3rem;
+		color: var(--quiet);
 		font: 400 0.9375rem/1.4 var(--numbers);
 	}
 	/* Beside the sky on wide screens, above it on phones. */
@@ -464,10 +484,13 @@
 		outline: 2px solid var(--accent-ink);
 		outline-offset: -4px;
 	}
-	dl {
+	.glance {
+		margin: 0.2rem 0 1.1rem;
+	}
+	.times dl {
 		margin: 0.9rem 0;
 	}
-	dl div {
+	.times dl div {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
@@ -475,10 +498,10 @@
 		padding: 0.6rem 0;
 		border-bottom: 1px solid var(--line-soft);
 	}
-	dt {
+	.times dt {
 		color: var(--quiet);
 	}
-	dd {
+	.times dd {
 		margin: 0;
 		font-size: 0.9375rem;
 		text-align: right;
@@ -490,21 +513,41 @@
 		cursor: pointer;
 	}
 	.things {
-		margin: 1.4rem 0 0;
-		padding: 0;
+		display: grid;
+		grid-auto-flow: column;
+		grid-auto-columns: min(80%, 18rem);
+		gap: 0.75rem;
+		margin: 1.25rem -1.25rem 0;
+		padding: 0 1.25rem 0.5rem;
+		overflow-x: auto;
+		scroll-snap-type: x mandatory;
+		scroll-padding-inline: 1.25rem;
+		scrollbar-width: none;
 		list-style: none;
 	}
-	.more {
-		margin-top: 1.25rem;
-	}
 	.things li {
-		position: relative;
-		padding: 1.1rem 0 0.7rem;
-		border-top: 1px solid var(--line-soft);
+		display: flex;
+		flex-direction: column;
+		padding: 0 1rem 0.4rem;
+		border: 1px solid var(--line);
+		background: linear-gradient(var(--raised), var(--ground) 9rem);
+		scroll-snap-align: start;
 	}
-	.things li:first-child {
-		padding-top: 0;
-		border: 0;
+	.picture {
+		display: grid;
+		place-items: center;
+		height: 9rem;
+		margin: 0 -1rem 0.6rem;
+	}
+	.picture svg {
+		width: 6rem;
+		fill: none;
+		stroke: rgb(242 239 230 / 0.35);
+		stroke-width: 0.8;
+	}
+	.picture circle {
+		fill: var(--text);
+		stroke: none;
 	}
 	.when {
 		margin: 0.15rem 0 0.4rem;
@@ -512,25 +555,53 @@
 		font-size: 0.875rem;
 	}
 	.about {
-		max-width: 34rem;
+		flex: 1;
+		font-size: 0.9375rem;
 	}
-	.globe {
-		position: absolute;
-		top: 0.4rem;
-		right: 0;
-	}
-	.things li:has(.globe) > :is(h3, .when, .about) {
-		margin-right: 6.2rem;
+	.more {
+		margin-top: 1rem;
 	}
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0 1.5rem;
+		gap: 0 1.25rem;
 	}
 	.actions a {
 		display: inline-flex;
 		align-items: center;
 		min-height: 2.75rem;
+	}
+	@media (min-width: 48rem) {
+		.things {
+			grid-auto-flow: row;
+			grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+			margin-inline: 0;
+			padding-inline: 0;
+			overflow: visible;
+		}
+	}
+	.further {
+		position: relative;
+		display: grid;
+		gap: 0.75rem;
+		justify-items: start;
+		margin: 3.25rem -1.25rem 0;
+		padding: 2rem 1.25rem;
+		overflow: hidden;
+		border-block: 1px solid var(--line);
+		background: var(--raised);
+		color: var(--text);
+		text-decoration: none;
+	}
+	.further .display {
+		font-size: clamp(2.75rem, 1.8rem + 4vw, 4rem);
+	}
+	.further span:not(.display, .btn) {
+		max-width: 30rem;
+		color: var(--quiet);
+	}
+	.times summary {
+		margin-top: 0.4rem;
 	}
 	.galaxy {
 		padding: 0;

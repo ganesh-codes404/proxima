@@ -1,6 +1,7 @@
 <script lang="ts">
 	import heart from '#content/art/milky-way-heart.webp';
 	import { topics } from '#lib/learn/topics.ts';
+	import BigAnswer from '#lib/ui/BigAnswer.svelte';
 	import Header from '#lib/ui/Header.svelte';
 </script>
 
@@ -12,7 +13,11 @@
 <div class="sky">
 	<img src={heart} alt="" />
 	<Header />
-	<h1>Five questions <span class="outline">people ask under the stars.</span></h1>
+	<div class="lead-in">
+		<BigAnswer ask="New to the night sky?" answer="Start here." tone="yes" largest={180}>
+			<p>Five short answers to what people ask under the stars. No telescope, and no astronomy, needed.</p>
+		</BigAnswer>
+	</div>
 </div>
 <main class="page">
 	<ul>
@@ -43,15 +48,15 @@
 		object-fit: cover;
 		mask-image: linear-gradient(#000 60%, transparent);
 	}
-	h1 {
+	.lead-in {
 		width: 100%;
 		max-width: 46rem;
 		margin: 0 auto;
-		padding: 0 1.25rem;
+		padding: 0 1.25rem 0.5rem;
 		text-shadow: 0 0 20px rgb(0 0 0 / 0.8);
 	}
-	h1 .outline {
-		text-shadow: none;
+	.lead-in p {
+		font-size: 1.1875rem;
 	}
 	ul {
 		margin: 0;

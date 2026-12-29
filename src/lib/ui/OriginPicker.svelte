@@ -52,9 +52,9 @@
 	}
 </script>
 
-<button type="button" class="choice" onclick={open} aria-haspopup="dialog">
-	<span class="quiet">Starting from</span>
-	<strong>{origin ? origin.name : 'Choose where you start'}</strong>
+<button type="button" class={['choice', { none: !origin }]} onclick={open} aria-haspopup="dialog">
+	<span>Where do you start?</span>
+	<strong>{origin ? origin.name : 'Choose your neighbourhood'}</strong>
 </button>
 
 <dialog bind:this={dialog} aria-labelledby="pick-start">
@@ -92,7 +92,20 @@
 		text-align: left;
 	}
 	.choice span {
-		font-size: 0.875rem;
+		color: var(--text);
+		font-weight: 600;
+	}
+	.choice strong {
+		font-size: 1.1875rem;
+	}
+	/* Before anything is chosen, this is the one thing to do. */
+	.choice.none {
+		border-color: var(--accent);
+		background: var(--accent);
+		box-shadow: 0 0 2rem rgb(118 80 245 / 0.35);
+	}
+	.choice.none strong {
+		color: #fff;
 	}
 	.choice strong {
 		color: var(--accent-ink);

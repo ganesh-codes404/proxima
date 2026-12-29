@@ -13,12 +13,14 @@ import { assembleWorld, worldFor } from '#lib/plan/world.ts';
 import { plan } from '#lib/planner/plan.ts';
 import { PLAN_RULES } from '#lib/planner/rules.ts';
 import type { Plan } from '#lib/planner/types.ts';
-import { TECHNICAL } from '#lib/planner/words.ts';
+import { phrases, TECHNICAL } from '#lib/planner/words.ts';
 import { regionFiles } from '#lib/regions/files.ts';
 import { nearestOrigin, PLAN_FROM_KM, planningRegions, regionById } from '#lib/regions/regions.ts';
 import { decodeLine, encodeLine, reachAreas, routeOf, simplify, travelProblems, tripsFrom, type TravelFile } from '#lib/regions/travel.ts';
+import OpenCard from '#lib/ui/OpenCard.svelte';
 import PlaceList from '#lib/ui/PlaceList.svelte';
 import PlanResults from '#lib/ui/PlanResults.svelte';
+import StarMeter from '#lib/ui/StarMeter.svelte';
 import TripPlan from '#lib/ui/TripPlan.svelte';
 import { atlas, flat, invented, noon, ORIGIN, region as inventedRegion, request, trip, world } from './fixtures/invented-world.ts';
 
@@ -324,7 +326,7 @@ describe('words on screen', () => {
 	});
 
 	test("the screens' own words are plain too", () => {
-		const sources = ['PlanScreen', 'OriginPicker', 'YourTrip', 'PlanMap'].map((name) => readFileSync(new URL(`../src/lib/ui/${name}.svelte`, import.meta.url), 'utf8'));
+		const sources = ['PlanScreen', 'OriginPicker', 'YourTrip', 'PlanMap', 'OpenCard', 'StarMeter', 'BigAnswer', 'Welcome'].map((name) => readFileSync(new URL(`../src/lib/ui/${name}.svelte`, import.meta.url), 'utf8'));
 		const markup = sources.map((text) => text.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '')).join(' ').toLowerCase();
 		const plain = [...Object.values(words.whenWords), ...Object.values(words.goalWords), ...Object.values(words.overnightWords), ...Object.values(words.priorityWords), ...Object.values(words.categoryAbout), words.START_KM_NOTE];
 		for (const word of TECHNICAL) {
@@ -338,6 +340,54 @@ describe('words on screen', () => {
 		expect(words.missingWeather({ a: 'offline' })).toBe('You are offline, so one place has no forecast. Their weather counts as not known yet.');
 		expect(words.missingWeather({ a: 'limit-reached', b: 'unavailable' })).toMatch(/^Cosmos has used up today's free weather requests, so 2 places have no forecast/);
 		expect(words.missingWeather({ a: 'unavailable' })).toMatch(/^The weather service did not answer/);
+	});
+
+	test('the big answer names the night in a word, and the darkest sky never beyond a trip that needs a stay', () => {
+		expect(words.nightWord('2027-01-08', '2027-01-08')).toBe('Tonight');
+		expect(words.nightWord('2027-01-09', '2027-01-08')).toBe('Tomorrow');
+		expect(words.nightWord('2027-01-10', '2027-01-08')).toBe('Sunday');
+		expect(words.darkestWithin(90, 180, 'Around Chamapur')).toBe('The darkest sky within 1 hour 30 minutes: Around Chamapur.');
+		expect(words.darkestWithin(360, 180, 'Around Sullali')).toBe('The darkest sky within 3 hours: Around Sullali.');
+	});
+
+	test('the star meter shows the low end lit and the high end outlined, and no stars when darkness is unknown', () => {
+		const lit = (body: string) => (body.match(/class="lit/g) ?? []).length;
+		const maybe = (body: string) => (body.match(/class="maybe/g) ?? []).length;
+		const wide = render(StarMeter, { props: { range: [0.62, 0.88], known: true } }).body;
+		expect([lit(wide), maybe(wide)]).toEqual([6, 3]);
+		expect(wide).toContain('About 6 to 9 in 10 of the stars a truly dark sky shows');
+		const exact = render(StarMeter, { props: { range: [0.7, 0.7], known: true } }).body;
+		expect(exact).toContain('About 7 in 10 of the stars');
+		const unknown = render(StarMeter, { props: { range: [0, 1], known: false } }).body;
+		expect([lit(unknown), maybe(unknown)]).toEqual([0, 0]);
+		expect(unknown).toContain('not known');
+	});
+
+	test('a dark area says nobody has checked it and names restricted land in full, folding only the rest', () => {
+		const caution = 'The map marks Invented Sanctuary, a wildlife sanctuary, about 2 km away: do not go into it at night unless you have booked an official stay';
+		const item = {
+			destinationId: 'area-1255-7725',
+			kind: 'area' as const,
+			name: 'Around Dark Village',
+			category: 'worth-the-drive' as const,
+			night: '2027-01-08',
+			window: { from: new Date('2027-01-08T14:00:00Z'), until: new Date('2027-01-08T23:00:00Z') },
+			score: { low: 0.6, high: 0.8 },
+			factors: [{ name: 'darkness' as const, range: [0.7, 0.8] as [number, number], known: 'modelled' as const, source: '', sentence: '', details: [] }],
+			reasons: ['The darkest area within 3 hours'],
+			limitations: [phrases.areaUnchecked, caution, 'Hills could block part of the view: it depends where you stop', phrases.brighter],
+			itinerary: []
+		};
+		const { body } = render(OpenCard, {
+			props: { id: item.destinationId, kind: 'area', name: item.name, label: 'C', item, cautions: [caution], reasons: [], chosen: false, onchoose: () => {}, mode: 'car', onApple: false }
+		});
+		const before = body.slice(0, body.indexOf('more things to know'));
+		expect(before).toContain(`class="trust">${phrases.areaUnchecked}`);
+		expect(before).toContain(caution);
+		expect(before).not.toContain('Hills could block');
+		expect(body).toContain('2 more things to know');
+		const card = body.slice(0, body.indexOf('class="plan ')); // the full plan below repeats everything, as it should
+		expect(card.split(phrases.areaUnchecked)).toHaveLength(2); // said once on the card, at the top
 	});
 
 	test('dates read as people say them', () => {

@@ -2,6 +2,20 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, interface: one answer on every screen
+
+**Every screen opens with its question and a one- or two-word answer** (asked for on 29 December 2026: easier for anyone, and bolder). "Is tonight worth it?" gets "Yes.", "Maybe." or "Not tonight." "Where should I go?" gets the night, then the place and when to leave. "What is worth waiting for?" gets a date. The answer is set as wide as its column allows, in Archivo at its narrowest and heaviest, and a better answer is drawn brighter. It rises from its own baseline once when it appears, and not at all for people who ask for less motion.
+
+**The page is the sky's own black,** #05070c, so the sky drawing and the page read as one surface. Violet stays only for what a person can press. Streetlight orange is only for city light and cautions. The fonts are unchanged.
+
+**Plan is called "Where to go" in the tab bar,** which now has drawings, because it is the question the screen answers. Its address stays `/plan`.
+
+**Dark areas show how many stars you would see,** as ten stars: lit for the low end of the planner's darkness range for that night, outlined up to the high end, none when darkness is unknown. It draws the same numbers the plan already gave in words.
+
+**Caveats are folded, never what Cosmos cannot vouch for.** On an area's card, "Nobody has checked a place to stop here" and any restricted land nearby are always shown. Hills, the 2015 data, late drives and the like sit under "N more things to know", and the full plan still lists every one. Licence notices and sources fold under "Where the information comes from", except the atlas credit under the map.
+
+**A first visit gets one welcome screen:** the two questions and what stays on the phone. It is remembered on the device only.
+
 ## December 2026, planner: Phase 11
 
 **There is always a plan** (approved 29 December 2026). This changes the second half of D7. "Dark areas show only on the overlay" becomes: the Plan screen may suggest the darkest areas within reach, always as areas and never as places to stop, each labelled "Nobody has checked a place to stop here". The first half stands. Unchecked named places, Bengaluru's 12 leads and Hyderabad's 9 drafts, are still never suggested, and checked places are still listed first, on their own, never mixed with areas. See the [Phase 11 report](reports/always-a-plan.md).

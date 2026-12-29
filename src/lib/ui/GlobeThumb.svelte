@@ -22,8 +22,8 @@
 	import type { City } from '#content/cities.ts';
 	import { globe } from '#lib/sky/globe.ts';
 
-	let { world, city, time }: { world: World; city: City; time: Date } = $props();
-	const SIZE = 84;
+	let { world, city, time, size = 84 }: { world: World; city: City; time: Date; size?: number } = $props();
+	const SIZE = $derived(size);
 	let canvas: HTMLCanvasElement;
 
 	$effect(() => {

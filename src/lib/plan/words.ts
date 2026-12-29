@@ -32,6 +32,23 @@ export function nightsLine({ from, to }: { from: string; to: string }): string {
 export const nightName = (date: string) =>
 	new Date(`${date}T12:00:00Z`).toLocaleDateString('en-IN', { ...india, weekday: 'long', day: 'numeric', month: 'long' });
 
+/** A plan's night in a word, for the big answer: "Tonight", "Tomorrow" or the day of the week. */
+export function nightWord(date: string, tonight: string): string {
+	if (date === tonight) return 'Tonight';
+	if (date === addDays(tonight, 1)) return 'Tomorrow';
+	return new Date(`${date}T12:00:00Z`).toLocaleDateString('en-IN', { ...india, weekday: 'long' });
+}
+
+/** Under the big answer, before anyone has chosen where they start. */
+export const OUT_OF_TOWN = 'City lights hide most stars. Tell Cosmos where you start, and it finds the darkest sky you can reach and the best night to go.';
+
+/** Under the big answer, when it is a dark area: areas are always under a trip that needs a stay. */
+export const darkestWithin = (longest: number, stayFrom: number, name: string) =>
+	`The darkest sky within ${driveTime(Math.min(longest, stayFrom)).toLowerCase()}: ${name}.`;
+
+/** When no night works for any dark area. */
+export const NO_NIGHT = 'None of these nights works for the darkest skies within reach. Try other nights, or a longer trip.';
+
 export const modeWords: Record<Mode, string> = { car: 'Car', 'two-wheeler': 'Two-wheeler' };
 export const byMode: Record<Mode, string> = { car: 'by car', 'two-wheeler': 'by two-wheeler' };
 

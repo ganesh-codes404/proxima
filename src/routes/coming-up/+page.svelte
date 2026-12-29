@@ -5,6 +5,7 @@
 	import { CLEAR_NIGHTS_SOURCE, loadClearNights, type ClearNights } from '#lib/coming-up/clear-nights.ts';
 	import * as words from '#lib/coming-up/words.ts';
 	import { indiaDate } from '#lib/core/night.ts';
+	import BigAnswer from '#lib/ui/BigAnswer.svelte';
 	import EventRow from '#lib/ui/EventRow.svelte';
 	import Header from '#lib/ui/Header.svelte';
 	import SkyPanel from '#lib/ui/SkyPanel.svelte';
@@ -34,6 +35,9 @@
 	const shower = $derived(best?.event.kind === 'meteor-shower' ? meteorShowers.find(({ id }) => best.event.kind === 'meteor-shower' && id === best.event.showerId) : undefined);
 	const bestTime = $derived(best ? new Date((best.from.getTime() + best.until.getTime()) / 2) : null);
 	const gaze = { ids: ['radiant', 'Moon'] };
+	/** Every event worth a look this year, for the short list above the calendar. */
+	const marked = $derived(entries ? entries.filter(({ rating }) => rating !== 'skip').map((entry) => ({ entry, date: words.dayAndMonth(entry) })) : []);
+	const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1);
 </script>
 
 <svelte:head>
@@ -45,8 +49,10 @@
 	<SkyPanel city={place.city} time={bestTime} things={[]} {gaze} cloudPct={null} haze={null} radiant={shower?.radiant}>
 		<Header />
 		<div class="lead-in">
-			<h1>{best.rating === 'worth-it' ? 'Plan for' : 'Maybe'} <span class="outline">{words.inSentence(best.event)}.</span></h1>
-			<p class="when">{words.whenToLook(best)}.</p>
+			<BigAnswer ask="What is worth waiting for?" answer={words.shortDay(best)} tone={best.rating === 'worth-it' ? 'yes' : 'maybe'} largest={170}>
+				<p class="for">{capital(words.inSentence(best.event))}. {best.rating === 'worth-it' ? 'Worth planning for.' : 'Maybe worth it.'}</p>
+				<p class="when">{words.whenToLook(best)}.</p>
+			</BigAnswer>
 		</div>
 	</SkyPanel>
 {:else}
@@ -69,8 +75,26 @@
 				<p class="lead">No shower or eclipse in the next 12 months is worth planning for from {town}. The Moon and planets still are.</p>
 			{/if}
 
+			{#if marked.length}
+				<section aria-labelledby="marked">
+					<h2 id="marked">Worth a look this year</h2>
+					<ol class="marked">
+						{#each marked as { entry, date } (entry.id)}
+							<li class={entry.rating}>
+								<a href="#m{indiaDate(entry.from).slice(0, 7)}">
+									<span class="date"><b>{date.day}</b>{date.month}</span>
+									<span class="name">{words.eventName(entry.event)}</span>
+									<span class="rating">{words.ratingWord[entry.rating]}</span>
+								</a>
+							</li>
+						{/each}
+					</ol>
+				</section>
+			{/if}
+
+			<h2 class="year">Every night for a year</h2>
 			<p class="key">
-				Below is every night for a year, shown as the Moon that evening. The dark gaps are the best times for faint stars.
+				Each night is shown as the Moon that evening. The dark gaps are the best times for faint stars.
 			</p>
 			<p class="asks">
 				<a href="/learn/moon-phases">Why does the Moon change shape?</a>
@@ -121,12 +145,63 @@
 		padding: 0.35rem 1.25rem 0;
 		text-shadow: 0 0 18px rgb(5 7 12 / 0.75);
 	}
-	h1 .outline {
-		text-shadow: none;
+	.lead-in .for {
+		font-size: 1.1875rem;
+		line-height: 1.35;
 	}
 	.lead-in .when {
-		margin-top: 0.6rem;
+		margin-top: 0.3rem;
+		color: var(--quiet);
 		font-size: 0.9375rem;
+	}
+	.marked {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+	.marked a {
+		display: grid;
+		grid-template-columns: 3.5rem 1fr auto;
+		align-items: center;
+		gap: 0 1rem;
+		min-height: 4.25rem;
+		padding: 0.5rem 0;
+		border-bottom: 1px solid var(--line-soft);
+		color: var(--text);
+		text-decoration: none;
+	}
+	.date {
+		display: grid;
+		justify-items: center;
+		color: var(--quiet);
+		font-size: 0.8125rem;
+		line-height: 1;
+	}
+	.date b {
+		color: var(--text);
+		font: 900 2.25rem/0.9 var(--display);
+		font-stretch: 62%;
+	}
+	.name {
+		font-weight: 500;
+	}
+	.rating {
+		padding: 0.2rem 0.55rem;
+		border: 1px solid var(--line);
+		color: var(--quiet);
+		font-size: 0.8125rem;
+		white-space: nowrap;
+	}
+	.worth-it .rating {
+		border-color: var(--accent);
+		background: var(--accent);
+		color: #fff;
+	}
+	.worth-it .date b {
+		text-shadow: 0 0 0.4em rgb(166 140 255 / 0.6);
+	}
+	.year {
+		margin-top: 3rem;
 	}
 	.lead {
 		margin-top: 0.6rem;
