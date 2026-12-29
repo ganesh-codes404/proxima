@@ -19,6 +19,26 @@ export const PLAN_RULES = {
 		 * the low, often hazy country around Indian cities.
 		 */
 		extinction: 0.3,
+		/**
+		 * Haze (approved 29 December 2026, docs/reports/darkness-haze.md). Air dims starlight by k magnitudes overhead:
+		 * 0.107 for the air itself (Rayleigh scattering at 550 nm, sea level) and 0.02 for ozone, plus 1.086 for each
+		 * unit of aerosol optical depth, the standard relation. The night's own k also replaces `extinction` above
+		 * in the moonlight model; `extinction` is kept only for when no haze is given.
+		 */
+		cleanAirExtinction: 0.127,
+		hazeExtinction: 1.086,
+		/** "A truly dark sky": a natural sky in clean air, haze 0.05. Ten in ten stars is that sky's share. */
+		referenceHaze: 0.05,
+		/** Outside the typical-haze map and the forecast: the haze the old k of 0.30 stood for. */
+		assumedHaze: 0.16,
+		/** Haze lies low. Above the ground around it, a hilltop has less over it: e^(−height / 1.5 km). Metres. */
+		hazeHeight: 1500,
+		/**
+		 * Where people start, in town, nearby lights and eyes not yet used to the dark cost more stars: magnitudes at
+		 * atlas levels 1 to 5. The middle shortfall of 27,218 clean-air Globe at Night places outside South Asia,
+		 * after haze (0.03, 0.34, 0.99 and 1.38), rounded. Not used for the dark places people travel to.
+		 */
+		townPenalty: [0, 0.3, 1.0, 1.4, 1.4],
 		/** The model's stated error, up to about 23%. The range carries it both ways. */
 		moonlightError: 0.23,
 		/** Within 7 degrees of full, the Moon can be up to 35% brighter than the model says. */

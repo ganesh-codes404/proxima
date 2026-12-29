@@ -1,12 +1,16 @@
 import starCounts from '#content/star-counts.json' with { type: 'json' };
 import type { BodyPosition } from '../core/contracts.ts';
 import type { DarknessAt } from '../map/darkness.ts';
+import { glowBand } from '../map/glow.ts';
+import type { Air } from './haze.ts';
 import { PLAN_RULES } from './rules.ts';
 
 // How dark the sky is at a place and moment, from published models (docs/PLANNING_ENGINE.md, section 4):
 // town light from the 2015 atlas, the natural sky, and moonlight from Krisciunas and Schaefer (1991, PASP 103,
 // 1033). Then the faintest star a person can see, from Crumey (2014, MNRAS 442, 2600), and how many stars that
 // leaves, from the d3-celestial catalogue. The sky is judged overhead, where the atlas measures town light.
+// For a night, haze then dims the stars themselves (docs/reports/darkness-haze.md): forecast, or typical for the
+// month. A place's own darkness, "on a moonless night", stays without haze, so its words describe the place.
 
 const RAD = Math.PI / 180;
 const { darkness: RULES } = PLAN_RULES;
@@ -68,21 +72,38 @@ export const skyMagnitude = (mcd: number) => RULES.naturalSkyMagnitude - 2.5 * M
 /** The brightest sky Crumey's approximation covers, mcd per square metre. */
 export const BRIGHTEST = RULES.naturalSky * 10 ** (0.4 * (RULES.naturalSkyMagnitude - RULES.brightestModelled));
 
-const naturalStars = starsBrighterThan(faintestStar(RULES.naturalSky * 1e-3, RULES.fieldFactor));
+const naturalFaintest = faintestStar(RULES.naturalSky * 1e-3, RULES.fieldFactor);
+const naturalStars = starsBrighterThan(naturalFaintest);
 
-/** The share of a natural, moonless sky's stars that a sky of this brightness shows. Null beyond the model. */
-export function starShare(mcd: number): number | null {
+/** How much the air dims a star overhead, in magnitudes: the air itself, ozone, and haze, less on a hilltop. */
+export function extinctionOf({ haze, aboveGround = 0 }: Pick<Air, 'haze' | 'aboveGround'>): number {
+	return RULES.cleanAirExtinction + RULES.hazeExtinction * Math.max(0, haze) * Math.exp(-Math.max(0, aboveGround) / RULES.hazeHeight);
+}
+/** The stars "a truly dark sky" shows: a natural sky in clean air. */
+const referenceStars = starsBrighterThan(naturalFaintest - extinctionOf({ haze: RULES.referenceHaze }));
+
+/** The extra magnitudes nearby lights cost in town, by the atlas level of the town light. */
+export const townPenalty = (town: number) => RULES.townPenalty[glowBand(town) - 1]!;
+
+/**
+ * The share of a natural, moonless sky's stars that a sky of this brightness shows. Null beyond the model.
+ * With `dimming`, the stars are also dimmed by that many magnitudes, against a natural sky in clean air, and the
+ * share never passes 1.
+ */
+export function starShare(mcd: number, dimming?: number): number | null {
 	if (mcd > BRIGHTEST) return null;
-	return starsBrighterThan(faintestStar(Math.max(mcd, RULES.naturalSky) * 1e-3, RULES.fieldFactor)) / naturalStars;
+	const faintest = faintestStar(Math.max(mcd, RULES.naturalSky) * 1e-3, RULES.fieldFactor);
+	if (dimming === undefined) return starsBrighterThan(faintest) / naturalStars;
+	return Math.min(1, starsBrighterThan(faintest - dimming) / referenceStars);
 }
 
-/** Moonlight overhead, in mcd per square metre. Zero while the Moon is down. */
-export function moonlightOverhead({ altitude, lit }: Pick<BodyPosition, 'altitude' | 'lit'>): number {
+/** Moonlight overhead, in mcd per square metre. Zero while the Moon is down. `extinction` is the night's own k. */
+export function moonlightOverhead({ altitude, lit }: Pick<BodyPosition, 'altitude' | 'lit'>, extinction: number = RULES.extinction): number {
 	if (altitude <= 0) return 0;
 	const moonZenith = 90 - altitude;
 	const phaseAngle = Math.acos(Math.min(1, Math.max(-1, 2 * lit - 1))) / RAD;
 	return (
-		moonlight({ phaseAngle, separation: Math.max(moonZenith, RULES.closestToMoon), moonZenith, skyZenith: 0, extinction: RULES.extinction }) *
+		moonlight({ phaseAngle, separation: Math.max(moonZenith, RULES.closestToMoon), moonZenith, skyZenith: 0, extinction }) *
 		NANOLAMBERT
 	);
 }
@@ -97,28 +118,40 @@ export type DarknessMoment = {
 	middle: { withMoon: number; moonless: number };
 	/** The sky's brightness at the middle estimate, mcd per square metre, for "Details". */
 	sky: number;
+	/** The night's air, and the magnitudes it took from every star, or null when no haze was given. */
+	air: (Air & { dimming: number }) | null;
 };
 
-/** How dark the sky overhead is at one moment. `moon` is null when moonlight is not held against a place. */
-export function darknessMoment(atlas: DarknessAt | null, moon: Pick<BodyPosition, 'altitude' | 'lit'> | null): DarknessMoment {
+/**
+ * How dark the sky overhead is at one moment. `moon` is null when moonlight is not held against a place. `air` is
+ * the night's haze; with it the stars of `withMoon` are dimmed by the haze, and by nearby lights where people start.
+ */
+export function darknessMoment(atlas: DarknessAt | null, moon: Pick<BodyPosition, 'altitude' | 'lit'> | null, air: Air | null = null): DarknessMoment {
 	const natural = RULES.naturalSky;
 	const town = atlas ? Math.max(0, atlas.brightness) : null;
 	const rise = atlas?.change?.verdict === 'may-have-brightened' && (atlas.change.ratio ?? 1) > 1 ? atlas.change.ratio! : 1;
-	const light = moon ? moonlightOverhead(moon) : 0;
+	const k = air ? extinctionOf(air) : RULES.extinction;
+	const dimming = air ? k + (air.start && town !== null ? townPenalty(town) : 0) : undefined;
+	const light = moon ? moonlightOverhead(moon, k) : 0;
 	const phaseAngle = moon ? Math.acos(Math.min(1, Math.max(-1, 2 * moon.lit - 1))) / RAD : 180;
 	const opposition = phaseAngle < RULES.oppositionWithin ? RULES.oppositionUpTo : 1;
 
-	const range = (lowSky: number | null, highSky: number): Range => ({
-		low: lowSky === null ? 0 : (starShare(lowSky) ?? 0),
-		high: starShare(highSky) ?? starShare(BRIGHTEST)!
+	const range = (lowSky: number | null, highSky: number, dim?: number): Range => ({
+		low: lowSky === null ? 0 : (starShare(lowSky, dim) ?? 0),
+		high: starShare(highSky, dim) ?? starShare(BRIGHTEST, dim)!
 	});
 	const lowTown = town === null ? null : town * rise;
 	const middleSky = natural + (town ?? 0) + light;
 	return {
-		withMoon: range(lowTown === null ? null : natural + lowTown + light * (1 + RULES.moonlightError) * opposition, natural + (town ?? 0) + light * (1 - RULES.moonlightError)),
+		withMoon: range(
+			lowTown === null ? null : natural + lowTown + light * (1 + RULES.moonlightError) * opposition,
+			natural + (town ?? 0) + light * (1 - RULES.moonlightError),
+			dimming
+		),
 		moonless: range(lowTown === null ? null : natural + lowTown, natural + (town ?? 0)),
-		middle: { withMoon: starShare(middleSky) ?? 0, moonless: starShare(natural + (town ?? 0)) ?? 0 },
-		sky: middleSky
+		middle: { withMoon: starShare(middleSky, dimming) ?? 0, moonless: starShare(natural + (town ?? 0)) ?? 0 },
+		sky: middleSky,
+		air: air && dimming !== undefined ? { ...air, dimming } : null
 	};
 }
 

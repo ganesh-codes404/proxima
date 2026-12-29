@@ -2,7 +2,7 @@
 
 29 December 2026, after redesign Phase 2. The numbers are in `research/generated/darkness-wide.json`, made by the scripts in `research/darkness-wide/`. This follows the [Bengaluru comparison](darkness-comparison.md), which found observers saw about 2.3 magnitudes fewer stars than the model at 31 of 32 places, and could not say why.
 
-**In short:** the model is right where the air is clean and the sky is dark: in Europe at levels 1 and 2, and in North America at level 2, people see what it predicts, within about 0.2 magnitudes (North America's 60 darkest places fall short by 1.2). It is wrong in two ways that matter in India. **Haze** dims the stars themselves, and Indian places average three times Europe's haze. **Towns** cost observers about another 1 to 1.4 magnitudes everywhere in the world, from nearby lights and eyes not yet used to the dark. Both corrections together, the town one learnt only outside South Asia, take the typical miss at Indian places from 2.3 to 1.0 magnitudes. Dark Indian sites are still predicted too bright, from too few places to say why. **No rule has changed;** the proposal at the end needs approval.
+**In short:** the model is right where the air is clean and the sky is dark: in Europe at levels 1 and 2, and in North America at level 2, people see what it predicts, within about 0.2 magnitudes (North America's 60 darkest places fall short by 1.2). It is wrong in two ways that matter in India. **Haze** dims the stars themselves, and Indian places average three times Europe's haze. **Towns** cost observers about another 1 to 1.4 magnitudes everywhere in the world, from nearby lights and eyes not yet used to the dark. Both corrections together, the town one learnt only outside South Asia, take the typical miss at Indian places from 2.3 to 1.0 magnitudes. Dark Indian sites are still predicted too bright, from too few places to say why. The proposal at the end was approved on 29 December 2026 and is now in the app.
 
 ## What was compared
 
@@ -59,7 +59,7 @@ Typical December haze for each place, the middle of the moonless range:
 
 The town penalty is applied only to where people start, not to the dark areas they travel to, where nearby lights are not part of the sky.
 
-## Proposal, not yet approved
+## Proposal, approved 29 December 2026 and applied
 
 1. **Dim the stars by the night's haze.** The faintest star loses k magnitudes overhead, with k from the haze forecast the app already receives for every hour of the next 7 days (Copernicus, through Open-Meteo, at 550 nm). Beyond 7 days, or where the forecast has no value, use the typical haze for that place and month from these VIIRS maps: a file of 12 months × about 200 cells for the six states. The reference "truly dark sky" becomes a natural sky in clean air (haze 0.05), so 10 in 10 stays possible.
 2. **The same k for moonlight.** The moonlight model's k = 0.30, approved in Phase 6, equals a haze of about 0.16. The night's own k would brighten moonlit skies on hazy nights, as they are.

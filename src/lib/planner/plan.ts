@@ -10,6 +10,7 @@ import { lateAfter, viewingHours, type Reason, type Span } from '../verdict/verd
 import { accessSpan, closedThatNight, closureMet, leaveFor, travelFactor, travelLimitations } from './access.ts';
 import { findCandidates, type Candidate } from './candidates.ts';
 import { darknessLevel, darknessMoment, skyMagnitude, faintestStar, type DarknessMoment } from './darkness.ts';
+import { airAt, type HazeSource } from './haze.ts';
 import type { PlannableEvent } from './events.ts';
 import { clearOfLand, openSkyShare } from './horizon.ts';
 import { itinerary } from './itinerary.ts';
@@ -128,7 +129,8 @@ function planDetails(context: Context): string[] {
 	return [
 			`Weights: darkness ${weights.darkness.toFixed(2)}, weather ${weights.weather.toFixed(2)}, travel ${weights.travel.toFixed(2)}, horizon ${weights.horizon.toFixed(2)}${weights.event ? `, event ${weights.event.toFixed(2)}` : ''}.`,
 			'Ranked by the low end of each range, then the high end, then the shorter trip.',
-			`Darkness overhead: 2015 atlas town light, natural sky ${darkness.naturalSky} mcd/m² (${darkness.naturalSkyMagnitude} mag/arcsec²), moonlight from Krisciunas and Schaefer 1991 with extinction k = ${darkness.extinction} mag per airmass and ±${darkness.moonlightError * 100}%, faintest star from Crumey 2014 equation 53 with field factor F = ${darkness.fieldFactor}.`
+			`Darkness overhead: 2015 atlas town light, natural sky ${darkness.naturalSky} mcd/m² (${darkness.naturalSkyMagnitude} mag/arcsec²), moonlight from Krisciunas and Schaefer 1991 with ±${darkness.moonlightError * 100}%, faintest star from Crumey 2014 equation 53 with field factor F = ${darkness.fieldFactor}.`,
+			`Haze: each night's stars are dimmed by k = ${darkness.cleanAirExtinction} + ${darkness.hazeExtinction} × aerosol optical depth magnitudes, the same k scattering moonlight: from the forecast, or the typical haze for the month (NASA VIIRS Deep Blue, 2012 to 2025). On a moonless night, a place's own darkness is given without haze.`
 	];
 }
 
@@ -187,15 +189,17 @@ function judgeNight(context: Context, candidate: Candidate, date: string, travel
 	const atlas: DarknessAt | null = world.darkness[site.id] ?? null;
 	const profile: HorizonAt | null = world.horizons[site.id] ?? null;
 	const countMoon = request.goal !== 'moon-and-planets';
+	const forecast = world.forecasts[site.id];
 	const hours: Hour[] = reachable.map((slot) => {
 		const time = middle(slot);
 		const moon = position('Moon', site.at, time);
+		const hazeNow = forecast?.hours.find(({ time: hour }) => Date.parse(hour) === slot.hourStart.getTime())?.haze;
 		return {
 			...slot,
 			moon,
 			direction: target ? target.at(site.at, time) : null,
 			outlook: outlookFor(world.forecasts[site.id], slot),
-			darkness: darknessMoment(atlas, countMoon ? moon : null)
+			darkness: darknessMoment(atlas, countMoon ? moon : null, airAt(site.at, time, hazeNow))
 		};
 	});
 	const usable = target ? hours.filter((hour) => clearOfLand(profile, hour.direction!)) : hours;
@@ -239,7 +243,6 @@ function judgeNight(context: Context, candidate: Candidate, date: string, travel
 	if (weather.known === 'forecast' && graded.length < usable.length) limitations.push(phrases.weatherPartlyUnknown);
 	if (graded.some(({ outlook }) => outlook.grade !== 'good')) limitations.push(phrases.clouds);
 	if (graded.some(({ outlook }) => outlook.grade === 'good' && !outlook.hazeKnown)) limitations.push(phrases.hazeUnknown);
-	const forecast = world.forecasts[site.id];
 	if (forecast && graded.length && request.now.getTime() - forecast.fetchedAt.getTime() > PLAN_RULES.weather.staleAfterHours * 60 * MINUTE) {
 		limitations.push(sentences.forecastAge(ago(forecast.fetchedAt, request.now)));
 	}
@@ -295,7 +298,9 @@ function darknessFactor(atlas: DarknessAt | null, hours: Hour[], countMoon: bool
 	if (moonMatters) limitations.push(phrases.moonlight);
 	if (atlas.change?.verdict === 'may-have-brightened') limitations.push(phrases.brighter);
 	const sentence = [sentences.darkness(darknessLevel(moonless[0]), moonless)];
-	if (countMoon && Math.abs(middle.withMoon - middle.moonless) >= 0.025) sentence.push(sentences.darknessTonight([low, high]));
+	const air = hours.map(({ darkness: d }) => d.air?.source).filter((s): s is HazeSource => s !== undefined);
+	const haze: HazeSource = air.includes('forecast') ? 'forecast' : air.includes('typical') ? 'typical' : 'assumed';
+	if (Math.abs(middle.withMoon - middle.moonless) >= 0.025) sentence.push(sentences.darknessTonight([low, high], countMoon, haze, hours[0]!.from));
 	return {
 		name: 'darkness',
 		range: [low, high],

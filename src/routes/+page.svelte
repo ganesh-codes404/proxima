@@ -21,6 +21,7 @@
 	import { place } from '#lib/ui/place.svelte.ts';
 	import SkyPanel, { type Gaze } from '#lib/ui/SkyPanel.svelte';
 	import StarsTonight from '#lib/ui/StarsTonight.svelte';
+	import { hourAt } from '#lib/planner/haze.ts';
 	import TimeSlider from '#lib/ui/TimeSlider.svelte';
 	import { judge, viewingHours } from '#lib/verdict/verdict.ts';
 	import { createWeatherProvider } from '#lib/weather/client.ts';
@@ -293,7 +294,7 @@
 			{/if}
 		</section>
 
-		<StarsTonight {city} {moment} />
+		<StarsTonight {city} {moment} haze={moment ? (hourAt(hours, moment)?.haze ?? null) : null} />
 
 		{#if things.length}
 			<section>

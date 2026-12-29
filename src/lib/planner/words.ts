@@ -4,6 +4,7 @@ import { accessLong, driveTime, howChecked, NOT_CONFIRMED } from '../places/word
 import { clock } from '../tonight/words.ts';
 import type { Reason } from '../verdict/verdict.ts';
 import type { DarknessLevel } from './darkness.ts';
+import { indianMonth } from './haze.ts';
 import type { Category, FactorName, SiteKind } from './types.ts';
 
 // Everything the planner says, in one place. Plain words only: limiting magnitudes, magnitudes per square
@@ -39,6 +40,8 @@ const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1);
 const by: Record<Mode, string> = { car: 'by car', 'two-wheeler': 'by two-wheeler' };
 const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 export const monthOf = (date: string) => months[Number(date.slice(5, 7)) - 1]!;
+/** The month of a moment in India, as a word. */
+export const monthName = (moment: Date) => months[indianMonth(moment) - 1]!;
 
 export const darknessWord: Record<DarknessLevel, string> = {
 	excellent: 'Excellent darkness',
@@ -93,7 +96,10 @@ const lowerFirst = (text: string) => text[0]!.toLowerCase() + text.slice(1);
 export const sentences = {
 	darkness: (level: DarknessLevel, stars: [number, number]) =>
 		`${darknessWord[level]}. On a moonless night it shows ${share(stars)} of the stars a truly dark sky shows.`,
-	darknessTonight: (stars: [number, number]) => `On this night, with the Moon, ${share(stars)} of them, on average.`,
+	darknessTonight: (stars: [number, number], moon: boolean, haze: 'forecast' | 'typical' | 'assumed', night: Date) => {
+		const air = haze === 'forecast' ? 'the haze forecast' : haze === 'typical' ? `the haze usual in ${monthName(night)}` : 'some haze';
+		return `On this night, with ${moon ? `the Moon and ${air}` : air}, ${share(stars)} of them, on average.`;
+	},
 	darknessUnknown: unknownFactor.darkness + '.',
 	weather: (clear: [number, number]) => `Forecast: clear for ${share(clear)} of the dark hours.`,
 	weatherTypical: (pct: number | null, date: string) =>

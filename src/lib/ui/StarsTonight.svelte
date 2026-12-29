@@ -1,17 +1,23 @@
 <script lang="ts">
 	import { untrack } from 'svelte';
 	import type { City } from '#content/cities.ts';
+	import { isApp } from '#lib/app.ts';
+	import { roundPoint } from '#lib/core/location.ts';
+	import type { GeoPoint } from '#lib/core/contracts.ts';
 	import { darkestReached, starsAt } from '#lib/home/stars.ts';
 	import { darknessAtPoint, type DarknessGrid } from '#lib/map/grid.ts';
 	import { defaults, rememberedStart, rememberStart, toHash } from '#lib/plan/choices.ts';
 	import { byMode } from '#lib/plan/words.ts';
 	import { driveTime } from '#lib/places/words.ts';
-	import { phrases, sentences } from '#lib/planner/words.ts';
+	import { airAt, hourAt } from '#lib/planner/haze.ts';
+	import { monthName, phrases, sentences } from '#lib/planner/words.ts';
 	import type { RegionAreas } from '#lib/regions/areas.ts';
 	import { regionFiles } from '#lib/regions/files.ts';
 	import { homeRegion } from '#lib/regions/regions.ts';
 	import type { TravelFile } from '#lib/regions/travel.ts';
 	import { clock } from '#lib/tonight/words.ts';
+	import { createWeatherProvider } from '#lib/weather/client.ts';
+	import { createPhoneWeatherProvider } from '#lib/weather/on-phone.ts';
 	import OriginPicker from './OriginPicker.svelte';
 	import StarMeter from './StarMeter.svelte';
 
@@ -23,8 +29,11 @@
 		city: City;
 		/** The moment the stars are worked out for, or null while tonight is still being worked out. */
 		moment: Date | null;
+		/** The town's forecast haze at that moment, or null where the forecast does not reach. */
+		haze: number | null;
 	};
-	let { city, moment }: Props = $props();
+	let { city, moment, haze }: Props = $props();
+	const weatherProvider = isApp ? createPhoneWeatherProvider() : createWeatherProvider();
 
 	const LONGEST = 180; // minutes: the Discover screen's own first choice, the longest trip without a stay
 
@@ -81,8 +90,29 @@
 	});
 
 	const here = $derived(origin ? { name: `From ${origin.name}`, at: origin.at } : { name: `In ${city.name}`, at: city.at });
-	const hereStars = $derived(grid && moment ? starsAt(darknessAtPoint(grid, here.at), here.at, moment) : null);
-	const reached = $derived(origin && travel?.file && areas && moment ? darkestReached(travel.file, areas, origin.id, mode, LONGEST, moment) : []);
+	const hereStars = $derived(grid && moment ? starsAt(darknessAtPoint(grid, here.at), here.at, moment, airAt(here.at, moment, haze, { start: true })) : null);
+
+	// Each area's own forecast, for its haze, asked of the weather service for the area's 10 km square: never the
+	// person's position. Areas without one use the haze usual for the month.
+	let areaHours = $state.raw<Record<string, { time: string; haze: number | null }[] | null>>({});
+	const reachedIds = $derived(origin && travel?.file && areas ? darkestReached(travel.file, areas, origin.id, mode, LONGEST, new Date()).map(({ id, at }) => ({ id, at })) : []);
+	$effect(() => {
+		const wanted = reachedIds.filter(({ id }) => !(id in untrack(() => areaHours)));
+		for (const { id, at } of wanted) {
+			areaHours = { ...untrack(() => areaHours), [id]: null };
+			void weatherProvider.forecast(roundPoint(at)).then((answer) => {
+				if (answer.ok) areaHours = { ...areaHours, [id]: answer.data };
+			});
+		}
+	});
+	const airOf = (id: string, at: GeoPoint) => (moment ? airAt(at, moment, hourAt(areaHours[id] ?? undefined, moment)?.haze) : null);
+	const reached = $derived(origin && travel?.file && areas && moment ? darkestReached(travel.file, areas, origin.id, mode, LONGEST, moment, airOf) : []);
+	const hazeNote = $derived.by(() => {
+		if (!moment) return '';
+		const sources = [hereStars?.air?.source, ...reached.map(({ stars }) => stars.air?.source)];
+		if (sources.every((source) => source === 'forecast')) return 'Stars are dimmed by the haze forecast for that hour.';
+		return `Stars are dimmed by the haze forecast for that hour, or the haze usual in ${monthName(moment)} where there is no forecast.`;
+	});
 	const planLink = $derived(region && origin ? `/discover#${toHash({ ...defaults(region), origin: origin.id, when: 'tonight' })}` : '/discover');
 	const working = $derived(!failed && (!grid || (origin && (!travel?.file || !areas))));
 </script>
@@ -102,6 +132,7 @@
 				<h3>{here.name}</h3>
 				{#if hereStars}
 					<StarMeter range={hereStars.range} known={hereStars.known} large />
+					<p class="quiet small">In town, nearby lights and eyes not yet used to the dark take some stars too; this counts them.</p>
 				{:else if failed}
 					<p class="quiet">The darkness map did not load. Check your connection and open this screen again.</p>
 				{:else}
@@ -140,9 +171,9 @@
 			<p class="go"><a class="btn" href={planLink}>Plan the trip</a></p>
 		{/if}
 		<p class="credit">
-			Darkness from the <a href="https://doi.org/10.5880/GFZ.1.4.2016.001">World Atlas of Artificial Night Sky Brightness</a>, modelled from satellite data taken in
-			2014 (<a href="https://doi.org/10.1126/sciadv.1600377">Falchi and others</a>), <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Towns
-			have grown since and haze dims stars, so expect to see fewer than this.
+			{hazeNote} Darkness from the <a href="https://doi.org/10.5880/GFZ.1.4.2016.001">World Atlas of Artificial Night Sky Brightness</a>, modelled from satellite
+			data taken in 2014 (<a href="https://doi.org/10.1126/sciadv.1600377">Falchi and others</a>), <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>;
+			typical haze from NASA's VIIRS Deep Blue maps. Towns have grown since 2014, so some places may show fewer.
 		</p>
 	{/if}
 </section>
@@ -192,6 +223,9 @@
 	}
 	.trust {
 		justify-self: start;
+	}
+	.small {
+		font-size: var(--type-footnote);
 	}
 	.must {
 		color: var(--sodium);

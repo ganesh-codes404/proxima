@@ -2,6 +2,12 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, six states, step 1: haze in the darkness model
+
+**Haze now dims the stars of every night** (approved 29 December 2026). Globe at Night worldwide showed the model right in clean air at dark sites and about 2.3 magnitudes optimistic in India; haze and nearby lights explained most of it ([report](reports/darkness-haze.md)). Each night's stars are dimmed by k = 0.127 + 1.086 × aerosol optical depth: the forecast's for the hour, else the typical haze for the month from NASA's VIIRS Deep Blue maps, else 0.16 outside India. The same k scatters moonlight, replacing the fixed 0.30 approved in Phase 6. A town penalty of 0 to 1.4 magnitudes applies only where people start.
+
+**What does not change:** F = 2, the atlas, the Black Marble change, and the darkness words, because "on a moonless night" still describes the place without haze. The ranking can now shift between two places only when their forecast haze differs, which is the point: a hazy night is a worse night. Hyderabad's farthest dark area showed 10 in 10 before; on a typical December night it now shows about 5.
+
 ## December 2026, redesign Phase 2: Home
 
 **Home opens with the brief's title** (approved 29 December 2026): the date and town in small type, then "The night is yours." set edge to edge, then the question and the one big answer as before. The title is a greeting and says nothing about the night, so the answer stays the loudest thing on the screen. To keep the whole sky and its controls above the bar on an iPhone, the answer's largest size went from 128 to 88 pixels and the room kept for the sky drawing from 9 to 8 rem.

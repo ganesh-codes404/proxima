@@ -5,6 +5,7 @@ import type { RegionDarkness } from '#lib/map/darkness.ts';
 import { darknessAtPoint, readGrid, type DarknessGrid } from '#lib/map/grid.ts';
 import { darkestReached, starsAt } from '#lib/home/stars.ts';
 import { darknessMoment } from '#lib/planner/darkness.ts';
+import { airAt } from '#lib/planner/haze.ts';
 import { areaName, areasWithin, cautionWords } from '#lib/regions/areas.ts';
 import { regionFiles } from '#lib/regions/files.ts';
 import { position } from '#lib/sky/engine.ts';
@@ -39,8 +40,9 @@ describe('stars at one moment', () => {
 			const at = r.origins[0]!.at;
 			const darkness = darknessAtPoint(grid, at);
 			for (const moment of [moonlit, moonless]) {
-				const { withMoon } = darknessMoment(darkness, position('Moon', at, moment));
-				expect(starsAt(darkness, at, moment)).toEqual({ range: [withMoon.low, withMoon.high], known: true });
+				const air = airAt(at, moment, 0.3, { start: true });
+				const { withMoon } = darknessMoment(darkness, position('Moon', at, moment), air);
+				expect(starsAt(darkness, at, moment, air)).toEqual({ range: [withMoon.low, withMoon.high], known: true, air });
 			}
 		}
 	});
@@ -112,7 +114,7 @@ describe('the Home screen', () => {
 		expect(page).toContain('The night is yours.');
 		expect(page).toMatch(/class="dateline"/);
 		expect(page).toContain('ask="Is tonight worth it?"');
-		expect(page).toContain('<StarsTonight {city} {moment} />');
+		expect(page).toMatch(/<StarsTonight \{city\} \{moment\} haze=\{/);
 	});
 
 	test('the coming events are the real year of events, never a made-up list', () => {
@@ -125,7 +127,8 @@ describe('the Home screen', () => {
 		expect(stars).toMatch(/area\.cautions/);
 		expect(stars).toContain('https://doi.org/10.5880/GFZ.1.4.2016.001');
 		expect(stars).toContain('CC BY-NC 4.0');
-		expect(stars).toContain('expect to see fewer than this');
+		expect(stars).toContain('Towns have grown since 2014');
+		expect(stars).toContain('{hazeNote}');
 	});
 
 	test('a town with no darkness map says so, and the start is only ever a listed neighbourhood', () => {

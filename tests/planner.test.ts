@@ -49,7 +49,7 @@ describe('scenarios', () => {
 		const ask = { goal: 'moon-and-planets' } as const;
 		const dark = ok(single(place, NEW_MOON, {}, ask)).recommendations[0]!;
 		const bright = ok(single(place, FULL_MOON, {}, ask)).recommendations[0]!;
-		expect(factor(bright, 'darkness').range).toEqual(factor(dark, 'darkness').range);
+		factor(bright, 'darkness').range.forEach((end, i) => expect(end).toBeCloseTo(factor(dark, 'darkness').range[i]!, 10));
 		expect(bright.limitations).not.toContain(phrases.moonlight);
 	});
 
