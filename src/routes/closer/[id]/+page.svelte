@@ -98,18 +98,19 @@
 		max-width: 46rem;
 		margin: 0.4rem auto 0;
 		padding: 0 1.25rem;
-		font-size: clamp(5rem, 24vw, 12rem);
-		line-height: 0.82;
+		font-size: clamp(3.5rem, 16vw, 8rem);
+		line-height: 0.95;
+		letter-spacing: -0.045em;
 		mix-blend-mode: difference;
 	}
 	h1.plain {
-		font-size: clamp(4.4rem, 20vw, 10rem);
+		font-size: clamp(3rem, 13vw, 6.5rem);
 		mix-blend-mode: normal;
 		text-shadow: 0 0 24px rgb(0 0 0 / 0.6);
 	}
 	.light {
 		margin-bottom: 1.5rem;
-		font-size: clamp(2.4rem, 1.6rem + 3.6vw, 4rem);
+		font-size: var(--type-display);
 	}
 	main h2 {
 		margin: 2.5rem 0 0.7rem;
@@ -119,7 +120,7 @@
 	}
 	.small {
 		margin-top: 2rem !important;
-		font-size: 0.875rem;
+		font-size: var(--type-subhead);
 	}
 	dl {
 		display: grid;
@@ -136,11 +137,11 @@
 	}
 	dt {
 		color: var(--faint);
-		font-size: 0.875rem;
+		font-size: var(--type-subhead);
 	}
 	dd {
 		margin: 0.15rem 0 0;
-		font-size: 1rem;
+		font-size: var(--type-callout);
 	}
 	nav {
 		margin-top: 3rem;
@@ -149,14 +150,14 @@
 	nav h2 {
 		margin: 1rem 0 0.5rem;
 		color: var(--quiet);
-		font: 400 0.9375rem var(--body);
+		font: 400 var(--type-subhead) var(--body);
 		letter-spacing: 0;
 		text-transform: none;
 	}
 	nav a {
 		display: inline-block;
 		padding: 0.4rem 1.4rem 0.4rem 0;
-		font-size: 2.1rem;
+		font-size: var(--type-large-title);
 		text-decoration: none;
 	}
 </style>

@@ -79,7 +79,7 @@
 	.map {
 		position: relative;
 		height: min(70vh, 44rem);
-		background: #0e0f10;
+		background: var(--ground);
 	}
 	.box {
 		position: absolute;
@@ -97,15 +97,17 @@
 		right: 0;
 		bottom: 0;
 		padding: 0.15rem 0.5rem;
-		background: rgb(14 15 16 / 0.75);
+		background: rgb(7 9 16 / 0.75);
 		color: var(--quiet);
-		font-size: 0.8125rem;
+		font-size: var(--type-footnote);
 	}
 	.credit a {
 		color: inherit;
 	}
 	.box :global(.maplibregl-ctrl-group) {
 		border: 1px solid var(--line);
+		border-radius: var(--radius-s);
+		overflow: hidden;
 		background: var(--raised);
 	}
 	.box :global(.maplibregl-ctrl-group button) {

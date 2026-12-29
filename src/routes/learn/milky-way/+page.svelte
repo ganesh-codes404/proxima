@@ -61,7 +61,7 @@
 			<ellipse cx="320" cy="130" rx="290" ry="17" fill="url(#disc)" />
 			<ellipse cx="320" cy="130" rx="85" ry="44" fill="url(#bulge)" />
 			{#each scatter as { x, y, r }, i (i)}<circle cx={x} cy={y} {r} fill="#fff6e4" opacity="0.8" />{/each}
-			<circle cx="465" cy="130" r="5" fill="#eeebe4" stroke="#0e0f10" stroke-width="2" />
+			<circle cx="465" cy="130" r="5" fill="#eeebe4" stroke="#070910" stroke-width="2" />
 			<g fill="none" stroke="#eeebe4" stroke-width="1.5">
 				<path d="M465 120V66" /><path d="M453 130H398m8 -5l-8 5l8 5" /><path d="M465 66m-5 8l5 -8l5 8" />
 			</g>
@@ -86,7 +86,7 @@
 			</p>
 			{#if clear !== null}<p class="quiet">At that time of year, {outOfTen(clear)} nights are usually clear.</p>{/if}
 		{/if}
-		<p><a href="/coming-up">See which nights have no Moon</a></p>
+		<p><a href="/events">See which nights have no Moon</a></p>
 	{/snippet}
 </Explainer>
 

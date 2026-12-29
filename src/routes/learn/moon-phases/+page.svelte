@@ -101,7 +101,7 @@
 		{#each phases as phase (phase.phase)}
 			<p>Next {eventName(phase).replace('New', 'new').replace('Full', 'full')}: <strong>{fullDate(indiaDate(phase.time))}</strong>.</p>
 		{/each}
-		<p><a href="/coming-up">See every night's Moon for a year</a></p>
+		<p><a href="/events">See every night's Moon for a year</a></p>
 	{/snippet}
 </Explainer>
 

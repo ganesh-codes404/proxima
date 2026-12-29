@@ -48,7 +48,8 @@
 		align-self: baseline;
 		padding: 0.15rem 0.5rem;
 		border: 1px solid var(--line);
-		font: 500 0.75rem var(--numbers);
+		border-radius: var(--radius-s);
+		font: 500 var(--type-caption-1) var(--numbers);
 	}
 	.worth-it .rating {
 		border-color: var(--text);
@@ -62,7 +63,7 @@
 	}
 	.when {
 		color: var(--quiet);
-		font-size: 0.875rem;
+		font-size: var(--type-subhead);
 	}
 	.warning {
 		margin: 0.5rem 0;

@@ -40,7 +40,7 @@
 </script>
 
 <svelte:head>
-	<title>Plan a night out | Cosmos</title>
+	<title>Discover: dark skies you can reach | Cosmos</title>
 	<meta name="description" content="Checked places to see the stars near Indian cities, the best nights to go, and a plan for the trip." />
 </svelte:head>
 
@@ -69,6 +69,6 @@
 <style>
 	.lead {
 		margin-top: 0.6rem;
-		font-size: 1.1875rem;
+		font-size: var(--type-title-3);
 	}
 </style>

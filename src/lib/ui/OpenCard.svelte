@@ -98,7 +98,7 @@
 		gap: 0.75rem;
 	}
 	h3 {
-		font: 600 1.25rem/1.25 var(--body);
+		font: 600 var(--type-title-3) / 1.25 var(--body);
 	}
 	/* Outlined, not filled like a checked place's number: nothing here has been checked. */
 	.label {
@@ -107,15 +107,14 @@
 		place-items: center;
 		width: 2.25rem;
 		height: 2.25rem;
-		border: 2px dashed var(--text);
-		font: 800 1.375rem/1 var(--display);
-		font-stretch: 75%;
+		border: 1.5px dashed var(--quiet);
+		border-radius: var(--radius-s);
+		font: 600 var(--type-title-3) / 1 var(--display);
 	}
 	.night {
 		margin-top: 0.4rem;
-		font: 900 clamp(3rem, 2.2rem + 4vw, 4.25rem)/0.85 var(--display);
-		font-stretch: 62%;
-		text-transform: uppercase;
+		font: 700 clamp(2.25rem, 1.8rem + 2vw, 3rem) / 1 var(--display);
+		letter-spacing: -0.035em;
 	}
 	.night.none {
 		color: var(--faint);

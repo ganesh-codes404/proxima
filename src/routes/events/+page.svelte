@@ -41,7 +41,7 @@
 </script>
 
 <svelte:head>
-	<title>Coming up: the next 12 months in the sky | Cosmos</title>
+	<title>Events: the next 12 months in the sky | Cosmos</title>
 	<meta name="description" content="Meteor showers, eclipses and Moon phases for the next 12 months, rated for your Indian town." />
 </svelte:head>
 
@@ -49,7 +49,7 @@
 	<SkyPanel city={place.city} time={bestTime} things={[]} {gaze} cloudPct={null} haze={null} radiant={shower?.radiant}>
 		<Header />
 		<div class="lead-in">
-			<BigAnswer ask="What is worth waiting for?" answer={words.shortDay(best)} tone={best.rating === 'worth-it' ? 'yes' : 'maybe'} largest={170}>
+			<BigAnswer ask="What is worth waiting for?" answer={words.shortDay(best)} tone={best.rating === 'worth-it' ? 'yes' : 'maybe'} largest={140}>
 				<p class="for">{capital(words.inSentence(best.event))}. {best.rating === 'worth-it' ? 'Worth planning for.' : 'Maybe worth it.'}</p>
 				<p class="when">{words.whenToLook(best)}.</p>
 			</BigAnswer>
@@ -143,16 +143,16 @@
 		max-width: 46rem;
 		margin: 0 auto;
 		padding: 0.35rem 1.25rem 0;
-		text-shadow: 0 0 18px rgb(5 7 12 / 0.75);
+		text-shadow: 0 0 18px rgb(7 9 16 / 0.75);
 	}
 	.lead-in .for {
-		font-size: 1.1875rem;
+		font-size: var(--type-title-3);
 		line-height: 1.35;
 	}
 	.lead-in .when {
 		margin-top: 0.3rem;
 		color: var(--quiet);
-		font-size: 0.9375rem;
+		font-size: var(--type-subhead);
 	}
 	.marked {
 		margin: 0;
@@ -174,13 +174,13 @@
 		display: grid;
 		justify-items: center;
 		color: var(--quiet);
-		font-size: 0.8125rem;
+		font-size: var(--type-footnote);
 		line-height: 1;
 	}
 	.date b {
 		color: var(--text);
-		font: 900 2.25rem/0.9 var(--display);
-		font-stretch: 62%;
+		font: 700 var(--type-large-title) / 0.95 var(--display);
+		letter-spacing: -0.03em;
 	}
 	.name {
 		font-weight: 500;
@@ -188,24 +188,22 @@
 	.rating {
 		padding: 0.2rem 0.55rem;
 		border: 1px solid var(--line);
+		border-radius: var(--radius-s);
 		color: var(--quiet);
-		font-size: 0.8125rem;
+		font-size: var(--type-footnote);
 		white-space: nowrap;
 	}
 	.worth-it .rating {
-		border-color: var(--accent);
-		background: var(--accent);
-		color: #fff;
-	}
-	.worth-it .date b {
-		text-shadow: 0 0 0.4em rgb(166 140 255 / 0.6);
+		border-color: rgb(85 214 210 / 0.55);
+		background: rgb(85 214 210 / 0.12);
+		color: var(--cyan);
 	}
 	.year {
 		margin-top: 3rem;
 	}
 	.lead {
 		margin-top: 0.6rem;
-		font-size: 1.1875rem;
+		font-size: var(--type-title-3);
 	}
 	.asks {
 		display: flex;

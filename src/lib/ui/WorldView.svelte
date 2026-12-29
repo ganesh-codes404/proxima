@@ -124,7 +124,7 @@
 	}
 	text {
 		fill: var(--quiet);
-		font: 400 0.75rem var(--numbers);
+		font: 400 var(--type-caption-1) var(--numbers);
 	}
 	p {
 		position: absolute;

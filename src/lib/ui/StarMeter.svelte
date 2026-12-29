@@ -45,20 +45,20 @@
 		stroke-linejoin: round;
 	}
 	.lit {
-		fill: #fff;
-		filter: drop-shadow(0 0 3px rgb(166 140 255 / 0.9));
+		fill: var(--text);
+		filter: drop-shadow(0 0 2px rgb(231 199 255 / 0.55));
 	}
 	.maybe {
 		fill: none;
-		stroke: rgb(242 239 230 / 0.75);
+		stroke: rgb(244 245 255 / 0.7);
 	}
 	.none {
 		fill: none;
-		stroke: rgb(242 239 230 / 0.2);
+		stroke: rgb(137 145 168 / 0.4);
 	}
 	p {
 		color: var(--quiet);
-		font-size: 0.875rem;
+		font-size: var(--type-subhead);
 		line-height: 1.35;
 	}
 </style>

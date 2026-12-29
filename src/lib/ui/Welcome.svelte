@@ -9,7 +9,9 @@
 
 	const SEEN = 'cosmos:welcomed';
 	let dialog: HTMLDialogElement;
-	const [tonight, whereTo] = [screens[0]!, screens[1]!];
+	let inner: HTMLDivElement;
+	const screenAt = (path: string) => screens.find((screen) => screen.path === path)!;
+	const [tonight, whereTo] = [screenAt('/'), screenAt('/discover')];
 
 	onMount(() => {
 		if (page.url.pathname.startsWith('/dev')) return;
@@ -19,6 +21,9 @@
 			return; // storage is blocked, so it could never be dismissed for good
 		}
 		dialog.showModal();
+		// Start at the top of what it says, not on its button: a screen reader reads it from the start, and iPhone does
+		// not draw a keyboard focus ring around a button nobody has reached by keyboard.
+		inner.focus({ preventScroll: true });
 	});
 	function close() {
 		try {
@@ -29,7 +34,7 @@
 </script>
 
 <dialog bind:this={dialog} aria-labelledby="welcome-title" onclose={close}>
-	<div class="inner">
+	<div class="inner" tabindex="-1" bind:this={inner}>
 		<p class="ask">New to stargazing?</p>
 		<h2 id="welcome-title" class="big yes" {@attach fit(190)}><span>Look up.</span></h2>
 		<p class="lead">Cosmos answers two questions for your city, worked out for tonight's real sky.</p>
@@ -63,12 +68,16 @@
 		padding: 0;
 		border: 0;
 		background:
-			radial-gradient(120% 60% at 50% 115%, rgb(255 169 77 / 0.16), transparent 60%),
+			radial-gradient(110% 55% at 50% 112%, rgb(139 157 255 / 0.2), transparent 62%),
+			radial-gradient(60% 30% at 85% 100%, rgb(85 214 210 / 0.07), transparent 70%),
 			var(--ground);
 		color: var(--text);
 	}
 	dialog::backdrop {
 		background: var(--ground);
+	}
+	.inner:focus {
+		outline: none;
 	}
 	.inner {
 		display: flex;
@@ -83,7 +92,7 @@
 		margin: 0.3rem 0 1.25rem;
 	}
 	.lead {
-		font-size: 1.1875rem;
+		font-size: var(--type-title-3);
 	}
 	ul {
 		margin: 1.5rem 0;
@@ -113,12 +122,12 @@
 	.note {
 		margin-bottom: 1.5rem;
 		color: var(--quiet);
-		font-size: 0.875rem;
+		font-size: var(--type-subhead);
 	}
 	.btn {
 		align-self: flex-start;
 		min-height: 3.25rem;
 		padding-inline: 1.5rem 2rem;
-		font-size: 1.0625rem;
+		font-size: var(--type-body);
 	}
 </style>

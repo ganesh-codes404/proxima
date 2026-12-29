@@ -53,7 +53,7 @@
 	const zoom = new Tween(1, { easing: cubicInOut });
 
 	// The open sky starts below the headline. The horizon sits near the bottom of it.
-	const open = $derived({ top: full ? 0 : textHeight, size: Math.max(200, height - (full ? 0 : textHeight) - toolsHeight - 30) });
+	const open = $derived({ top: full ? 0 : textHeight, size: Math.max(120, height - (full ? 0 : textHeight) - toolsHeight - 30) });
 	const everyday = $derived(Math.max(Math.min(open.size * 0.69, 620), width * 0.43));
 	const scale = $derived(everyday * zoom.current);
 	const levelTilt = $derived((2 * Math.atan((open.size * 0.44) / (2 * scale))) / RAD);
@@ -508,8 +508,8 @@
 	<svg {width} {height} viewBox="0 0 {width} {height}" role="img" aria-label={description} class={{ ready: drawing !== undefined && time }} {@attach dragToTurn}>
 		<defs>
 			<linearGradient id="earth" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1={yOf(1)} y2={yOf(-5)}>
-				<stop offset="0" stop-color="#0b0c0f" />
-				<stop offset="1" stop-color="#0e0f10" />
+				<stop offset="0" stop-color="#0a0d16" />
+				<stop offset="1" stop-color="#070910" />
 			</linearGradient>
 			<linearGradient id="stone" x1="0" x2="0.25" y1="0" y2="1">
 				<stop offset="0" stop-color="#1a1c22" />
@@ -625,18 +625,19 @@
 		display: flex;
 		flex-direction: column;
 		justify-content: space-between;
-		height: max(38rem, 100svh - var(--bar));
+		min-height: max(38rem, 100svh - var(--bar));
 		overflow: hidden;
-		background: #05070c;
+		background: var(--ground);
 	}
 	.sky.small {
 		height: clamp(26rem, 74svh, 40rem);
+		min-height: 0;
 	}
 	.sky.full {
 		position: fixed;
 		z-index: 5;
 		inset: 0;
-		height: auto;
+		min-height: 0;
 	}
 	canvas,
 	.sky > svg {
@@ -668,6 +669,12 @@
 		position: relative;
 		pointer-events: none;
 	}
+	/* Room for the horizon between the words and the tools: at least 120 px of open sky plus 30 px, see open. The
+	   drawing itself fills the whole panel, behind the words too. When the words and tools are tall, as on a small
+	   phone or with large text, the panel grows rather than let the horizon run under the tools. */
+	.words {
+		margin-bottom: 9rem;
+	}
 	.words :global(:is(button, a)),
 	.over button,
 	.tools :global(:is(button, a, input, label)) {
@@ -685,7 +692,7 @@
 		gap: 1rem;
 		padding: calc(0.75rem + env(safe-area-inset-top)) 1.25rem 0;
 		color: var(--quiet);
-		font-size: 0.875rem;
+		font-size: var(--type-subhead);
 	}
 	.rocks path {
 		stroke: #06070a;
@@ -721,20 +728,20 @@
 	}
 	text {
 		fill: var(--text);
-		font: 500 0.8125rem var(--body);
+		font: 500 var(--type-footnote) var(--body);
 		paint-order: stroke;
-		stroke: #05070c;
+		stroke: var(--ground);
 		stroke-opacity: 0.6;
 		stroke-width: 3px;
 	}
 	.sign {
 		fill: var(--faint);
-		font: 400 0.6875rem var(--numbers);
+		font: 400 var(--type-caption-2) var(--numbers);
 		stroke: none;
 	}
 	.sign.main {
 		fill: var(--quiet);
-		font-size: 0.75rem;
+		font-size: var(--type-caption-1);
 	}
 	.target {
 		fill: none;
@@ -763,7 +770,7 @@
 		flex: 0 1 9.5rem;
 		white-space: nowrap;
 		color: var(--quiet);
-		font: 400 0.8125rem var(--numbers);
+		font: 400 var(--type-footnote) var(--numbers);
 		text-align: center;
 	}
 	.gap {
@@ -798,7 +805,9 @@
 		margin: 0.35rem 0 0.6rem;
 		padding: 0;
 		border: 1px solid var(--line);
-		background: rgb(14 15 16 / 0.55);
+		border-radius: var(--radius-s);
+		overflow: hidden;
+		background: rgb(7 9 16 / 0.55);
 		backdrop-filter: blur(10px);
 		-webkit-backdrop-filter: blur(10px);
 	}
@@ -810,7 +819,7 @@
 		min-height: 2.75rem;
 		padding: 0 0.4rem;
 		color: var(--quiet);
-		font: 500 0.875rem var(--body);
+		font: 500 var(--type-subhead) var(--body);
 		white-space: nowrap;
 		cursor: pointer;
 	}
@@ -866,7 +875,7 @@
 		}
 		.lights label {
 			padding: 0 0.1rem;
-			font-size: 0.8125rem;
+			font-size: var(--type-footnote);
 		}
 	}
 	@media (prefers-reduced-motion: reduce) {

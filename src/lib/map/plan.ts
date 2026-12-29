@@ -9,7 +9,7 @@ import type { Position, Zones } from '../regions/travel.ts';
 export const PLAN_SOURCES = ['zones', 'zone-labels', 'areas', 'route'] as const;
 
 const LINE = '#eeebe4';
-const CASING = '#0e0f10';
+const CASING = '#070910';
 
 type Data = Exclude<Parameters<GeoJSONSource['setData']>[0], string>;
 

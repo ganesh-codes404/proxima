@@ -72,7 +72,7 @@
 
 <Header />
 <main class="page">
-	<p><a href="/plan{hash}">Back to Plan</a></p>
+	<p><a href="/discover{hash}">Back to Discover</a></p>
 	<h1>{spot.name}</h1>
 	{#if !now}
 		<p class="lead">Checking that this page is still up to date…</p>
@@ -176,21 +176,21 @@
 	}
 	.lead {
 		margin: 0.6rem 0;
-		font-size: 1.1875rem;
+		font-size: var(--type-title-3);
 	}
 	section {
 		margin-top: 2.5rem;
 	}
 	h2 {
 		margin-bottom: 0.6rem;
-		font-size: 1.625rem;
+		font-size: var(--type-title-1);
 	}
 	section > p + p,
 	ul + p {
 		margin-top: 0.5rem;
 	}
 	.verdict {
-		font: 500 1.375rem/1.3 var(--body);
+		font: 500 var(--type-title-2) / 1.3 var(--body);
 	}
 	dl {
 		margin: 0 0 0.75rem;
@@ -215,7 +215,7 @@
 	}
 	small {
 		display: block;
-		font-size: 0.9375rem;
+		font-size: var(--type-subhead);
 	}
 	ul {
 		margin: 0;

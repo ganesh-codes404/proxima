@@ -306,7 +306,7 @@ describe('words on screen', () => {
 	});
 
 	test('no technical term appears outside "Details" in the list of suggestions', () => {
-		const { body } = render(PlanResults, { props: { plan: result, linkTo: (id: string) => `/plan/${id}`, longest: 360, chosen: null, onchoose: () => {} } });
+		const { body } = render(PlanResults, { props: { plan: result, linkTo: (id: string) => `/discover/${id}`, longest: 360, chosen: null, onchoose: () => {} } });
 		const shown = outside(body);
 		for (const word of TECHNICAL) expect(shown, word).not.toContain(word);
 		expect(body).toMatch(/<details[\s\S]*mag\/arcsec/); // the details are still there, behind "Details"

@@ -32,10 +32,9 @@
 		min-height: 2.75rem;
 		color: var(--text);
 		font-family: var(--display);
-		font-size: 0.9375rem;
-		font-stretch: 125%;
-		font-weight: 800;
-		letter-spacing: 0.06em;
+		font-size: var(--type-subhead);
+		font-weight: 600;
+		letter-spacing: 0.28em;
 		text-decoration: none;
 		text-transform: uppercase;
 	}

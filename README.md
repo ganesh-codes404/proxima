@@ -2,7 +2,7 @@
 
 Is tonight worth it, and where should I go? Cosmos helps ordinary people in India enjoy the night sky.
 
-This is a private project in early development. It is a website and an iPhone app built from the same code. It has four screens, for any Indian town, and each opens with its question and a one- or two-word answer. **Tonight** shows the real sky as it looks in the city, away from it and above the clouds, with a cloud forecast, a verdict with reasons, and what to look for. **Where to go** (the Plan screen) finds the best nights and checked places within reach of a starting neighbourhood, in three groups, with a trip plan and a live-traffic link for each. Bengaluru (72 starting neighbourhoods) and Hyderabad (62) have no checked place yet, so Plan says so, and always plans the night for the darkest areas within reach, labelled as areas nobody has checked, and for a spot the person chooses, which stays on their device. Twelve Bengaluru leads wait for [phone calls](docs/reviews/bengaluru.md), and Hyderabad's nine drafts wait for a [second review](docs/reviews/hyderabad.md). **Coming up** rates meteor showers and eclipses for the next 12 months. **Learn** answers five questions beginners ask. The Moon, five planets and the Orion Nebula can also be seen up close.
+This is a private project in early development. It is a website and an iPhone app built from the same code. It has five screens, for any Indian town, along a floating bar, and each opens with its question and a one- or two-word answer. **Home** shows the real sky as it looks in the city, away from it and above the clouds, with a cloud forecast, a verdict with reasons, and what to look for. **Discover** finds the best nights and checked places within reach of a starting neighbourhood, in three groups, with a trip plan and a live-traffic link for each. Bengaluru (72 starting neighbourhoods) and Hyderabad (62) have no checked place yet, so Discover says so, and always plans the night for the darkest areas within reach, labelled as areas nobody has checked, and for a spot the person chooses, which stays on their device. Twelve Bengaluru leads wait for [phone calls](docs/reviews/bengaluru.md), and Hyderabad's nine drafts wait for a [second review](docs/reviews/hyderabad.md). **Planner** will set out the whole night on a timeline and keep plans on the phone; for now it says so and points to Discover, where each dark sky already has its plan. **Events** rates meteor showers and eclipses for the next 12 months. **Explore** answers five questions beginners ask, and the Moon, five planets and the Orion Nebula can be seen up close. The design system (colours, Apple's text styles, spacing, corners, the bar of screens) is described in [DESIGN.md](docs/DESIGN.md).
 
 ## Run it
 
@@ -11,7 +11,7 @@ You need Node 22.17 or newer.
 ```sh
 npm install
 npm run dev       # the site on http://localhost:5173, plus the weather service. Shows draft places,
-                  # and /dev/plan previews Plan with invented places
+                  # and /dev/plan previews Discover with invented places
 npm run place-status   # what each destination still needs before it may be published
 npm test          # all tests, offline
 npm run check     # type checks
@@ -59,11 +59,11 @@ Both the site and the app's drawings run entirely on your device. Two things go 
 | `src/lib/coming-up` | The next 12 months, how often skies are clear, and what that screen says |
 | `src/lib/learn` | The five questions and the frame around each answer |
 | `src/lib/tonight` | What to look for, and everything the screen says |
-| `src/lib/ui` | The sky panel, time slider, town picker, and the Plan screen's parts |
+| `src/lib/ui` | The sky panel, time slider, town picker, the bar of screens, and the Discover screen's parts |
 | `src/lib/destinations` | Rules that decide whether a destination may be shown, what one still needs before publishing, and the check that keeps unpublished ones and leads out of the build |
 | `src/lib/regions` | Stargazing regions: the rules each must pass, which region a town or position uses, and reading their travel files |
-| `src/lib/planner` | The trip planner: darkness, weather, travel, horizon and events for each place and night, ranked with ranges, with an itinerary in plain words. Pure functions, shown by the Plan screen, and the comparison of its darkness model with what people saw. See [PLANNING_ENGINE.md](docs/PLANNING_ENGINE.md) |
-| `src/lib/plan` | The Plan screen's choices (kept in the address after the # sign), its words, the live-traffic links and how its data is gathered for the planner |
+| `src/lib/planner` | The trip planner: darkness, weather, travel, horizon and events for each place and night, ranked with ranges, with an itinerary in plain words. Pure functions, shown by the Discover screen, and the comparison of its darkness model with what people saw. See [PLANNING_ENGINE.md](docs/PLANNING_ENGINE.md) |
+| `src/lib/plan` | The Discover screen's choices (kept in the address after the # sign), its words, the live-traffic links and how its data is gathered for the planner |
 | `src/lib/places` | What a place's page says about a destination, and how near it is |
 | `src/lib/map` | The map's area, style, provider and town light |
 | `src/lib/server` | Keeps candidates and drafts out of the finished site |

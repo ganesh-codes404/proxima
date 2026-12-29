@@ -75,7 +75,7 @@
 		{:else if place.now}
 			<p>No meteor shower in the next 12 months is worth planning for from {place.city.name}.</p>
 		{/if}
-		<p><a href="/coming-up">See the next 12 months</a></p>
+		<p><a href="/events">See the next 12 months</a></p>
 	{/snippet}
 </Explainer>
 

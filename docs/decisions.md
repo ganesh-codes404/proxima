@@ -2,6 +2,16 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, redesign Phase 1: a design system and five screens
+
+**The new design is built in the existing app, not rewritten in SwiftUI** (approved 29 December 2026). The brief asked for native SwiftUI. The astronomy, weather and trip-planning code is TypeScript with more than 800 tests, the astronomy library has no Swift version, and the website would have been lost or kept as a second app. On iPhone the app already gets the system font, haptics and the dark appearance through Capacitor. What it cannot have is Apple's own symbols, which only native apps may use, so the drawings are Cosmos's own in the same style. The design system is described in [DESIGN.md](DESIGN.md).
+
+**The brief's colours replace the violet and the sky black** of the entry below: an almost-black navy ground, indigo for what can be pressed, cyan for what is good or happening now, lilac as a rare highlight. Two choices go beyond the brief: an amber kept for cautions and "not checked" labels, so they never read as decoration, and no third text colour, which would be too faint to read on the raised surfaces. The black-and-white restyle asked for earlier the same day was set aside, unfinished, in `git stash` ("Black-and-white restyle, set aside 29 Dec 2026"), when the brief replaced it.
+
+**Type is the device's own** (SF Pro and SF Mono on Apple devices). No font file is downloaded or bundled, and the five font packages are gone. 1rem is now the 17-point body, so every size is one of Apple's text styles, and on iPhone the text follows the reader's chosen size. Everything set in rem is therefore about 6% larger than before. The sky panel now grows rather than squeeze its open sky when the words and tools above and below it are tall.
+
+**Five screens: Home, Explore, Discover, Planner, Events.** `/plan` is now `/discover` (and `/plan/<id>` is `/discover/<id>`), `/coming-up` is `/events`, and Learn's index is Explore's first version at `/explore`; its articles keep their `/learn/…` addresses for now. Each screen shows what it showed before until its own phase rebuilds it. Planner has nothing of its own yet, so it says so and points to Discover rather than show a sample plan.
+
 ## December 2026, interface: one answer on every screen
 
 **Every screen opens with its question and a one- or two-word answer** (asked for on 29 December 2026: easier for anyone, and bolder). "Is tonight worth it?" gets "Yes.", "Maybe." or "Not tonight." "Where should I go?" gets the night, then the place and when to leave. "What is worth waiting for?" gets a date. The answer is set as wide as its column allows, in Archivo at its narrowest and heaviest, and a better answer is drawn brighter. It rises from its own baseline once when it appears, and not at all for people who ask for less motion.

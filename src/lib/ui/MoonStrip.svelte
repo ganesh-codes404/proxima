@@ -41,7 +41,7 @@
 	b {
 		display: flex;
 		justify-content: center;
-		font: 500 0.75rem var(--numbers);
+		font: 500 var(--type-caption-1) var(--numbers);
 		line-height: 1.5;
 	}
 </style>

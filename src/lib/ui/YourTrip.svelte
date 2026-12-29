@@ -27,7 +27,7 @@
 		/** Where the Plan screen is, for links back to it. */
 		planPath?: string;
 	};
-	let { spot, region, files, forecasts: askForecasts, now, planPath = '/plan' }: Props = $props();
+	let { spot, region, files, forecasts: askForecasts, now, planPath = '/discover' }: Props = $props();
 
 	type Trip =
 		| { kind: 'loading' }
@@ -131,7 +131,7 @@
 	}
 	h2 {
 		margin-bottom: 0.6rem;
-		font-size: 1.625rem;
+		font-size: var(--type-title-1);
 	}
 	ul {
 		margin: 0.5rem 0;

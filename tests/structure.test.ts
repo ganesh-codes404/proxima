@@ -32,11 +32,14 @@ describe('outside services stay behind providers', () => {
 		expect(files.find(({ path }) => path === 'routes/+page.svelte')!.text).toMatch(/isApp \? createPhoneWeatherProvider\(\) : createWeatherProvider\(\)/);
 	});
 
-	test('only the fonts of the chosen design are used', () => {
+	test('type is the device\'s own: no font is downloaded or bundled', () => {
 		const css = readFileSync(new URL('app.css', root), 'utf8');
-		const fonts = new Set([...css.matchAll(/@import '(@fontsource[^/]*\/[^/]+)/g)].map(([, name]) => name));
-		expect([...fonts].toSorted()).toEqual(['@fontsource-variable/archivo', '@fontsource/ibm-plex-mono', '@fontsource/ibm-plex-sans']);
-		for (const { path, text } of files) expect(text, path).not.toMatch(/Eczar|Anek/);
+		const dependencies = JSON.parse(readFileSync(new URL('../package.json', root), 'utf8')).dependencies;
+		expect(Object.keys(dependencies).filter((name) => /font/.test(name))).toEqual([]);
+		expect(css).not.toMatch(/@import|@font-face|url\(/);
+		expect(css).toMatch(/--display: system-ui, -apple-system/);
+		expect(css).toMatch(/--numbers: ui-monospace/);
+		for (const { path, text } of files) expect(text, path).not.toMatch(/@font-face|fontsource|Eczar|Anek|Archivo|IBM Plex/);
 	});
 
 	test('only the map uses the map library and contacts the map service', () => {

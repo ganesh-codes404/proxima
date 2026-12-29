@@ -37,7 +37,7 @@
 	const elsewhere = $derived(
 		now ? regions.filter(({ id, origins }) => id !== home?.id && (origins.length > 0 || shownDestinations(places, id, now).length > 0)) : []
 	);
-	const ramp = `linear-gradient(90deg, #0e0f10, rgb(${GLOW_RAMP.from.join(' ')}) 25%, rgb(${GLOW_RAMP.to.join(' ')}))`;
+	const ramp = `linear-gradient(90deg, #070910, rgb(${GLOW_RAMP.from.join(' ')}) 25%, rgb(${GLOW_RAMP.to.join(' ')}))`;
 
 	async function showInList(ids: string[]) {
 		chosen = ids[0]!;
@@ -77,7 +77,7 @@
 					<li id="place-{item.id}" class={{ chosen: chosen === item.id }}>
 						<span class="number" aria-hidden="true">{i + 1}</span>
 						<div>
-							<h2><a href="/plan/{item.id}">{item.name}</a></h2>
+							<h2><a href="/discover/{item.id}">{item.name}</a></h2>
 							<p>{words.accessShort(item.nightAccess)}. {item.skyGlow ? words.glowShort[item.skyGlow.value.band] : 'Darkness not known'}.</p>
 							<p>{words.skyViewShort(item.openSky)}.</p>
 							<p class="quiet">{words.driveLine(item, home.name)}</p>
@@ -138,10 +138,10 @@
 <style>
 	.lead {
 		margin-top: 0.6rem;
-		font-size: 1.1875rem;
+		font-size: var(--type-title-3);
 	}
 	h1 {
-		font-size: clamp(2.8rem, 2.2rem + 2.6vw, 4.5rem);
+		font-size: var(--type-display);
 	}
 	.page h2,
 	.about h2 {
@@ -227,7 +227,7 @@
 		box-shadow: -0.75rem 0 0 var(--ground), -0.95rem 0 0 var(--accent);
 	}
 	ol h2 {
-		font-size: 1.6rem;
+		font-size: var(--type-title-1);
 	}
 	ol h2 a {
 		display: inline-block;
@@ -237,7 +237,7 @@
 		flex: none;
 		min-width: 1.5rem;
 		color: var(--quiet);
-		font: 500 1rem/2 var(--numbers);
+		font: 500 var(--type-callout) / 2 var(--numbers);
 		text-align: right;
 	}
 	.ramp {

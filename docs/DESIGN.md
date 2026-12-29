@@ -1,0 +1,71 @@
+# Design system
+
+Cosmos should feel like a planetarium crossed with an aerospace control room: deep space, fine lines, two calm accents, and the sky's own pictures doing the talking. The tokens live in [src/app.css](../src/app.css), and [tests/design-system.test.ts](../tests/design-system.test.ts) holds them in place. This is Phase 1 of the redesign, approved on 29 December 2026. The screens themselves are rebuilt in Phases 2 to 7 (see the end of this file).
+
+## Colour
+
+| Token | Value | For |
+| --- | --- | --- |
+| `--ground` | #070910 | The page: almost-black navy |
+| `--raised` | #101522 | A surface: cards, panels |
+| `--elevated` | #171e2d | A surface above a surface |
+| `--line`, `--line-soft` | #232a3c, #171c29 | Fine borders and separators |
+| `--text` | #f4f5ff | Main text |
+| `--quiet` | #8991a8 | Secondary text. There is no third, dimmer text colour: it would fall below 4.5:1 on the raised surfaces |
+| `--accent` | #8b9dff | Indigo: what can be pressed, and what is chosen. Text on it is `--ground` (7.9:1) |
+| `--cyan` | #55d6d2 | What is good, checked or happening now |
+| `--highlight` | #e7c7ff | Lilac, rare: the end of the big answer's fade |
+| `--sodium` | #e5b36b | Amber, the one warm colour: cautions, "not checked" labels, and city light. Not in the brief; added so a caution never looks like decoration |
+| `--glass`, `--glass-line` | navy at 66%, white at 9% | The bar of screens and buttons over pictures, blurred behind |
+
+The sky's own colours (stars, twilight, the Milky Way, the Moon) and the Learn diagrams are drawings, not interface, and keep their own colours. Nothing glows.
+
+Links inside sentences keep an underline, because indigo is only 2.3:1 against white text and colour alone would not tell them apart.
+
+## Type
+
+The device's own fonts: SF Pro and SF Mono on Apple devices, the nearest system faces elsewhere. No font file is downloaded or bundled; SF Pro's licence does not allow bundling it into a web page. The monospaced face is for measurements, times and positions (`.number`, `dd`, `.when`), so their digits line up.
+
+1rem is the body size, 17 px, as on iOS. On iPhone and iPad it is the reader's own text size (Dynamic Type, through `font: -apple-system-body`), and everything set in rem follows it.
+
+| Token | Points | Apple's style |
+| --- | --- | --- |
+| `--type-caption-2` | 11 | Caption 2 |
+| `--type-caption-1` | 12 | Caption 1 |
+| `--type-footnote` | 13 | Footnote |
+| `--type-subhead` | 15 | Subheadline |
+| `--type-callout` | 16 | Callout |
+| `--type-body`, `--type-headline` | 17 | Body; Headline at weight 600 |
+| `--type-title-3` | 20 | Title 3 |
+| `--type-title-2` | 22 | Title 2 |
+| `--type-title-1` | 28 | Title 1 |
+| `--type-large-title` | 34 | Large Title |
+| `--type-display` | 34 to 51 | A section's own headline, growing with the window |
+
+Every component takes its sizes from these tokens; a test refuses any other rem size. The big answer (`.big`, see [BigAnswer.svelte](../src/lib/ui/BigAnswer.svelte)) is the exception by design: as wide as its column allows (see [fit.ts](../src/lib/ui/fit.ts)), bold, tightly spaced, rising once from its baseline.
+
+## Space, corners and motion
+
+- **Space:** a quarter-rem step, `--space-1` (0.25rem) to `--space-8` (4rem).
+- **Corners:** three sizes, chosen by what a thing is, not applied to everything. `--radius-s` (8 px) for controls, chips, labels and inputs; `--radius-m` (14 px) for buttons and cards; `--radius-l` (28 px) for pictures, sheets and the bar of screens.
+- **Motion:** one orchestrated moment per screen (the big answer's rise) and motion that answers a touch: buttons give way slightly when pressed, folded sections turn their chevron, the bar's lit panel slides with a slight spring. All of it stops for people who ask for less motion, and the bar loses its glass for people who ask for less transparency.
+
+## The bar of screens
+
+A floating glass bar along the bottom of phones, and a glass capsule along the top of wide screens. Its lit panel slides to the screen you are on. Pressing the screen you are already on takes you back to its top, as on iPhone, and in the app every press is felt.
+
+| Screen | Address | Its question | Now | Rebuilt in |
+| --- | --- | --- | --- | --- |
+| Home | `/` | Is tonight worth it? | Tonight, as before | Phase 2 |
+| Explore | `/explore` | What am I looking at? | Learn's five questions. Articles stay at `/learn/…`; close-ups at `/closer/…` light this screen | Phase 3 |
+| Discover | `/discover` | Where should I go? | Where to go, as before (was `/plan`) | Phase 4 |
+| Planner | `/planner` | How will the night go? | Says plainly that it is being built, and points to Discover, where each dark sky has its plan | Phase 5 |
+| Events | `/events` | What is worth waiting for? | Coming up, as before (was `/coming-up`) | Phase 6 |
+
+The drawings follow the look of Apple's symbols but are Cosmos's own: Apple's symbols may only be used in native apps.
+
+## Rules that do not change with the look
+
+- No sample or invented data anywhere. An empty screen says what is missing and what to do.
+- What Cosmos cannot vouch for is always visible: the amber `.trust` label, restricted land, the draft notice. Only caveats fold away.
+- Contrast of at least 4.5:1 for text on every surface, visible keyboard focus, and names for every control.

@@ -232,7 +232,7 @@
 	.map {
 		position: relative;
 		height: 100%;
-		background: #0e0f10;
+		background: var(--ground);
 	}
 	.box {
 		position: absolute;
@@ -252,15 +252,17 @@
 		right: 0;
 		bottom: var(--credit-up, 0);
 		padding: 0.15rem 0.5rem;
-		background: rgb(14 15 16 / 0.75);
+		background: rgb(7 9 16 / 0.75);
 		color: var(--quiet);
-		font-size: 0.8125rem;
+		font-size: var(--type-footnote);
 	}
 	.credit a {
 		color: inherit;
 	}
 	.box :global(.maplibregl-ctrl-group) {
 		border: 1px solid var(--line);
+		border-radius: var(--radius-s);
+		overflow: hidden;
 		background: var(--raised);
 	}
 	.box :global(.maplibregl-ctrl-group button) {
@@ -300,12 +302,13 @@
 		padding: 0.1rem 0.5rem;
 		border: 2px solid var(--ground);
 		background: var(--accent);
-		color: #fff;
-		font: 500 0.9375rem/1.5 var(--numbers);
+		color: var(--on-accent);
+		font: 500 var(--type-subhead) / 1.5 var(--numbers);
 		text-align: center;
 	}
 	.box :global(.pin.area span) {
 		border: 2px dashed var(--text);
+		border-radius: 6px;
 		background: var(--ground);
 		color: var(--text);
 	}

@@ -6,7 +6,7 @@
 </script>
 
 <svelte:head>
-	<title>Learn: five questions about the night sky | Cosmos</title>
+	<title>Explore: five questions about the night sky | Cosmos</title>
 	<meta name="description" content="Five short answers for anyone who looks up and wonders. No astronomy knowledge needed." />
 </svelte:head>
 
@@ -56,7 +56,7 @@
 		text-shadow: 0 0 20px rgb(0 0 0 / 0.8);
 	}
 	.lead-in p {
-		font-size: 1.1875rem;
+		font-size: var(--type-title-3);
 	}
 	ul {
 		margin: 0;

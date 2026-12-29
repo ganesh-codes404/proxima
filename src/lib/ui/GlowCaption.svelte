@@ -4,7 +4,7 @@
 	/** The year the light was modelled for, from the overlay's own record. */
 	let { dataYear }: { dataYear: number } = $props();
 
-	const ramp = `linear-gradient(90deg, #0e0f10, rgb(${GLOW_RAMP.from.join(' ')}) 25%, rgb(${GLOW_RAMP.to.join(' ')}))`;
+	const ramp = `linear-gradient(90deg, #070910, rgb(${GLOW_RAMP.from.join(' ')}) 25%, rgb(${GLOW_RAMP.to.join(' ')}))`;
 </script>
 
 <div class="caption">

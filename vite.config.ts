@@ -9,7 +9,7 @@ export default defineConfig({
 			prerender: {
 				// Until the first place is published there are no place pages to build. Any other missing page is a mistake.
 				handleUnseenRoutes: ({ routes, message }) => {
-					if (routes.some((route) => route !== '/plan/[id]')) throw new Error(message);
+					if (routes.some((route) => route !== '/discover/[id]')) throw new Error(message);
 				},
 				// The developer's own pages under /dev answer "not found" outside development, so they are left out of the
 				// finished site (src/routes/dev). Any other page that fails is a mistake.
@@ -19,7 +19,7 @@ export default defineConfig({
 			}
 		})
 	],
-	build: { chunkSizeWarningLimit: 1200 }, // the map library, loaded only on Plan
+	build: { chunkSizeWarningLimit: 1200 }, // the map library, loaded only on Discover
 	// The weather service runs beside the site during development. See scripts/dev.mjs
 	server: { proxy: { '/api': 'http://localhost:8787' } },
 	test: { include: ['tests/**/*.test.ts'] }

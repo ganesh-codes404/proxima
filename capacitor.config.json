@@ -2,10 +2,10 @@
 	"appId": "app.cosmos.stargazing",
 	"appName": "Cosmos",
 	"webDir": "build",
-	"backgroundColor": "#05070c",
+	"backgroundColor": "#070910",
 	"ios": {
 		"contentInset": "never",
-		"backgroundColor": "#05070c",
+		"backgroundColor": "#070910",
 		"allowsLinkPreview": false,
 		"scrollEnabled": true
 	}

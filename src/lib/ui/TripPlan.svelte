@@ -97,7 +97,7 @@
 
 <style>
 	.when {
-		font: 500 1.375rem/1.3 var(--body);
+		font: 500 var(--type-title-2) / 1.3 var(--body);
 	}
 	h3 {
 		margin: 1.5rem 0 0.4rem;
@@ -144,7 +144,7 @@
 	.time {
 		grid-column: 1;
 		color: var(--quiet);
-		font: 500 1rem/1.55 var(--numbers);
+		font: 500 var(--type-callout) / 1.55 var(--numbers);
 	}
 	.step {
 		font-weight: 500;
@@ -162,7 +162,7 @@
 	}
 	.small {
 		margin-top: 0.5rem;
-		font-size: 0.9375rem;
+		font-size: var(--type-subhead);
 	}
 	details {
 		margin-top: 1.5rem;
@@ -178,7 +178,7 @@
 	}
 	details li {
 		color: var(--quiet);
-		font-size: 0.9375rem;
+		font-size: var(--type-subhead);
 	}
 	@media (max-width: 30rem) {
 		.steps > li {

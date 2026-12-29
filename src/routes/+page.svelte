@@ -160,7 +160,7 @@
 <svelte:head>
 	<title>Cosmos: is tonight worth it?</title>
 	<meta name="description" content="Find out if tonight's sky over your Indian town is worth stepping out for, and what to look for." />
-	<meta name="theme-color" content="#0e0f10" />
+	<meta name="theme-color" content="#070910" />
 </svelte:head>
 
 <div class="top" bind:this={top} tabindex="-1">
@@ -181,11 +181,11 @@
 					<noscript><p>Cosmos works out the sky in your browser, so it needs JavaScript.</p></noscript>
 				</BigAnswer>
 			{:else if !weather}
-				<BigAnswer ask={words.askFor(shown)} answer="Checking…" largest={140}>
+				<BigAnswer ask={words.askFor(shown)} answer="Checking…" largest={120}>
 					<p role="status">Checking the clouds over {city.name}…</p>
 				</BigAnswer>
 			{:else if reply}
-				<BigAnswer ask={words.askFor(shown)} answer={reply.answer} tone={reply.tone} largest={150}>
+				<BigAnswer ask={words.askFor(shown)} answer={reply.answer} tone={reply.tone} largest={128}>
 					{#if goFor}<p class="for">{goFor}</p>{/if}
 					<p class="hours" role="status">
 						{#if shown.outlook.known && best}
@@ -313,7 +313,7 @@
 			</section>
 		{/if}
 
-		<a class="further" href="/plan">
+		<a class="further" href="/discover">
 			<span class="display">Want more stars?</span>
 			<span>City lights hide most of them. Find the darkest sky you can reach from your neighbourhood, and the best night to go.</span>
 			<span class="btn">Find a dark sky</span>
@@ -358,7 +358,7 @@
 					{nextEvent.rating === 'worth-it' ? 'The next event worth planning for is' : 'The next event that might be worth it is'}
 					{inSentence(nextEvent.event)}, {dayOnly(nextEvent)}.
 				</p>
-				<p><a href="/coming-up">See the next 12 months</a></p>
+				<p><a href="/events">See the next 12 months</a></p>
 			</section>
 		{/if}
 
@@ -387,16 +387,16 @@
 	}
 	.answer {
 		padding-top: 0.6rem;
-		text-shadow: 0 0 18px rgb(5 7 12 / 0.75);
+		text-shadow: 0 0 18px rgb(7 9 16 / 0.75);
 	}
 	.answer .for {
-		font-size: 1.1875rem;
+		font-size: var(--type-title-3);
 		line-height: 1.35;
 	}
 	.answer .hours {
 		margin-top: 0.3rem;
-		color: var(--quiet);
-		font: 400 0.9375rem/1.4 var(--numbers);
+		color: rgb(244 245 255 / 0.8);
+		font: 400 var(--type-subhead) / 1.4 var(--numbers);
 	}
 	/* Beside the sky on wide screens, above it on phones. */
 	@media (min-width: 64rem) {
@@ -430,7 +430,7 @@
 	.nights legend {
 		padding: 0 0 0.5rem;
 		color: var(--quiet);
-		font-size: 0.9375rem;
+		font-size: var(--type-subhead);
 	}
 	.nights div {
 		display: grid;
@@ -447,9 +447,10 @@
 		gap: 0.45rem;
 		padding: 0.7rem 0.25rem 0.75rem;
 		border: 1px solid var(--line-soft);
+		border-radius: var(--radius-s);
 		border-left-width: 0;
 		color: var(--quiet);
-		font-size: 0.9375rem;
+		font-size: var(--type-subhead);
 		line-height: 1.2;
 		cursor: pointer;
 	}
@@ -469,7 +470,7 @@
 		cursor: pointer;
 	}
 	.nights small {
-		font-size: 0.8125rem;
+		font-size: var(--type-footnote);
 	}
 	.nights .worth-it small {
 		color: var(--text);
@@ -503,7 +504,7 @@
 	}
 	.times dd {
 		margin: 0;
-		font-size: 0.9375rem;
+		font-size: var(--type-subhead);
 		text-align: right;
 	}
 	summary {
@@ -530,6 +531,8 @@
 		flex-direction: column;
 		padding: 0 1rem 0.4rem;
 		border: 1px solid var(--line);
+		border-radius: var(--radius-m);
+		overflow: hidden;
 		background: linear-gradient(var(--raised), var(--ground) 9rem);
 		scroll-snap-align: start;
 	}
@@ -542,7 +545,7 @@
 	.picture svg {
 		width: 6rem;
 		fill: none;
-		stroke: rgb(242 239 230 / 0.35);
+		stroke: rgb(244 245 255 / 0.35);
 		stroke-width: 0.8;
 	}
 	.picture circle {
@@ -552,11 +555,11 @@
 	.when {
 		margin: 0.15rem 0 0.4rem;
 		color: var(--quiet);
-		font-size: 0.875rem;
+		font-size: var(--type-subhead);
 	}
 	.about {
 		flex: 1;
-		font-size: 0.9375rem;
+		font-size: var(--type-subhead);
 	}
 	.more {
 		margin-top: 1rem;
@@ -594,7 +597,7 @@
 		text-decoration: none;
 	}
 	.further .display {
-		font-size: clamp(2.75rem, 1.8rem + 4vw, 4rem);
+		font-size: var(--type-display);
 	}
 	.further span:not(.display, .btn) {
 		max-width: 30rem;
@@ -631,14 +634,14 @@
 		mask-image: linear-gradient(transparent, #000 22%, #000 70%, rgb(0 0 0 / 0.35));
 	}
 	.galaxy .display {
-		max-width: 9em;
-		font-size: clamp(2.9rem, 1.9rem + 4vw, 4.5rem);
+		max-width: 12em;
+		font-size: var(--type-display);
 	}
 	footer {
 		margin-top: 3rem;
 		padding-top: 1.25rem;
 		border-top: 1px solid var(--line);
-		font-size: 0.875rem;
+		font-size: var(--type-subhead);
 	}
 	footer p + p {
 		margin-top: 0.6rem;

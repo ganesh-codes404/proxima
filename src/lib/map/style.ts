@@ -34,7 +34,7 @@ export function mapStyle({ tilesUrl, lettersUrl }: MapProvider, glow: GlowSource
 		minzoom,
 		filter: ['in', ['get', 'class'], ['literal', classes]],
 		layout: { 'text-field': english, 'text-font': ['Noto Sans Regular'], 'text-size': size, 'text-max-width': 8, 'text-padding': 12, 'text-anchor': 'top', 'text-offset': [0, 0.5] },
-		paint: { 'text-color': '#d8d6d0', 'text-halo-color': '#0e0f10', 'text-halo-width': 1.5 }
+		paint: { 'text-color': '#d5d9e8', 'text-halo-color': '#070910', 'text-halo-width': 1.5 }
 	});
 	return {
 		version: 8,
@@ -44,12 +44,12 @@ export function mapStyle({ tilesUrl, lettersUrl }: MapProvider, glow: GlowSource
 			glow
 		},
 		layers: [
-			{ id: 'land', type: 'background', paint: { 'background-color': '#0e0f10' } },
+			{ id: 'land', type: 'background', paint: { 'background-color': '#070910' } },
 			{ id: 'glow', type: 'raster', source: 'glow', paint: { 'raster-opacity': 0.8, 'raster-fade-duration': 0 } },
 			{ id: 'water', type: 'fill', source: 'map', 'source-layer': 'water', paint: { 'fill-color': '#1b2a44', 'fill-opacity': 0.85 } },
-			roads('main-roads', ['motorway', 'trunk', 'primary'], '#85888d', 1.2, 5),
-			roads('small-roads', ['secondary', 'tertiary'], '#55585e', 0.8, 9),
-			roads('lanes', ['minor', 'service', 'track'], '#3a3c42', 0.6, 12),
+			roads('main-roads', ['motorway', 'trunk', 'primary'], '#7f879c', 1.2, 5),
+			roads('small-roads', ['secondary', 'tertiary'], '#4b5366', 0.8, 9),
+			roads('lanes', ['minor', 'service', 'track'], '#313849', 0.6, 12),
 			names('villages', ['village'], 12, 10),
 			names('towns', ['town'], 12.5, 8),
 			names('cities', ['city'], 14, 5)

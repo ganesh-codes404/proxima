@@ -27,7 +27,7 @@
 		for (let at = from; at <= until; at += 1_800_000) {
 			const hour = hourAt(at);
 			if (!hour) return null;
-			stops.push(`color-mix(in oklab, #23252b, #c9cbd2 ${hour.cloudPct}%) ${(((at - from) / (until - from)) * 100).toFixed(1)}%`);
+			stops.push(`color-mix(in oklab, #1d2434, #c3c9dc ${hour.cloudPct}%) ${(((at - from) / (until - from)) * 100).toFixed(1)}%`);
 		}
 		return `linear-gradient(to right, ${stops.join(',')})`;
 	});
@@ -50,7 +50,7 @@
 		oninput={(event) => onchange(new Date(Number(event.currentTarget.value)))}
 		aria-label="Time of night"
 		aria-valuetext="{clock(time)}, {reading}"
-		style:--strip={strip ?? '#23252b'}
+		style:--strip={strip ?? '#1d2434'}
 	/>
 	<p class="ends">
 		<span>Sunset {clock(night.sunset!)}</span>
@@ -68,12 +68,12 @@
 	.reading {
 		display: grid;
 		color: var(--quiet);
-		font-size: 0.875rem;
+		font-size: var(--type-subhead);
 		line-height: 1.35;
 	}
 	.reading strong {
 		color: var(--text);
-		font: 500 1.375rem/1.15 var(--numbers);
+		font: 500 var(--type-title-2) / 1.15 var(--numbers);
 		font-variant-numeric: tabular-nums;
 	}
 	.play {
@@ -82,12 +82,16 @@
 		align-items: center;
 		gap: 0.5rem;
 		min-height: 2.75rem;
-		padding: 0 1.3rem 0 0.8rem;
+		padding: 0 1.1rem 0 0.9rem;
 		border: 0;
+		border-radius: var(--radius-m);
 		background: var(--accent);
-		color: #fff;
-		font: 600 0.875rem/1 var(--body);
-		clip-path: polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 0 100%);
+		color: var(--on-accent);
+		font: 600 var(--type-subhead) / 1 var(--body);
+		transition: scale 0.2s var(--ease);
+	}
+	.play:active {
+		scale: 0.97;
 	}
 	.play svg {
 		width: 1rem;
@@ -106,38 +110,44 @@
 	}
 	input::-webkit-slider-runnable-track {
 		height: 0.5rem;
+		border-radius: 0.25rem;
 		background: var(--strip);
 		box-shadow: 0 0 0 1px var(--line);
 	}
 	input::-moz-range-track {
 		height: 0.5rem;
+		border-radius: 0.25rem;
 		background: var(--strip);
 		box-shadow: 0 0 0 1px var(--line);
 	}
 	input::-webkit-slider-thumb {
-		width: 1.35rem;
-		height: 1.9rem;
-		margin-top: -0.7rem;
-		border: 4px solid var(--ground);
-		border-radius: 0;
+		width: 1.6rem;
+		height: 1.6rem;
+		margin-top: -0.55rem;
+		border: 0;
+		border-radius: 50%;
 		background: var(--text);
-		box-shadow: 0 0 0 1px var(--accent-ink);
+		box-shadow:
+			0 0 0 4px rgb(139 157 255 / 0.28),
+			0 2px 8px rgb(0 0 0 / 0.5);
 		appearance: none;
 		-webkit-appearance: none;
 	}
 	input::-moz-range-thumb {
-		width: 0.85rem;
-		height: 1.4rem;
-		border: 4px solid var(--ground);
-		border-radius: 0;
+		width: 1.6rem;
+		height: 1.6rem;
+		border: 0;
+		border-radius: 50%;
 		background: var(--text);
-		box-shadow: 0 0 0 1px var(--accent-ink);
+		box-shadow:
+			0 0 0 4px rgb(139 157 255 / 0.28),
+			0 2px 8px rgb(0 0 0 / 0.5);
 	}
 	.ends {
 		display: flex;
 		justify-content: space-between;
 		gap: 0.75rem;
 		color: var(--faint);
-		font: 400 0.75rem/1.3 var(--numbers);
+		font: 400 var(--type-caption-1) / 1.3 var(--numbers);
 	}
 </style>

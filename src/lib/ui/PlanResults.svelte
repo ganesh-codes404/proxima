@@ -96,7 +96,7 @@
 		margin-top: 2.25rem;
 	}
 	h2 {
-		font-size: 2rem;
+		font-size: var(--type-large-title);
 	}
 	.about {
 		margin-top: 0.35rem;
@@ -119,7 +119,7 @@
 		min-width: 0;
 	}
 	h3 {
-		font: 600 1.25rem/1.3 var(--body);
+		font: 600 var(--type-title-3) / 1.3 var(--body);
 	}
 	h3 a {
 		display: inline-block;
@@ -129,7 +129,7 @@
 		flex: none;
 		min-width: 1.5rem;
 		color: var(--quiet);
-		font: 500 1rem/2 var(--numbers);
+		font: 500 var(--type-callout) / 2 var(--numbers);
 		text-align: right;
 	}
 	.when {
@@ -181,6 +181,6 @@
 	}
 	.details li {
 		color: var(--quiet);
-		font-size: 0.9375rem;
+		font-size: var(--type-subhead);
 	}
 </style>

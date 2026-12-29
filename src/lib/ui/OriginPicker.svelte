@@ -88,6 +88,7 @@
 		min-height: 3.5rem;
 		padding: 0.55rem 0.9rem;
 		border: 1px solid var(--line);
+		border-radius: var(--radius-m);
 		background: var(--raised);
 		text-align: left;
 	}
@@ -96,16 +97,16 @@
 		font-weight: 600;
 	}
 	.choice strong {
-		font-size: 1.1875rem;
+		font-size: var(--type-title-3);
 	}
 	/* Before anything is chosen, this is the one thing to do. */
 	.choice.none {
 		border-color: var(--accent);
 		background: var(--accent);
-		box-shadow: 0 0 2rem rgb(118 80 245 / 0.35);
 	}
+	.choice.none,
 	.choice.none strong {
-		color: #fff;
+		color: var(--on-accent);
 	}
 	.choice strong {
 		color: var(--accent-ink);
@@ -120,11 +121,12 @@
 		margin: calc(4svh + env(safe-area-inset-top)) auto auto;
 		padding: 1.25rem;
 		border: 1px solid var(--line);
+		border-radius: var(--radius-l);
 		background: var(--raised);
 		color: var(--text);
 	}
 	dialog::backdrop {
-		background: rgb(5 6 8 / 0.8);
+		background: rgb(7 9 16 / 0.8);
 	}
 	form {
 		display: flex;
@@ -134,12 +136,12 @@
 		margin-bottom: 0.5rem;
 	}
 	h2 {
-		font-size: 1.75rem;
+		font-size: var(--type-title-1);
 	}
 	.note,
 	.message {
 		color: var(--quiet);
-		font-size: 0.9375rem;
+		font-size: var(--type-subhead);
 	}
 	.message:empty {
 		display: none;
@@ -153,6 +155,7 @@
 		margin-top: 1rem;
 		padding: 0 0.75rem;
 		border: 1px solid var(--line);
+		border-radius: var(--radius-s);
 		background: var(--ground);
 	}
 	ul {

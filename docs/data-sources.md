@@ -39,7 +39,7 @@ Terms checked on 19 December 2026. Check again before relying on a source for so
 | [d3-celestial](https://github.com/ofrohn/d3-celestial) `stars.8.json` | The 8,874 stars drawn behind the labelled ones, and the planner's star counts (`src/content/star-counts.json`, 41,411 stars, with the file's checksum) | BSD 3-Clause, see `docs/licences/d3-celestial.txt` |
 | NASA planet pages and [fact sheets](https://nssdc.gsfc.nasa.gov/planetary/factsheet/) | Facts and sizes on the close-up screens | Cited on each screen |
 | [Capacitor](https://capacitorjs.com/) 9.2.0 | Wraps the screens as an iPhone app | MIT |
-| [Archivo](https://github.com/Omnibus-Type/Archivo), [IBM Plex Sans and Mono](https://github.com/IBM/plex) | Fonts, the same as Squat Check, served by Cosmos itself | SIL Open Font License 1.1 |
+| The device's own fonts: SF Pro and SF Mono on Apple devices, the nearest system faces elsewhere | All text. No font file is downloaded or shipped with Cosmos (since 29 December 2026; Archivo and IBM Plex before) | Used through the operating system, as any app does. Apple's licence does not allow bundling SF Pro into a web page, so Cosmos never does |
 | [IMO 2027 Meteor Shower Calendar](https://www.imo.net/meteor-shower-calendar-2027/) | Shower positions and rates | No reuse terms found. Values are credited, the wording is ours, and permission should be requested |
 
 ## Used only to test our calculations

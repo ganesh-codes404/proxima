@@ -70,7 +70,7 @@
 		forecasts: askForecasts,
 		now,
 		onregion,
-		placeLink = (id, hash) => `/plan/${id}#${hash}`,
+		placeLink = (id, hash) => `/discover/${id}#${hash}`,
 		forecastAt = spotForecast
 	}: Props = $props();
 
@@ -598,7 +598,7 @@
 
 <style>
 	.panel :global(.for) {
-		font-size: 1.1875rem;
+		font-size: var(--type-title-3);
 		line-height: 1.35;
 	}
 	.panel :global(.answer-block .trust) {
@@ -626,7 +626,7 @@
 		display: grid;
 		place-items: center;
 		height: 100%;
-		background: #0e0f10;
+		background: var(--ground);
 		color: var(--quiet);
 	}
 	.panel {
@@ -671,6 +671,7 @@
 		min-height: 2.75rem;
 		padding: 0 1rem;
 		border: 1px solid var(--line);
+		border-radius: var(--radius-s);
 		color: var(--quiet);
 		cursor: pointer;
 		transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
@@ -687,7 +688,7 @@
 	.options label:has(:checked) {
 		border-color: var(--accent);
 		background: var(--accent);
-		color: #fff;
+		color: var(--on-accent);
 		font-weight: 500;
 	}
 	.options label:has(:focus-visible) {
@@ -710,6 +711,7 @@
 		min-height: 2.75rem;
 		padding: 0 0.6rem;
 		border: 1px solid var(--line);
+		border-radius: var(--radius-s);
 		background: var(--raised);
 		color: var(--text);
 		font: inherit;
@@ -723,7 +725,7 @@
 	}
 	.nights {
 		margin-top: 0.15rem;
-		font-size: 0.9375rem;
+		font-size: var(--type-subhead);
 	}
 	.more {
 		border-top: 1px solid var(--line);
@@ -747,7 +749,7 @@
 		border-top: 1px solid var(--line);
 	}
 	.results h2 {
-		font-size: 2rem;
+		font-size: var(--type-large-title);
 		margin-bottom: 0.6rem;
 	}
 	.results ul,
@@ -780,6 +782,7 @@
 	.none-yet {
 		padding: 0.9rem 1rem;
 		border: 1px solid var(--line);
+		border-radius: var(--radius-m);
 		background: var(--raised);
 	}
 	.call-ahead,
@@ -827,13 +830,14 @@
 		width: min(100%, 16rem);
 		padding: 0 0.6rem;
 		border: 1px solid var(--line);
+		border-radius: var(--radius-s);
 		background: var(--raised);
 		color: var(--text);
 		font: inherit;
 	}
 	.small {
 		margin-top: 0.75rem;
-		font-size: 0.9375rem;
+		font-size: var(--type-subhead);
 	}
 	.note {
 		margin-top: 0.5rem;
@@ -848,7 +852,7 @@
 	}
 	.about h2 {
 		margin-bottom: 0.7rem;
-		font-size: 2rem;
+		font-size: var(--type-large-title);
 	}
 	.sources p {
 		margin-bottom: 0.75rem;

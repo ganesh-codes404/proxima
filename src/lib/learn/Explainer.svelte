@@ -43,7 +43,7 @@
 <style>
 	.answer {
 		margin-top: 0.75rem;
-		font-size: 1.25rem;
+		font-size: var(--type-title-3);
 	}
 	figure {
 		margin: 1.75rem 0;
@@ -71,6 +71,6 @@
 	}
 	.sources {
 		margin-top: 0.9rem;
-		font-size: 0.9375rem;
+		font-size: var(--type-subhead);
 	}
 </style>

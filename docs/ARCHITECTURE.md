@@ -129,7 +129,7 @@ src/content/regions/bengaluru/  Generated data, committed, with provenance
 src/content/destinations/       Reviewed destination records (replaces places.ts)
 src/lib/regions/                Loads region data. Finds the nearest starting point on the device
 src/lib/planner/                The engine: darkness, weather, access, horizon, score, window, itinerary, words
-src/routes/plan/                The Plan screen
+src/routes/discover/            The Discover screen (at /plan until the redesign of 29 December 2026)
 worker/                         Weather, extended to lists of destinations
 ```
 

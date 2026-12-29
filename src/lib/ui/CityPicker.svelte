@@ -89,12 +89,13 @@
 		margin: calc(4svh + env(safe-area-inset-top)) auto auto;
 		padding: 1.25rem;
 		border: 1px solid var(--line);
+		border-radius: var(--radius-l);
 		background: var(--raised);
 		color: var(--text);
 		text-shadow: none;
 	}
 	dialog::backdrop {
-		background: rgb(5 6 8 / 0.8);
+		background: rgb(7 9 16 / 0.8);
 	}
 	form {
 		display: flex;
@@ -102,14 +103,15 @@
 		justify-content: space-between;
 	}
 	h2 {
-		font-size: 2rem;
+		font-size: var(--type-large-title);
 	}
 	input {
 		width: 100%;
 		min-height: 3rem;
 		margin-top: 0.5rem;
 		padding: 0 0.9rem;
-		border: 1px solid #6b6e75;
+		border: 1px solid var(--quiet);
+		border-radius: var(--radius-s);
 		background: var(--ground);
 	}
 	input::placeholder {
@@ -137,6 +139,6 @@
 		margin-top: 0.75rem;
 	}
 	.note {
-		font-size: 0.9375rem;
+		font-size: var(--type-subhead);
 	}
 </style>

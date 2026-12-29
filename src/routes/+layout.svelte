@@ -1,17 +1,24 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { isApp } from '#lib/app.ts';
+	import { isApp, tap } from '#lib/app.ts';
 	import { rememberedCity } from '#lib/towns.ts';
 	import { place } from '#lib/ui/place.svelte.ts';
-	import { screens } from '#lib/ui/screens.ts';
+	import { screenAt, screens } from '#lib/ui/screens.ts';
 	import Welcome from '#lib/ui/Welcome.svelte';
 	import '../app.css';
 
 	let { children } = $props();
 	// The iPhone app opens at an address with no path at all, which is also the first screen.
-	const here = $derived(page.url.pathname || '/');
-	const isHere = (path: string) => (path === '/' ? here === '/' : here.startsWith(path));
+	const at = $derived(screenAt(page.url.pathname));
+
+	// Pressing the screen you are on takes you back to its top, as on iPhone. Any press is felt, in the app only.
+	function go(event: MouseEvent, path: string) {
+		tap();
+		if ((page.url.pathname || '/') !== path) return;
+		event.preventDefault();
+		scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+	}
 
 	onMount(() => {
 		// iOS can reload an app left in the background. The app's files always start from the first screen, so go there.
@@ -34,9 +41,11 @@
 
 <Welcome />
 
-<nav aria-label="Screens">
-	{#each screens as { path, name, icon } (path)}
-		<a href={path} aria-current={isHere(path) ? 'page' : undefined}>
+<!-- One bar of screens, floating above the page. Its lit panel slides to the screen you are on. -->
+<nav aria-label="Screens" style:--at={at}>
+	<span class={['lit', { none: at < 0 }]} aria-hidden="true"></span>
+	{#each screens as { path, name, icon }, index (path)}
+		<a href={path} aria-current={index === at ? 'page' : undefined} onclick={(event) => go(event, path)}>
 			<svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon} /></svg>
 			<span>{name}</span>
 		</a>
@@ -45,86 +54,115 @@
 
 <style>
 	nav {
+		--count: 5;
+		--inset: 0.3rem;
 		position: fixed;
 		z-index: 4;
-		inset: auto 0 0;
-		display: flex;
-		justify-content: center;
-		padding-bottom: env(safe-area-inset-bottom);
-		border-top: 1px solid var(--line-soft);
-		background: var(--ground);
+		inset: auto max(0.75rem, env(safe-area-inset-right)) max(0.5rem, calc(env(safe-area-inset-bottom) - 0.75rem)) max(0.75rem, env(safe-area-inset-left));
+		display: grid;
+		grid-template-columns: repeat(var(--count), 1fr);
+		max-width: 30rem;
+		height: 3.625rem;
+		margin: 0 auto;
+		padding: var(--inset);
+		border-radius: var(--radius-l);
+		background: var(--glass);
+		box-shadow:
+			inset 0 0 0 1px var(--glass-line),
+			inset 0 1px 0 rgb(255 255 255 / 0.05),
+			var(--shadow-float);
+		-webkit-backdrop-filter: blur(24px) saturate(170%);
+		backdrop-filter: blur(24px) saturate(170%);
+	}
+	.lit {
+		position: absolute;
+		inset: var(--inset) auto var(--inset) var(--inset);
+		width: calc((100% - 2 * var(--inset)) / var(--count));
+		border-radius: calc(var(--radius-l) - var(--inset));
+		background: linear-gradient(180deg, rgb(139 157 255 / 0.24), rgb(139 157 255 / 0.1));
+		box-shadow: inset 0 1px 0 rgb(244 245 255 / 0.1);
+		translate: calc(var(--at) * 100%) 0;
+		transition:
+			translate 0.5s var(--spring),
+			opacity 0.3s var(--ease);
+	}
+	.lit.none {
+		opacity: 0;
 	}
 	a {
 		position: relative;
-		flex: 0 1 8rem;
 		display: grid;
 		place-items: center;
 		align-content: center;
-		gap: 0.2rem;
-		min-height: 3.75rem;
+		gap: 0.15rem;
+		min-width: 0;
+		border-radius: calc(var(--radius-l) - var(--inset));
 		color: var(--quiet);
-		font-size: 0.75rem;
-		font-weight: 500;
-		line-height: 1.1;
+		font: 500 var(--type-caption-2) / 1.1 var(--body);
+		letter-spacing: 0.01em;
 		text-decoration: none;
+		transition: color 0.3s var(--ease);
+	}
+	a span {
+		max-width: 100%;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
 	}
 	svg {
-		width: 1.5rem;
-		height: 1.5rem;
+		width: 1.45rem;
+		height: 1.45rem;
 		fill: none;
 		stroke: currentColor;
-		stroke-width: 1.6;
+		stroke-width: 1.5;
 		stroke-linecap: round;
 		stroke-linejoin: round;
-	}
-	a[aria-current] svg {
-		stroke: var(--accent-ink);
-		filter: drop-shadow(0 0 6px rgb(166 140 255 / 0.6));
-	}
-	a::after {
-		content: '';
-		position: absolute;
-		inset: -1px 18% auto;
-		height: 2px;
-		background: var(--accent);
-		transform: scaleX(0);
-		transition: transform 0.45s var(--ease);
+		transition: scale 0.4s var(--spring);
 	}
 	a[aria-current] {
 		color: var(--text);
 	}
-	a[aria-current]::after {
-		transform: none;
+	a[aria-current] svg {
+		stroke: var(--accent);
+		scale: 1.06;
+	}
+	a:active svg {
+		scale: 0.9;
 	}
 	a:focus-visible {
-		outline-offset: -4px;
+		outline-offset: -2px;
 	}
-	/* Beside the name and town on wide screens, along the bottom on phones. */
+	/* Wide screens: the same bar, along the top, without drawings. */
 	@media (min-width: 48rem) {
 		nav {
 			position: absolute;
-			inset: 0.75rem auto auto 50%;
-			padding: 0;
-			border: 0;
-			background: none;
+			inset: calc(0.6rem + env(safe-area-inset-top)) auto auto 50%;
+			width: 32rem;
+			max-width: none;
+			height: 2.875rem;
 			translate: -50%;
+			box-shadow:
+				inset 0 0 0 1px var(--glass-line),
+				inset 0 1px 0 rgb(255 255 255 / 0.05);
 		}
 		a {
-			flex: none;
-			min-height: 2.75rem;
-			padding: 0 0.9rem;
-			font-size: 0.875rem;
+			font-size: var(--type-subhead);
 		}
 		svg {
 			display: none;
 		}
-		a::after {
-			inset: auto 0.9rem 0.3rem;
-		}
 	}
 	@media (prefers-reduced-motion: reduce) {
-		a::after {
+		.lit,
+		svg {
 			transition: none;
+		}
+	}
+	@media (prefers-reduced-transparency: reduce) {
+		nav {
+			background: var(--raised);
+			-webkit-backdrop-filter: none;
+			backdrop-filter: none;
 		}
 	}
 </style>
