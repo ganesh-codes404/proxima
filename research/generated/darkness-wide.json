@@ -1,0 +1,212 @@
+{
+	"about": "Made by research/darkness-wide (see its README). Observed minus expected faintest star, in magnitudes, each place (0.01 degree) counted once. Globe at Night, CC BY 4.0; aerosol optical depth from VIIRS Deep Blue AERDB_M3_VIIRS_SNPP (NASA). No positions kept. Never read by the app.",
+	"townPenaltyFromCleanAir": {
+		"1": -0.03,
+		"2": -0.34,
+		"3": -0.99,
+		"4": -1.38
+	},
+	"cleanAirPlaces": 27173,
+	"groups": {
+		"India": {
+			"places": 249,
+			"medianAod": 0.43,
+			"byLevel": {
+				"1": {
+					"places": 7,
+					"today": -3.22,
+					"withHaze": -2.43
+				},
+				"2": {
+					"places": 32,
+					"today": -2.36,
+					"withHaze": -1.62
+				},
+				"3": {
+					"places": 68,
+					"today": -2.01,
+					"withHaze": -1.12
+				},
+				"4": {
+					"places": 142,
+					"today": -2.32,
+					"withHaze": -1.45
+				}
+			}
+		},
+		"South Asia": {
+			"places": 42,
+			"medianAod": 0.44,
+			"byLevel": {
+				"1": {
+					"places": 12,
+					"today": -0.74,
+					"withHaze": -0.26
+				},
+				"2": {
+					"places": 9,
+					"today": -1.17,
+					"withHaze": -0.66
+				},
+				"3": {
+					"places": 13,
+					"today": -2.82,
+					"withHaze": -2.23
+				},
+				"4": {
+					"places": 8,
+					"today": -2.35,
+					"withHaze": -1.72
+				}
+			}
+		},
+		"East Asia": {
+			"places": 1203,
+			"medianAod": 0.16,
+			"byLevel": {
+				"1": {
+					"places": 24,
+					"today": -0.98,
+					"withHaze": -0.18
+				},
+				"2": {
+					"places": 143,
+					"today": -1.07,
+					"withHaze": -0.59
+				},
+				"3": {
+					"places": 412,
+					"today": -1.81,
+					"withHaze": -1.38
+				},
+				"4": {
+					"places": 624,
+					"today": -2.35,
+					"withHaze": -1.96
+				}
+			}
+		},
+		"Europe": {
+			"places": 6377,
+			"medianAod": 0.15,
+			"byLevel": {
+				"1": {
+					"places": 37,
+					"today": -0.23,
+					"withHaze": 0.13
+				},
+				"2": {
+					"places": 664,
+					"today": -0.2,
+					"withHaze": 0.11
+				},
+				"3": {
+					"places": 3446,
+					"today": -1.62,
+					"withHaze": -0.78
+				},
+				"4": {
+					"places": 2230,
+					"today": -1.54,
+					"withHaze": -1.07
+				}
+			}
+		},
+		"US+Canada": {
+			"places": 1085,
+			"medianAod": 0.12,
+			"byLevel": {
+				"1": {
+					"places": 60,
+					"today": -1.23,
+					"withHaze": -0.95
+				},
+				"2": {
+					"places": 195,
+					"today": -0.16,
+					"withHaze": 0.17
+				},
+				"3": {
+					"places": 417,
+					"today": -0.85,
+					"withHaze": -0.46
+				},
+				"4": {
+					"places": 413,
+					"today": -1.54,
+					"withHaze": -1.16
+				}
+			}
+		},
+		"Latin America": {
+			"places": 2608,
+			"medianAod": 0.08,
+			"byLevel": {
+				"1": {
+					"places": 289,
+					"today": -1.22,
+					"withHaze": -0.88
+				},
+				"2": {
+					"places": 382,
+					"today": -1.15,
+					"withHaze": -0.84
+				},
+				"3": {
+					"places": 818,
+					"today": -1.83,
+					"withHaze": -1.5
+				},
+				"4": {
+					"places": 1119,
+					"today": -2.16,
+					"withHaze": -1.77
+				}
+			}
+		},
+		"Other": {
+			"places": 17893,
+			"medianAod": 0.09,
+			"byLevel": {
+				"1": {
+					"places": 983,
+					"today": -0.24,
+					"withHaze": -0.02
+				},
+				"2": {
+					"places": 1908,
+					"today": -1.07,
+					"withHaze": -0.53
+				},
+				"3": {
+					"places": 6318,
+					"today": -1.57,
+					"withHaze": -1.12
+				},
+				"4": {
+					"places": 8684,
+					"today": -1.83,
+					"withHaze": -1.49
+				}
+			}
+		}
+	},
+	"indiaOutOfSample": {
+		"places": 249,
+		"today": {
+			"middle": -2.31,
+			"typicalMiss": 2.31,
+			"withinOneMagnitude": 0.12
+		},
+		"withHaze": {
+			"middle": -1.43,
+			"typicalMiss": 1.54,
+			"withinOneMagnitude": 0.35
+		},
+		"withHazeAndTownPenalty": {
+			"middle": -0.2,
+			"typicalMiss": 0.99,
+			"withinOneMagnitude": 0.5
+		}
+	}
+}
