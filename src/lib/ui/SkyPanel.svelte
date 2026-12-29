@@ -673,7 +673,7 @@
 	   drawing itself fills the whole panel, behind the words too. When the words and tools are tall, as on a small
 	   phone or with large text, the panel grows rather than let the horizon run under the tools. */
 	.words {
-		margin-bottom: 9rem;
+		margin-bottom: 8rem;
 	}
 	.words :global(:is(button, a)),
 	.over button,

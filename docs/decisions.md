@@ -2,6 +2,16 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, redesign Phase 2: Home
+
+**Home opens with the brief's title** (approved 29 December 2026): the date and town in small type, then "The night is yours." set edge to edge, then the question and the one big answer as before. The title is a greeting and says nothing about the night, so the answer stays the loudest thing on the screen. To keep the whole sky and its controls above the bar on an iPhone, the answer's largest size went from 128 to 88 pixels and the room kept for the sky drawing from 9 to 8 rem.
+
+**"How many stars could you see tonight?" replaces the brief's single score.** The brief asked for a beginner-friendly score. Cosmos has no score it could defend (no arbitrary scores, from the architecture review), but it does have the planner's darkness for any moment, Moon included. So Home shows ten stars where you start, then the same for the darkest area within each trip length from your starting neighbourhood, with the trip time. It is worked out on the phone, at the moment the sky above is shown. Each area keeps "Nobody has checked a place to stop here" and its restricted-land cautions, and the atlas credit says plainly that towns have grown and haze dims stars, so people should expect fewer. Towns outside Bengaluru and Hyderabad say their darkness is not known yet. The start is the neighbourhood people choose, shared with Discover and kept on the device; never their own position.
+
+**The brief's "recommended nearby dark-sky destinations" are dark areas, not places.** Home lists no named places: unchecked leads are never suggested (D7), and checked places live in Discover with their full plans. "Plan the trip" opens Discover with the start and tonight already chosen.
+
+**Coming up lists the next three events worth a look** from the same year of events as the Events screen, with their dates and ratings, and the galaxy card. Nothing is listed when there is nothing worth it; no event is invented to fill the space.
+
 ## December 2026, redesign Phase 1: a design system and five screens
 
 **The new design is built in the existing app, not rewritten in SwiftUI** (approved 29 December 2026). The brief asked for native SwiftUI. The astronomy, weather and trip-planning code is TypeScript with more than 800 tests, the astronomy library has no Swift version, and the website would have been lost or kept as a second app. On iPhone the app already gets the system font, haptics and the dark appearance through Capacitor. What it cannot have is Apple's own symbols, which only native apps may use, so the drawings are Cosmos's own in the same style. The design system is described in [DESIGN.md](DESIGN.md).

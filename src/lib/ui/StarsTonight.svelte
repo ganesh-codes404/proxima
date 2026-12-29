@@ -1,0 +1,221 @@
+<script lang="ts">
+	import { untrack } from 'svelte';
+	import type { City } from '#content/cities.ts';
+	import { darkestReached, starsAt } from '#lib/home/stars.ts';
+	import { darknessAtPoint, type DarknessGrid } from '#lib/map/grid.ts';
+	import { defaults, rememberedStart, rememberStart, toHash } from '#lib/plan/choices.ts';
+	import { byMode } from '#lib/plan/words.ts';
+	import { driveTime } from '#lib/places/words.ts';
+	import { phrases, sentences } from '#lib/planner/words.ts';
+	import type { RegionAreas } from '#lib/regions/areas.ts';
+	import { regionFiles } from '#lib/regions/files.ts';
+	import { homeRegion } from '#lib/regions/regions.ts';
+	import type { TravelFile } from '#lib/regions/travel.ts';
+	import { clock } from '#lib/tonight/words.ts';
+	import OriginPicker from './OriginPicker.svelte';
+	import StarMeter from './StarMeter.svelte';
+
+	// How many stars you could see tonight: where you start, then the darkest areas your trips reach, so the reason
+	// to travel is plain at a glance. The darkness is the planner's own, at one moment, Moon included. Region files load
+	// only for towns with a darkness map, and only once this section is on the page. The start is kept on this device.
+
+	type Props = {
+		city: City;
+		/** The moment the stars are worked out for, or null while tonight is still being worked out. */
+		moment: Date | null;
+	};
+	let { city, moment }: Props = $props();
+
+	const LONGEST = 180; // minutes: the Discover screen's own first choice, the longest trip without a stay
+
+	const region = $derived.by(() => {
+		const found = homeRegion(city.at);
+		return found && found.origins.length ? found : null;
+	});
+	const files = $derived(region ? regionFiles(region.id) : null);
+	const mode = $derived(region?.modes[0] ?? 'car');
+
+	let originId = $state<string | null>(null);
+	let areas = $state.raw<RegionAreas | null>(null);
+	let grid = $state.raw<DarknessGrid | null>(null);
+	let travel = $state.raw<{ group: string; file: TravelFile | null } | null>(null);
+	let failed = $state(false);
+
+	// A new town: forget the old files, read the remembered start, and load the areas and the darkness grid.
+	$effect(() => {
+		const [loading, home] = [files, region];
+		untrack(() => {
+			areas = grid = travel = null;
+			failed = false;
+			originId = home ? rememberedStart(home) : null;
+		});
+		if (!loading) return;
+		let current = true;
+		loading.areas().then(
+			(loaded) => current && (areas = loaded),
+			() => current && (failed = true)
+		);
+		loading
+			.darkness()
+			.then((darkness) => loading.grid(darkness))
+			.then(
+				(loaded) => current && (grid = loaded),
+				() => current && (failed = true)
+			);
+		return () => (current = false);
+	});
+
+	const origin = $derived(region?.origins.find(({ id }) => id === originId) ?? null);
+
+	// The travel file of the start's 10 km square, fetched when the start moves into another square.
+	$effect(() => {
+		const [group, loading] = [origin?.group, files];
+		if (!group || !loading || untrack(() => travel?.group) === group) return;
+		travel = { group, file: null };
+		let current = true;
+		loading.travel(group).then(
+			(file) => current && (travel = { group, file }),
+			() => current && (failed = true)
+		);
+		return () => (current = false);
+	});
+
+	const here = $derived(origin ? { name: `From ${origin.name}`, at: origin.at } : { name: `In ${city.name}`, at: city.at });
+	const hereStars = $derived(grid && moment ? starsAt(darknessAtPoint(grid, here.at), here.at, moment) : null);
+	const reached = $derived(origin && travel?.file && areas && moment ? darkestReached(travel.file, areas, origin.id, mode, LONGEST, moment) : []);
+	const planLink = $derived(region && origin ? `/discover#${toHash({ ...defaults(region), origin: origin.id, when: 'tonight' })}` : '/discover');
+	const working = $derived(!failed && (!grid || (origin && (!travel?.file || !areas))));
+</script>
+
+<section class="stars" aria-labelledby="stars-title">
+	<h2 id="stars-title">How many stars could you see tonight?</h2>
+	{#if !region}
+		<p>How dark the sky is around {city.name} is not known yet. Cosmos has darkness maps for Bengaluru and Hyderabad so far.</p>
+	{:else}
+		{#if moment}
+			<p class="quiet">
+				At {clock(moment)}, with the Moon where it will be then.{origin ? ` Times are ${byMode[mode]} on clear roads, without evening traffic.` : ''}
+			</p>
+		{/if}
+		<ol>
+			<li class="here">
+				<h3>{here.name}</h3>
+				{#if hereStars}
+					<StarMeter range={hereStars.range} known={hereStars.known} large />
+				{:else if failed}
+					<p class="quiet">The darkness map did not load. Check your connection and open this screen again.</p>
+				{:else}
+					<p class="quiet">Working it out…</p>
+				{/if}
+			</li>
+			{#each reached as area (area.id)}
+				<li>
+					<div class="head">
+						<h3>{area.name}</h3>
+						<span class="number">{driveTime(area.minutes)}</span>
+					</div>
+					<p class="quiet">{sentences.darkestWithin(area.within)}</p>
+					<StarMeter range={area.stars.range} known={area.stars.known} large />
+					<p class="trust">{phrases.areaUnchecked}</p>
+					{#each area.cautions as caution (caution)}<p class="must">{caution}</p>{/each}
+				</li>
+			{/each}
+		</ol>
+		{#if !origin}
+			<div class="start">
+				<p>Choose where you start, and Cosmos finds the darkest skies you can reach tonight.</p>
+				<OriginPicker
+					{region}
+					origin={null}
+					onchoose={(regionId, id) => {
+						rememberStart(regionId, id);
+						originId = id;
+					}}
+				/>
+			</div>
+		{:else if working}
+			<p class="quiet" role="status">Finding the darkest skies you can reach…</p>
+		{/if}
+		{#if origin}
+			<p class="go"><a class="btn" href={planLink}>Plan the trip</a></p>
+		{/if}
+		<p class="credit">
+			Darkness from the <a href="https://doi.org/10.5880/GFZ.1.4.2016.001">World Atlas of Artificial Night Sky Brightness</a>, modelled from satellite data taken in
+			2014 (<a href="https://doi.org/10.1126/sciadv.1600377">Falchi and others</a>), <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Towns
+			have grown since and haze dims stars, so expect to see fewer than this.
+		</p>
+	{/if}
+</section>
+
+<style>
+	.stars {
+		margin-top: 3.25rem;
+		padding-top: 1.1rem;
+		border-top: 1px solid var(--line);
+	}
+	h2 {
+		margin-bottom: var(--space-2);
+	}
+	ol {
+		display: grid;
+		gap: var(--space-3);
+		margin: var(--space-4) 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	li {
+		display: grid;
+		gap: var(--space-2);
+		padding: var(--space-4);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-m);
+		background: var(--raised);
+	}
+	/* Where you start sits apart from where you could go: no surface, only its line of stars. */
+	li.here {
+		border-style: dashed;
+		background: none;
+	}
+	/* The trip time sits beside the name, or under it when the card is too narrow for both. */
+	.head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 0 var(--space-3);
+	}
+	.head .number {
+		flex: none;
+		white-space: nowrap;
+		color: var(--quiet);
+		font-size: var(--type-footnote);
+	}
+	.trust {
+		justify-self: start;
+	}
+	.must {
+		color: var(--sodium);
+		font-size: var(--type-subhead);
+	}
+	.start {
+		display: grid;
+		gap: var(--space-3);
+		margin-top: var(--space-4);
+	}
+	.go {
+		margin-top: var(--space-5);
+	}
+	.credit {
+		margin-top: var(--space-4);
+		color: var(--quiet);
+		font-size: var(--type-footnote);
+	}
+	@media (min-width: 48rem) {
+		ol {
+			grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+		}
+		li.here {
+			grid-column: 1 / -1;
+		}
+	}
+</style>

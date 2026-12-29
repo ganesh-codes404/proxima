@@ -7,18 +7,20 @@
 	import { night as nightAt, tonight } from '#lib/sky/engine.ts';
 	import { eveningOf, planetHours, planets, whatToSee, type ThingToSee } from '#lib/tonight/looking.ts';
 	import * as words from '#lib/tonight/words.ts';
-	import { nextGood, nextMilkyWay, yearAhead } from '#lib/coming-up/calendar.ts';
+	import { nextMilkyWay, yearAhead, type Entry } from '#lib/coming-up/calendar.ts';
 	import { loadClearNights, type ClearNights } from '#lib/coming-up/clear-nights.ts';
-	import { dayOnly, inSentence } from '#lib/coming-up/words.ts';
+	import { dayAndMonth, dayOnly, eventName, ratingWord } from '#lib/coming-up/words.ts';
 	import { isApp } from '#lib/app.ts';
 	import { closerTo, worldFor } from '#lib/closer/worlds.ts';
 	import { litAt } from '#lib/coming-up/calendar.ts';
 	import BigAnswer from '#lib/ui/BigAnswer.svelte';
+	import { fit } from '#lib/ui/fit.ts';
 	import GlobeThumb from '#lib/ui/GlobeThumb.svelte';
 	import Header from '#lib/ui/Header.svelte';
 	import MoonFace from '#lib/ui/MoonFace.svelte';
 	import { place } from '#lib/ui/place.svelte.ts';
 	import SkyPanel, { type Gaze } from '#lib/ui/SkyPanel.svelte';
+	import StarsTonight from '#lib/ui/StarsTonight.svelte';
 	import TimeSlider from '#lib/ui/TimeSlider.svelte';
 	import { judge, viewingHours } from '#lib/verdict/verdict.ts';
 	import { createWeatherProvider } from '#lib/weather/client.ts';
@@ -57,14 +59,15 @@
 	const goFor = $derived(shown ? words.forWhat(shown.outlook, things) : null);
 	const seen = $derived(evening && words.conditions(hours, evening));
 
-	const time = $derived.by(() => {
+	// The moment the night is shown at until someone chooses a time: now, or half an hour into the best hours.
+	const moment = $derived.by(() => {
 		if (!shown || !now) return null;
-		if (chosenTime) return chosenTime;
 		const viewing = viewingHours(shown.night);
 		if (!viewing) return now;
 		if (shown.isTonight && now > viewing.from) return now;
 		return new Date((best ?? viewing).from.getTime() + 30 * 60_000);
 	});
+	const time = $derived(chosenTime ?? moment);
 	const thisHour = $derived(
 		time && hours.find((hour) => Date.parse(hour.time) <= time.getTime() && time.getTime() < Date.parse(hour.time) + 3_600_000)
 	);
@@ -113,7 +116,8 @@
 		return () => window.removeEventListener('online', backOnline);
 	});
 	const today = $derived(firstNight?.date);
-	const nextEvent = $derived(today && records ? nextGood(yearAhead(city.at, new Date(), records)) : null);
+	// The next three events worth a look, from the same year of events as the Events screen.
+	const upcoming = $derived<Entry[]>(today && records ? yearAhead(city.at, new Date(), records).filter(({ rating }) => rating !== 'skip').slice(0, 3) : []);
 
 	// Playing runs from now, or from sunset, to sunrise in about half a minute.
 	let playing = $state(false);
@@ -175,17 +179,19 @@
 	>
 		<Header />
 		<div class="answer">
+			<p class="dateline">{shown ? `${words.fullDate(shown.date)}, ${city.name}` : city.name}</p>
+			<h1 class="title" {@attach fit(64)}><span>The night is yours.</span></h1>
 			{#if !shown}
-				<BigAnswer ask="Is tonight worth it?" answer="Looking…">
+				<BigAnswer ask="Is tonight worth it?" answer="Looking…" heading={false}>
 					<p>Working out tonight's sky…</p>
 					<noscript><p>Cosmos works out the sky in your browser, so it needs JavaScript.</p></noscript>
 				</BigAnswer>
 			{:else if !weather}
-				<BigAnswer ask={words.askFor(shown)} answer="Checking…" largest={120}>
+				<BigAnswer ask={words.askFor(shown)} answer="Checking…" heading={false} largest={80}>
 					<p role="status">Checking the clouds over {city.name}…</p>
 				</BigAnswer>
 			{:else if reply}
-				<BigAnswer ask={words.askFor(shown)} answer={reply.answer} tone={reply.tone} largest={128}>
+				<BigAnswer ask={words.askFor(shown)} answer={reply.answer} tone={reply.tone} heading={false} largest={88}>
 					{#if goFor}<p class="for">{goFor}</p>{/if}
 					<p class="hours" role="status">
 						{#if shown.outlook.known && best}
@@ -244,7 +250,13 @@
 				<h2>{{ yes: 'Why yes?', maybe: 'Why maybe?', no: 'Why not?', plain: 'Why?' }[reply?.tone ?? 'plain']}</h2>
 				<dl class="glance">
 					{#each words.glance(seen, shown.night.moonLit) as fact (fact.name)}
-						<div><dt>{fact.name}</dt><dd>{fact.word}<small>{fact.detail}</small></dd></div>
+						<div>
+							<dt>{fact.name}</dt>
+							<dd>
+								{#if fact.name === 'Moon'}<i class="moon"><MoonFace lit={shown.night.moonLit} growing={shown.growing} /></i>{/if}
+								{fact.word}<small>{fact.detail}</small>
+							</dd>
+						</div>
 					{/each}
 				</dl>
 				{#each outlook.reasons as reason (reason)}
@@ -281,6 +293,8 @@
 			{/if}
 		</section>
 
+		<StarsTonight {city} {moment} />
+
 		{#if things.length}
 			<section>
 				<h2>What to look for</h2>
@@ -313,12 +327,6 @@
 			</section>
 		{/if}
 
-		<a class="further" href="/discover">
-			<span class="display">Want more stars?</span>
-			<span>City lights hide most of them. Find the darkest sky you can reach from your neighbourhood, and the best night to go.</span>
-			<span class="btn">Find a dark sky</span>
-		</a>
-
 		<section>
 			<h2>Moon, planets and darkness</h2>
 			<p>
@@ -341,24 +349,27 @@
 			<p><a href="/learn/moon-phases">Why does the Moon change shape?</a></p>
 		</section>
 
-		{#if galaxyNight}
-			<section class="galaxy">
-				<a href="/learn/milky-way">
-					<img src={band} alt="" loading="lazy" />
-					<span class="display">The heart of the galaxy rises {dayOnly(galaxyNight)}</span>
-					<span class="quiet">See the Milky Way as it will look that night</span>
-				</a>
-			</section>
-		{/if}
-
-		{#if nextEvent}
-			<section>
+		{#if upcoming.length || galaxyNight}
+			<section class="coming">
 				<h2>Coming up</h2>
-				<p>
-					{nextEvent.rating === 'worth-it' ? 'The next event worth planning for is' : 'The next event that might be worth it is'}
-					{inSentence(nextEvent.event)}, {dayOnly(nextEvent)}.
-				</p>
-				<p><a href="/events">See the next 12 months</a></p>
+				{#if upcoming.length}
+					<ol class="events">
+						{#each upcoming as entry (entry.id)}
+							<li class={entry.rating}>
+								<span class="date"><b>{dayAndMonth(entry).day}</b>{dayAndMonth(entry).month}</span>
+								<span class="what"><strong>{eventName(entry.event)}</strong><small>{ratingWord[entry.rating]}, {dayOnly(entry)}</small></span>
+							</li>
+						{/each}
+					</ol>
+				{/if}
+				{#if galaxyNight}
+					<a class="galaxy" href="/learn/milky-way">
+						<img src={band} alt="" loading="lazy" />
+						<span class="display">The heart of the galaxy rises {dayOnly(galaxyNight)}</span>
+						<span class="quiet">See the Milky Way as it will look that night</span>
+					</a>
+				{/if}
+				<p><a href="/events">See every event for the next 12 months</a></p>
 			</section>
 		{/if}
 
@@ -388,6 +399,23 @@
 	.answer {
 		padding-top: 0.6rem;
 		text-shadow: 0 0 18px rgb(7 9 16 / 0.75);
+	}
+	.dateline {
+		color: rgb(244 245 255 / 0.75);
+		font: 400 var(--type-footnote) / 1.3 var(--numbers);
+		letter-spacing: 0.02em;
+	}
+	/* The screen's title, edge to edge in its column (fit.ts), and the one heavy word on the page. */
+	.title {
+		margin: var(--space-1) 0 var(--space-3);
+		font-weight: 800;
+		line-height: 1;
+		letter-spacing: -0.01em;
+		text-transform: uppercase;
+		white-space: nowrap;
+	}
+	.title span {
+		display: inline-block;
 	}
 	.answer .for {
 		font-size: var(--type-title-3);
@@ -488,6 +516,15 @@
 	.glance {
 		margin: 0.2rem 0 1.1rem;
 	}
+	.glance > div {
+		position: relative;
+	}
+	.moon {
+		position: absolute;
+		top: var(--space-3);
+		right: var(--space-3);
+		width: 1.6rem;
+	}
 	.times dl {
 		margin: 0.9rem 0;
 	}
@@ -533,14 +570,15 @@
 		border: 1px solid var(--line);
 		border-radius: var(--radius-m);
 		overflow: hidden;
-		background: linear-gradient(var(--raised), var(--ground) 9rem);
+		background: var(--raised);
 		scroll-snap-align: start;
 	}
 	.picture {
 		display: grid;
 		place-items: center;
-		height: 9rem;
-		margin: 0 -1rem 0.6rem;
+		height: 10rem;
+		margin: 0 -1rem 0.75rem;
+		background: radial-gradient(circle at 50% 55%, rgb(139 157 255 / 0.13), transparent 62%);
 	}
 	.picture svg {
 		width: 6rem;
@@ -583,41 +621,55 @@
 			overflow: visible;
 		}
 	}
-	.further {
-		position: relative;
-		display: grid;
-		gap: 0.75rem;
-		justify-items: start;
-		margin: 3.25rem -1.25rem 0;
-		padding: 2rem 1.25rem;
-		overflow: hidden;
-		border-block: 1px solid var(--line);
-		background: var(--raised);
-		color: var(--text);
-		text-decoration: none;
-	}
-	.further .display {
-		font-size: var(--type-display);
-	}
-	.further span:not(.display, .btn) {
-		max-width: 30rem;
-		color: var(--quiet);
-	}
 	.times summary {
 		margin-top: 0.4rem;
 	}
-	.galaxy {
+	.events {
+		display: grid;
+		margin: 0 0 var(--space-5);
 		padding: 0;
-		border: 0;
+		list-style: none;
 	}
-	.galaxy a {
+	.events li {
+		display: grid;
+		grid-template-columns: 3.5rem 1fr;
+		align-items: center;
+		gap: var(--space-4);
+		padding: var(--space-3) 0;
+		border-bottom: 1px solid var(--line-soft);
+	}
+	.events .date {
+		display: grid;
+		justify-items: center;
+		padding: var(--space-2) 0;
+		border: 1px solid var(--line);
+		border-radius: var(--radius-s);
+		color: var(--quiet);
+		font: 500 var(--type-caption-1) / 1.1 var(--numbers);
+	}
+	.events .date b {
+		color: var(--text);
+		font: 700 var(--type-title-2) / 1.1 var(--display);
+	}
+	.events .worth-it .date {
+		border-color: rgb(85 214 210 / 0.5);
+	}
+	.events .what {
+		display: grid;
+		gap: 0.1rem;
+	}
+	.events small {
+		color: var(--quiet);
+		font-size: var(--type-subhead);
+	}
+	.galaxy {
 		position: relative;
 		display: flex;
 		flex-direction: column;
 		justify-content: flex-end;
 		gap: 0.6rem;
-		min-height: 27rem;
-		margin-inline: -1.25rem;
+		min-height: 24rem;
+		margin: 0 -1.25rem var(--space-4);
 		padding: 1.25rem;
 		overflow: hidden;
 		color: var(--text);

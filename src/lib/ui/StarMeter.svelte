@@ -7,8 +7,10 @@
 		/** 0 to 1, the share of a truly dark sky's stars, with the Moon counted. */
 		range: [number, number];
 		known: boolean;
+		/** Drawn larger, where the stars are the point of the section (Home). */
+		large?: boolean;
 	};
-	let { range, known }: Props = $props();
+	let { range, known, large = false }: Props = $props();
 
 	const low = $derived(Math.max(0, Math.min(10, Math.round(range[0] * 10))));
 	const high = $derived(Math.max(low, Math.min(10, Math.round(range[1] * 10))));
@@ -22,7 +24,7 @@
 	const STAR = 'M8 0.6l1.7 5.7L15.4 8l-5.7 1.7L8 15.4 6.3 9.7 0.6 8l5.7-1.7z';
 </script>
 
-<div class="meter">
+<div class={['meter', { large }]}>
 	<svg viewBox="0 0 170 16" aria-hidden="true">
 		{#each Array.from({ length: 10 }, (_, i) => i) as i (i)}
 			<path d={STAR} transform="translate({i * 17} 0)" class={!known ? 'none' : i < low ? 'lit' : i < high ? 'maybe' : 'none'} />
@@ -39,6 +41,9 @@
 	svg {
 		width: min(100%, 13rem);
 		overflow: visible;
+	}
+	.large svg {
+		width: min(100%, 19rem);
 	}
 	path {
 		stroke-width: 1;
