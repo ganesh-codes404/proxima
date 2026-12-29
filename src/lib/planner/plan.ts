@@ -16,10 +16,10 @@ import { itinerary } from './itinerary.ts';
 import { checkRequest } from './request.ts';
 import { PLAN_RULES } from './rules.ts';
 import { categoryOf, combine, compareRanked, weightsFor, type FullWeights } from './score.ts';
-import type { Category, Exclusion, Factor, Plan, PlanRequest, PlanWorld, Recommendation } from './types.ts';
+import type { Category, Exclusion, Factor, OpenSite, Plan, PlanRequest, PlanWorld, Recommendation, Site } from './types.ts';
 import { outlookFor, weatherFactor, type HourOutlook } from './weather.ts';
 import { hourSlots, longestRun, minutesOf, overlap, type Slot } from './window.ts';
-import { darknessWord, eclipseName, notConfirmed, phrases, ratingWords, sentences, steps, targetName, unknownFactor, whyNot } from './words.ts';
+import { darknessWord, eclipseName, horizonUnknownFor, notConfirmed, phrases, ratingWords, sentences, steps, targetName, unknownFactor, whyNot } from './words.ts';
 
 // The planner: the same request and the same world always give the same plan, byte for byte. No network, no
 // clock of its own, no randomness. See docs/PLANNING_ENGINE.md
@@ -57,14 +57,7 @@ export function plan(request: PlanRequest, world: PlanWorld): Plan {
 	const whyNotList: Exclusion[] = [...excluded];
 	const best: Option[] = [];
 	for (const candidate of candidates) {
-		const travel = travelFactor(candidate.destination, candidate.trip, request.maxMinutes, request.mode);
-		const leftOut: Exclusion[] = [];
-		let top: Option | null = null;
-		for (const date of checked.nights) {
-			const option = judgeNight(context, candidate, date, travel);
-			if ('reason' in option) leftOut.push({ destinationId: candidate.destination.id, name: candidate.destination.name, night: date, reason: option.reason });
-			else if (!top || compareRanked(option, top) < 0) top = option;
-		}
+		const { top, leftOut } = bestNight(context, candidate, checked.nights);
 		// A place suggested on one night does not need the others explained.
 		if (top) best.push(top);
 		else whyNotList.push(...leftOut);
@@ -75,22 +68,68 @@ export function plan(request: PlanRequest, world: PlanWorld): Plan {
 		const ranked = best.filter((option) => option.category === category).toSorted(compareRanked);
 		for (const option of ranked.slice(0, PLAN_RULES.rank.perCategory)) recommendations.push(recommend(context, option));
 		for (const { candidate, night } of ranked.slice(PLAN_RULES.rank.perCategory)) {
-			whyNotList.push({ destinationId: candidate.destination.id, name: candidate.destination.name, night, reason: whyNot.rankedLower });
+			whyNotList.push({ destinationId: candidate.site.id, name: candidate.site.name, night, reason: whyNot.rankedLower });
 		}
 	}
+	return { ok: true, recommendations, whyNot: whyNotList, details: planDetails(context) };
+}
 
+/**
+ * A plan for places nobody has checked: the darkest areas trips reach, and a spot the person chose (Phase 11,
+ * docs/PLANNING_ENGINE.md section 15). Each gets its best night, in the order given, or the reason it has none.
+ * They are never ranked against checked destinations, and never mixed with them.
+ */
+export function planOpen(request: PlanRequest, world: PlanWorld, sites: OpenSite[]): Plan {
+	const checked = checkRequest(request, world);
+	if ('problems' in checked) return { ok: false, problems: checked.problems };
+	const context: Context = { request, world, weights: weightsFor(request.goal, request.weights), event: checked.event, target: null };
+	context.target = targetFor(context);
+	const origin = world.region.origins.find(({ id }) => id === request.originId)!;
+
+	const recommendations: Recommendation[] = [];
+	const whyNotList: Exclusion[] = [];
+	for (const open of sites) {
+		const site: Site = { kind: open.kind, id: open.id, name: open.name, at: open.at, destination: null, open };
+		const trip = world.trips[request.originId]?.[open.id]?.[request.mode];
+		if (!trip) {
+			whyNotList.push({ destinationId: open.id, name: open.name, reason: whyNot.noRoute(origin.name) });
+			continue;
+		}
+		// Only a spot can be beyond the limit: the person chose it. Nobody knows of a stay in an area.
+		const staying = open.kind === 'spot' && request.overnight === 'yes';
+		// A trip of 3 hours or more needs a stay (decision D8). Only the person can confirm one at their spot.
+		if (trip.minutes >= PLAN_RULES.travel.stayFrom && !staying) {
+			whyNotList.push({ destinationId: open.id, name: open.name, reason: open.kind === 'spot' ? whyNot.spotNeedsStay : whyNot.stayUnconfirmed });
+			continue;
+		}
+		const { top, leftOut } = bestNight(context, { site, trip, staying }, checked.nights);
+		if (top) recommendations.push(recommend(context, top));
+		else whyNotList.push(...leftOut);
+	}
+	return { ok: true, recommendations, whyNot: whyNotList, details: planDetails(context) };
+}
+
+function bestNight(context: Context, candidate: Candidate, nights: string[]): { top: Option | null; leftOut: Exclusion[] } {
+	const { request } = context;
+	const travel = travelFactor(candidate.site.destination, candidate.trip, request.maxMinutes, request.mode);
+	const leftOut: Exclusion[] = [];
+	let top: Option | null = null;
+	for (const date of nights) {
+		const option = judgeNight(context, candidate, date, travel);
+		if ('reason' in option) leftOut.push({ destinationId: candidate.site.id, name: candidate.site.name, night: date, reason: option.reason });
+		else if (!top || compareRanked(option, top) < 0) top = option;
+	}
+	return { top, leftOut };
+}
+
+function planDetails(context: Context): string[] {
 	const { weights } = context;
 	const { darkness } = PLAN_RULES;
-	return {
-		ok: true,
-		recommendations,
-		whyNot: whyNotList,
-		details: [
+	return [
 			`Weights: darkness ${weights.darkness.toFixed(2)}, weather ${weights.weather.toFixed(2)}, travel ${weights.travel.toFixed(2)}, horizon ${weights.horizon.toFixed(2)}${weights.event ? `, event ${weights.event.toFixed(2)}` : ''}.`,
 			'Ranked by the low end of each range, then the high end, then the shorter trip.',
 			`Darkness overhead: 2015 atlas town light, natural sky ${darkness.naturalSky} mcd/m² (${darkness.naturalSkyMagnitude} mag/arcsec²), moonlight from Krisciunas and Schaefer 1991 with extinction k = ${darkness.extinction} mag per airmass and ±${darkness.moonlightError * 100}%, faintest star from Crumey 2014 equation 53 with field factor F = ${darkness.fieldFactor}.`
-		]
-	};
+	];
 }
 
 function targetFor({ request, event, world }: Context): Target | null {
@@ -110,10 +149,11 @@ const mean = (values: number[]) => values.reduce((a, b) => a + b, 0) / Math.max(
 /** One destination on one night: an option to rank, or the reason it is left out. */
 function judgeNight(context: Context, candidate: Candidate, date: string, travel: Factor): Option | { reason: string } {
 	const { request, world, event, target } = context;
-	const { destination, trip, staying } = candidate;
-	if (closedThatNight(destination, date)) return { reason: whyNot.closedMonth(date) };
+	const { site, trip, staying } = candidate;
+	const { destination } = site;
+	if (destination && closedThatNight(destination, date)) return { reason: whyNot.closedMonth(date) };
 
-	const sky = skyNight(destination.at, date);
+	const sky = skyNight(site.at, date);
 	let base: Span | null;
 	if (request.goal === 'moon-and-planets') base = viewingHours(sky);
 	else if (event?.event.kind === 'lunar-eclipse') {
@@ -123,7 +163,7 @@ function judgeNight(context: Context, candidate: Candidate, date: string, travel
 	} else base = sky.darkFrom && sky.darkUntil ? { from: sky.darkFrom, until: sky.darkUntil } : null;
 	if (!base) return { reason: whyNot.noDark };
 
-	const access = accessSpan(destination.hours, date);
+	const access = destination ? accessSpan(destination.hours, date) : null;
 	const open = access ? overlap(base, access) : base;
 	if (!open) return { reason: whyNot.hoursLeaveNone };
 	if (open.until <= request.now) return { reason: whyNot.over };
@@ -144,17 +184,17 @@ function judgeNight(context: Context, candidate: Candidate, date: string, travel
 	const blocked = met.find((meeting) => meeting !== null) ?? null;
 	if (!reachable.length) return { reason: whyNot.closure(blocked!.closure.road, blocked!.span.from, blocked!.span.until) };
 
-	const atlas: DarknessAt | null = world.darkness[destination.id] ?? null;
-	const profile: HorizonAt | null = world.horizons[destination.id] ?? null;
+	const atlas: DarknessAt | null = world.darkness[site.id] ?? null;
+	const profile: HorizonAt | null = world.horizons[site.id] ?? null;
 	const countMoon = request.goal !== 'moon-and-planets';
 	const hours: Hour[] = reachable.map((slot) => {
 		const time = middle(slot);
-		const moon = position('Moon', destination.at, time);
+		const moon = position('Moon', site.at, time);
 		return {
 			...slot,
 			moon,
-			direction: target ? target.at(destination.at, time) : null,
-			outlook: outlookFor(world.forecasts[destination.id], slot),
+			direction: target ? target.at(site.at, time) : null,
+			outlook: outlookFor(world.forecasts[site.id], slot),
 			darkness: darknessMoment(atlas, countMoon ? moon : null)
 		};
 	});
@@ -175,11 +215,11 @@ function judgeNight(context: Context, candidate: Candidate, date: string, travel
 	const weather = weatherFactor(
 		usable.map(({ outlook }) => outlook),
 		world.clearNights,
-		destination.at,
+		site.at,
 		usable[0]!.from,
 		date
 	);
-	const horizon = horizonFactor(profile, target, usable, hours, destination.horizonNotes.value);
+	const horizon = horizonFactor(profile, target, usable, hours, destination?.horizonNotes.value ?? null, site);
 	const factors = [darkness, weather, travel, horizon];
 	let goalLine = request.goal === 'milky-way' ? steps.milkyWay(window.from, window.until) : null;
 	if (event) {
@@ -189,30 +229,40 @@ function judgeNight(context: Context, candidate: Candidate, date: string, travel
 	const category = categoryOf(trip.minutes);
 	const score = combine(factors, context.weights);
 
-	// Limitations: every unknown first, then what could make the night worse.
-	limitations.unshift(...factors.filter(({ known }) => known === 'unknown').map(({ name }) => unknownFactor[name]));
+	// Limitations: nothing checked, then every unknown, then what could make the night worse.
+	const unknownWords = (name: Factor['name']) => (name === 'horizon' ? horizonUnknownFor[site.kind] : unknownFactor[name]);
+	limitations.unshift(
+		...(site.kind === 'area' ? [phrases.areaUnchecked, ...site.open.cautions] : site.kind === 'spot' ? [phrases.spotUnchecked] : []),
+		...factors.filter(({ known }) => known === 'unknown').map(({ name }) => unknownWords(name))
+	);
 	const graded = usable.filter(({ outlook }) => outlook.grade !== null);
 	if (weather.known === 'forecast' && graded.length < usable.length) limitations.push(phrases.weatherPartlyUnknown);
 	if (graded.some(({ outlook }) => outlook.grade !== 'good')) limitations.push(phrases.clouds);
 	if (graded.some(({ outlook }) => outlook.grade === 'good' && !outlook.hazeKnown)) limitations.push(phrases.hazeUnknown);
-	const forecast = world.forecasts[destination.id];
+	const forecast = world.forecasts[site.id];
 	if (forecast && graded.length && request.now.getTime() - forecast.fetchedAt.getTime() > PLAN_RULES.weather.staleAfterHours * 60 * MINUTE) {
 		limitations.push(sentences.forecastAge(ago(forecast.fetchedAt, request.now)));
 	}
-	limitations.push(...travelLimitations(destination));
-	if (destination.hours.value === null) limitations.push(phrases.hoursUnknown);
-	if (destination.closedMonths.value === null) limitations.push(phrases.monthsUnknown);
+	if (destination) {
+		limitations.push(...travelLimitations(destination));
+		if (destination.hours.value === null) limitations.push(phrases.hoursUnknown);
+		if (destination.closedMonths.value === null) limitations.push(phrases.monthsUnknown);
+	}
+	if (site.kind === 'spot') {
+		limitations.push(phrases.spotRoute);
+		if (trip.minutes > request.maxMinutes) limitations.push(sentences.overYourLimit(trip.minutes, request.maxMinutes));
+	}
 	if (blocked) limitations.push(sentences.closureLimits(blocked.closure.road, blocked.span.from, blocked.span.until));
 	const late = lateAfter(date);
 	if (window.from >= late) limitations.push(phrases.lateStart);
 	if (!staying && window.until.getTime() + trip.minutes * MINUTE > late.getTime()) {
 		limitations.push(phrases.lateHome);
-		if (destination.stay.value === true) limitations.push(phrases.stayInstead);
+		if (destination?.stay.value === true) limitations.push(phrases.stayInstead);
 	}
 	if (!staying && request.overnight === 'yes') limitations.push(phrases.noStayHere);
 
-	// Reasons: what this place and night have going for them.
-	const reasons: string[] = [];
+	// Reasons: what this place and night have going for them. An area is there because it is the darkest.
+	const reasons: string[] = site.kind === 'area' ? [sentences.darkestWithin(site.open.within)] : [];
 	const level = atlas ? darknessLevel(mean(usable.map(({ darkness: d }) => d.moonless.low))) : null;
 	// A dark place is no reason to go on a night when moonlight hides half its stars.
 	if ((level === 'excellent' || level === 'good') && !limitations.includes(phrases.moonlight)) reasons.push(darknessWord[level]);
@@ -220,10 +270,10 @@ function judgeNight(context: Context, candidate: Candidate, date: string, travel
 	if (category === 'quick-escape') reasons.push(phrases.easyToReach);
 	else if (level === 'excellent' && !limitations.includes(phrases.moonlight)) reasons.push(phrases.longerButDarker);
 	if (event && factors.at(-1)!.range[0] >= 1) reasons.push(sentences.eventGood(eventTitle(context, event)));
-	if (!reasons.length) reasons.push(phrases.balance);
+	if (!reasons.length) reasons.push(site.kind === 'spot' ? phrases.yourSpot : phrases.balance);
 
-	const unknowns = notConfirmed(destination).length + factors.filter(({ known }) => known === 'unknown').length;
-	return { candidate, category, night: date, minutes: trip.minutes, unknowns, destinationId: destination.id, score, window, factors, reasons, limitations, goalLine };
+	const unknowns = (destination ? notConfirmed(destination).length : 0) + factors.filter(({ known }) => known === 'unknown').length;
+	return { candidate, category, night: date, minutes: trip.minutes, unknowns, destinationId: site.id, score, window, factors, reasons, limitations, goalLine };
 }
 
 function commonCause(hours: Hour[]): Reason | undefined {
@@ -260,10 +310,10 @@ function darknessFactor(atlas: DarknessAt | null, hours: Hour[], countMoon: bool
 	};
 }
 
-function horizonFactor(profile: HorizonAt | null, target: Target | null, usable: Hour[], hours: Hour[], note: string | null): Factor {
+function horizonFactor(profile: HorizonAt | null, target: Target | null, usable: Hour[], hours: Hour[], note: string | null, site: Site): Factor {
 	const source = 'Copernicus DEM GLO-30, worked out by Cosmos';
 	const visitor = note ? ` ${sentences.visitorsNoted(note)}` : '';
-	if (!profile) return { name: 'horizon', range: [0, 1], known: 'unknown', source, sentence: sentences.horizonUnknown + visitor, details: [] };
+	if (!profile) return { name: 'horizon', range: [0, 1], known: 'unknown', source, sentence: `${horizonUnknownFor[site.kind]}.${visitor}`, details: [] };
 	if (target) {
 		const part = minutesTotal(usable) / minutesTotal(hours);
 		return {
@@ -339,7 +389,8 @@ function recommend(context: Context, option: Option): Recommendation {
 	const origin = world.region.origins.find(({ id }) => id === request.originId)!;
 	return {
 		destinationId: option.destinationId,
-		name: candidate.destination.name,
+		kind: candidate.site.kind,
+		name: candidate.site.name,
 		category: option.category,
 		night: option.night,
 		window: option.window,
@@ -348,7 +399,7 @@ function recommend(context: Context, option: Option): Recommendation {
 		reasons: option.reasons,
 		limitations: option.limitations,
 		itinerary: itinerary({
-			destination: candidate.destination,
+			site: candidate.site,
 			origin,
 			mode: request.mode,
 			trip: candidate.trip,

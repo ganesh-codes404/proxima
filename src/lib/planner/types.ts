@@ -1,5 +1,5 @@
 import type { ClearNights } from '../coming-up/clear-nights.ts';
-import type { Destination, GeoPoint, HourWeather, MeteorShower, Mode, Region } from '../core/contracts.ts';
+import type { Destination, GeoPoint, HourWeather, MeteorShower, Mode, PublishedDestination, Region } from '../core/contracts.ts';
 import type { DarknessAt } from '../map/darkness.ts';
 import type { HorizonAt } from '../regions/horizon.ts';
 import type { Weights } from './rules.ts';
@@ -29,17 +29,47 @@ export type RouteClosure = { road: string; from: string; until: string };
 
 /** The trip from one starting neighbourhood to one destination, from the pipeline's travel files. */
 export type Trip = {
-	/** On clear roads, never a traffic prediction. */
+	/** On clear roads, never a traffic prediction. For a spot the person chose, the most it takes. */
 	minutes: number;
-	km: number;
-	/** The part inside the built-up city, where the rush-hour allowance applies (decision D10). */
-	cityKm: number;
+	/** Only for a spot the person chose, read from the reachable areas: the trip takes more than this. */
+	fewestMinutes?: number;
+	/** Null for a spot the person chose, whose route is not worked out. */
+	km: number | null;
+	/** The part inside the built-up city, where the rush-hour allowance applies (decision D10). Null as km is. */
+	cityKm: number | null;
 	/** What the map data says about the last stretch, in plain words: unpaved, a ford, a track. */
 	warnings: string[];
 	closures: RouteClosure[];
 };
 
 export type Forecast = { fetchedAt: Date; hours: HourWeather[] };
+
+/**
+ * What a plan is for: a checked destination; the darkest area a trip reaches, where nobody has checked a place to
+ * stop; or a spot the person chose, which Cosmos knows nothing about (docs/PLANNING_ENGINE.md, section 15).
+ */
+export type SiteKind = 'checked' | 'area' | 'spot';
+
+/** An area or a spot, for planOpen. Only checked destinations ever go through plan. */
+export type OpenSite = {
+	kind: 'area' | 'spot';
+	/** The key of its trip, darkness and forecast in the world. Never a destination's id. */
+	id: string;
+	name: string;
+	/** Where the sky and the weather are judged: the middle of an area, or the spot. */
+	at: GeoPoint;
+	/** Where the trip ends, for live traffic: the road nearest the middle of an area, or the spot. */
+	road: GeoPoint;
+	/** For an area: the longest trips, in minutes, that it is the darkest for. Empty for a spot. */
+	within: number[];
+	/** Restricted land the map marks nearby, in plain words. */
+	cautions: string[];
+};
+
+export type Site = { kind: SiteKind; id: string; name: string; at: GeoPoint } & (
+	| { kind: 'checked'; destination: PublishedDestination; open: null }
+	| { kind: 'area' | 'spot'; destination: null; open: OpenSite }
+);
 
 /**
  * Everything the planner reads. Loading it is a separate step: the planner itself never touches the network,
@@ -85,7 +115,9 @@ export type Step = {
 };
 
 export type Recommendation = {
+	/** The destination's id, or for planOpen the area's or the spot's. */
 	destinationId: string;
+	kind: SiteKind;
 	name: string;
 	category: Category;
 	/** The evening's date. */
@@ -100,7 +132,7 @@ export type Recommendation = {
 	itinerary: Step[];
 };
 
-/** Shown under "Why not…?". */
+/** Shown under "Why not…?". `destinationId` is an area's or spot's id for planOpen. */
 export type Exclusion = { destinationId: string; name: string; night?: string; reason: string };
 
 export type Plan =

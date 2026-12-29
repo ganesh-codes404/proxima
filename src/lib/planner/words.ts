@@ -4,7 +4,7 @@ import { accessLong, driveTime, howChecked, NOT_CONFIRMED } from '../places/word
 import { clock } from '../tonight/words.ts';
 import type { Reason } from '../verdict/verdict.ts';
 import type { DarknessLevel } from './darkness.ts';
-import type { Category, FactorName } from './types.ts';
+import type { Category, FactorName, SiteKind } from './types.ts';
 
 // Everything the planner says, in one place. Plain words only: limiting magnitudes, magnitudes per square
 // arcsecond, aerosol optical depth and the like appear only in a factor's "Details" (docs/PLANNING_ENGINE.md, 13).
@@ -65,7 +65,11 @@ export const phrases = {
 	weatherPartlyUnknown: 'Weather not known yet for part of the night',
 	hoursUnknown: 'Opening hours not confirmed',
 	monthsUnknown: 'Months it closes are not confirmed',
-	balance: 'The best balance of darkness, weather and travel among the places within your limit'
+	balance: 'The best balance of darkness, weather and travel among the places within your limit',
+	areaUnchecked: 'Nobody has checked a place to stop here',
+	spotUnchecked: 'Cosmos has not checked this spot',
+	spotRoute: 'The route is not worked out for your own spot: look for roads closed at night before you go',
+	yourSpot: 'The spot you chose'
 };
 
 /** Every factor that is not known says so among the limitations, in these words. */
@@ -76,6 +80,15 @@ export const unknownFactor: Record<FactorName, string> = {
 	horizon: 'Hills could block part of the view: not worked out here yet',
 	event: 'How much of the event shows here is not known'
 };
+
+/** An unknown horizon, in the words that fit what is planned for. */
+export const horizonUnknownFor: Record<SiteKind, string> = {
+	checked: unknownFactor.horizon,
+	area: 'Hills could block part of the view: it depends where you stop',
+	spot: 'Hills could block part of the view: not worked out for your own spot'
+};
+
+const lowerFirst = (text: string) => text[0]!.toLowerCase() + text.slice(1);
 
 export const sentences = {
 	darkness: (level: DarknessLevel, stars: [number, number]) =>
@@ -90,6 +103,13 @@ export const sentences = {
 	forecastAge: (ago: string) => `Forecast updated ${ago}`,
 	closureLimits: (road: string, from: Date, until: Date) => `The route uses ${road}, closed from ${clock(from)} to ${clock(until)}: plan around it`,
 	travel: (minutes: number, mode: Mode) => `About ${driveTime(minutes).toLowerCase()} on clear roads ${by[mode]}.`,
+	travelBetween: (fewest: number, most: number, mode: Mode) =>
+		fewest === 0
+			? `Up to ${driveTime(most).toLowerCase()} on clear roads ${by[mode]}, read from the travel map.`
+			: `Between ${driveTime(fewest).toLowerCase()} and ${driveTime(most).toLowerCase()} on clear roads ${by[mode]}, read from the travel map.`,
+	rushUnknown: 'Leaving in the evening rush: allow extra time for traffic in the city, not worked out for your own spot.',
+	overYourLimit: (most: number, limit: number) => `Up to ${driveTime(most).toLowerCase()} away, more than your limit of ${driveTime(limit).toLowerCase()}`,
+	darkestWithin: (within: number[]) => `The darkest area within ${driveTime(Math.min(...within)).toLowerCase()}`,
 	rush: (minutes: number) => `Includes about ${driveTime(minutes).toLowerCase()} for evening traffic in the city, an estimate.`,
 	openSky: (hidden: number) =>
 		hidden < 0.025 ? 'Hills hide almost none of the sky.' : `Hills hide ${share([hidden, hidden])} of the sky above low angles.`,
@@ -117,6 +137,7 @@ export const whyNot = {
 	noRoute: (origin: string) => `No route found from ${origin}`,
 	overLimit: (minutes: number, limit: number) => `About ${driveTime(minutes).toLowerCase()} away, more than your limit of ${driveTime(limit).toLowerCase()}`,
 	stayUnconfirmed: '3 hours or more away, and no overnight stay is confirmed',
+	spotNeedsStay: 'It may be 3 hours away, and a trip that long needs a stay. If you are staying the night there, choose “Yes, staying the night” under More choices',
 	needsStay: 'You asked for no overnight stays, and this place needs one',
 	closedMonth: (date: string) => `Closed in ${monthOf(date)}`,
 	noDark: 'No properly dark hours that night',
@@ -142,6 +163,13 @@ export const categoryName: Record<Category, string> = {
 export const steps = {
 	leave: (origin: string, time: Date) => `Leave ${origin} by ${clock(time)}`,
 	arrive: (name: string, time: Date) => `Arrive at ${name} around ${clock(time)}, and give your eyes about 30 minutes to get used to the dark`,
+	arriveArea: (name: string, time: Date) =>
+		`Reach the area ${lowerFirst(name)} around ${clock(time)}. Stop only where you are allowed to be at night, then give your eyes about 30 minutes to get used to the dark`,
+	arriveSpot: (time: Date) => `Arrive at your spot around ${clock(time)}, and give your eyes about 30 minutes to get used to the dark`,
+	areaStop:
+		'Nobody has checked this area. Stop only where you are allowed to be at night: a stay you have booked, or land whose owner has agreed. Never stop on a forest road or at a closed gate.',
+	askFirst: 'If you plan to stop at a place there, call ahead and ask whether visitors can be there after 9 pm, and whether someone is there all night',
+	spotAllowed: 'Cosmos has not checked your spot. Make sure you are allowed to be there at night, and that the road to it is safe after dark.',
 	onTheWay: (warning: string) => `On the way: ${warning}`,
 	look: (from: Date, until: Date) => `Look up from ${clock(from)} to ${clock(until)}`,
 	milkyWay: (from: Date, until: Date) => `The Milky Way's bright centre is clear of the hills from ${clock(from)} to ${clock(until)}`,

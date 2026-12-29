@@ -1,4 +1,6 @@
 import type { RegionDarkness } from '../map/darkness.ts';
+import { readGrid, type DarknessGrid } from '../map/grid.ts';
+import type { RegionAreas } from './areas.ts';
 import type { RegionHorizon } from './horizon.ts';
 import type { TravelFile } from './travel.ts';
 
@@ -10,6 +12,8 @@ const travel = import.meta.glob<TravelFile>('/src/content/regions/*/travel/*.jso
 const darkness = import.meta.glob<RegionDarkness>('/src/content/regions/*/darkness.json', { import: 'default' });
 const horizons = import.meta.glob<RegionHorizon>('/src/content/regions/*/horizon.json', { import: 'default' });
 const overlays = import.meta.glob<string>('/src/content/regions/*/darkness.pmtiles', { query: '?url', import: 'default', eager: true });
+const areas = import.meta.glob<RegionAreas>('/src/content/regions/*/areas.json', { import: 'default' });
+const grids = import.meta.glob<string>('/src/content/regions/*/darkness-grid.bin', { query: '?url', import: 'default', eager: true });
 
 export type RegionFiles = {
 	travel(group: string): Promise<TravelFile>;
@@ -17,6 +21,10 @@ export type RegionFiles = {
 	horizon(): Promise<RegionHorizon>;
 	/** The darkness overlay, as one file of map tiles. */
 	overlayUrl: string;
+	/** The darkest areas trips reach (Phase 11), or null when the pipeline has not made them. */
+	areas(): Promise<RegionAreas | null>;
+	/** The atlas over the whole map area, fetched only when the person chooses a spot of their own. */
+	grid(darkness: RegionDarkness): Promise<DarknessGrid | null>;
 };
 
 /** The files of a region, or null when the pipeline has not made them. */
@@ -34,6 +42,14 @@ export function regionFiles(regionId: string): RegionFiles | null {
 		},
 		darkness: loadDarkness,
 		horizon: loadHorizon,
-		overlayUrl
+		overlayUrl,
+		areas: async () => (areas[`${folder}/areas.json`] ? areas[`${folder}/areas.json`]!() : null),
+		async grid(darkness) {
+			const url = grids[`${folder}/darkness-grid.bin`];
+			if (!url || !darkness.grid) return null;
+			const response = await fetch(url);
+			if (!response.ok) throw new Error(`The darkness grid did not load: ${response.status}`);
+			return readGrid(darkness.grid, await response.arrayBuffer(), darkness.change);
+		}
 	};
 }

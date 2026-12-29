@@ -16,6 +16,11 @@ export type TravelFile = {
 	 * place is published (docs/ROADMAP.md, Phase 9). A missing trip means no route was found.
 	 */
 	destinations: Record<string, Record<string, Partial<Record<Mode, TripRecord>>>>;
+	/**
+	 * areas[originId][mode]: the darkest areas trips reach (Phase 11), each with the longest trips, in minutes, that
+	 * it is the darkest for. Missing until the pipeline's areas step runs. See pipeline/cosmos_pipeline/areas.py
+	 */
+	areas?: Record<string, Partial<Record<Mode, AreaTrip[]>>>;
 	layers: Record<string, string>;
 };
 
@@ -23,7 +28,10 @@ export type TravelFile = {
 export type Area = string[][];
 
 /** A trip as the file holds it: the planner's Trip, and the route as an encoded line with precision 5, latitude first. */
-export type TripRecord = Trip & { route?: string };
+export type TripRecord = Trip & { km: number; cityKm: number; route?: string };
+
+/** The trip to a dark area, and the longest trips it is the darkest for: one of [45, 90, 180] or more. */
+export type AreaTrip = TripRecord & { area: string; within: number[] };
 
 /** Rings of the reachable areas are encoded with precision 3, 0.001 degrees, as the file's `encoding` says. */
 export const AREA_PRECISION = 3;
@@ -157,10 +165,43 @@ export function tripsFrom(file: TravelFile, originId: string): Record<string, Pa
 	return trips;
 }
 
-/** The route to draw, or null when the file has none. */
-export function routeOf(file: TravelFile, originId: string, destinationId: string, mode: Mode): GeoPoint[] | null {
-	const route = file.destinations[originId]?.[destinationId]?.[mode]?.route;
+/** The route to draw to a destination or a dark area, or null when the file has none. */
+export function routeOf(file: TravelFile, originId: string, id: string, mode: Mode): GeoPoint[] | null {
+	const route = file.destinations[originId]?.[id]?.[mode]?.route ?? areaTripsFrom(file, originId, mode).find(({ area }) => area === id)?.route;
 	return route ? decodeLine(route, ROUTE_PRECISION) : null;
+}
+
+/** The darkest areas from one starting point, nearest choice first. Empty when the file has none. */
+export const areaTripsFrom = (file: TravelFile, originId: string, mode: Mode): AreaTrip[] => file.areas?.[originId]?.[mode] ?? [];
+
+/** Inside a ring of [lon, lat] points, by counting crossings to the east. */
+function inRing(ring: GeoPoint[], { lat, lon }: GeoPoint): boolean {
+	let inside = false;
+	for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+		const a = ring[i]!;
+		const b = ring[j]!;
+		if (a.lat > lat !== b.lat > lat && lon < ((b.lon - a.lon) * (lat - a.lat)) / (b.lat - a.lat) + a.lon) inside = !inside;
+	}
+	return inside;
+}
+
+/** Inside one of the area's pieces, and not in a hole of it. */
+export function inArea(area: Area, at: GeoPoint): boolean {
+	return area.some(([outline, ...holes]) => {
+		if (!outline || !inRing(decodeLine(outline, AREA_PRECISION), at)) return false;
+		return !holes.some((hole) => inRing(decodeLine(hole, AREA_PRECISION), at));
+	});
+}
+
+/**
+ * How long a trip to any point takes, read from the reachable areas: more than `fewest` minutes and at most `most`.
+ * Null when the point is beyond the last step, or no road reaches it. Only as good as the steps, 15 minutes apart.
+ */
+export function spotMinutes(file: TravelFile, originId: string, mode: Mode, at: GeoPoint): { fewest: number; most: number } | null {
+	const areas = file.reach[originId]?.[mode];
+	if (!areas) return null;
+	const step = file.minutes.findIndex((_, i) => areas[i] && inArea(areas[i]!, at));
+	return step < 0 ? null : { fewest: step === 0 ? 0 : file.minutes[step - 1]!, most: file.minutes[step]! };
 }
 
 const CLOCK = /^([01]\d|2[0-3]):[0-5]\d$/;
@@ -174,6 +215,17 @@ export function travelProblems(file: TravelFile, originIds: string[]): string[] 
 		if (!file.reach[id]) found.push(`reach: ${id} is missing`);
 		for (const [mode, areas] of Object.entries(file.reach[id] ?? {})) {
 			if (areas.length !== steps.length) found.push(`reach: ${id} ${mode} needs one area for each step`);
+		}
+	}
+	for (const [originId, byMode] of Object.entries(file.areas ?? {})) {
+		if (!originIds.includes(originId)) found.push(`areas: ${originId} is not a starting point of this group`);
+		for (const [mode, trips] of Object.entries(byMode)) {
+			for (const { area, within, minutes, km, cityKm, warnings, closures } of trips) {
+				const where = `areas: ${originId} to ${area} by ${mode}`;
+				if (!(minutes > 0 && km > 0 && cityKm >= 0 && cityKm <= km)) found.push(`${where} needs minutes, km and city km`);
+				if (!within.length || within.some((limit) => !(minutes <= limit))) found.push(`${where} takes longer than a trip it is the darkest for`);
+				if (!Array.isArray(warnings) || !Array.isArray(closures)) found.push(`${where} needs warnings and closures`);
+			}
 		}
 	}
 	for (const [originId, trips] of Object.entries(file.destinations)) {

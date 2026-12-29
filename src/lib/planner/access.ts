@@ -31,17 +31,24 @@ export function accessSpan(hours: Fact<{ from: string; until: string }>, date: s
 export const closedThatNight = ({ closedMonths }: Destination, date: string) =>
 	closedMonths.value !== null && closedMonths.value.includes(Number(date.slice(5, 7)));
 
-/** Falls in a straight line from 1 for no travel to `atLimit` at the person's limit. Unknowns lower the low end. */
-export function travelFactor(destination: Destination, trip: Trip, maxMinutes: number, mode: Mode): Factor {
-	const value = 1 - (1 - RULES.atLimit) * Math.min(1, trip.minutes / maxMinutes);
-	const unknowns = [destination.road.value === null, destination.parking.value === null].filter(Boolean).length;
+/**
+ * Falls in a straight line from 1 for no travel to `atLimit` at the person's limit. A checked destination's unknown
+ * road or parking lowers the low end, and a spot's trip, known only between two steps, spans both.
+ */
+export function travelFactor(destination: Destination | null, trip: Trip, maxMinutes: number, mode: Mode): Factor {
+	const value = (minutes: number) => 1 - (1 - RULES.atLimit) * Math.min(1, minutes / maxMinutes);
+	const unknowns = destination ? [destination.road.value === null, destination.parking.value === null].filter(Boolean).length : 0;
+	const fewest = trip.fewestMinutes;
 	return {
 		name: 'travel',
-		range: [Math.max(0, value - unknowns * RULES.unknownCosts), value],
+		range: [Math.max(0, value(trip.minutes) - unknowns * RULES.unknownCosts), value(fewest ?? trip.minutes)],
 		known: 'modelled',
 		source: 'Valhalla, with OpenStreetMap data, on clear roads',
-		sentence: sentences.travel(trip.minutes, mode),
-		details: [`${trip.km.toFixed(0)} km, ${trip.minutes.toFixed(0)} minutes on clear roads, ${trip.cityKm.toFixed(0)} km of it inside the city.`]
+		sentence: fewest === undefined ? sentences.travel(trip.minutes, mode) : sentences.travelBetween(fewest, trip.minutes, mode),
+		details:
+			trip.km === null || trip.cityKm === null
+				? [`Read from the reachable areas: more than ${fewest ?? 0} and at most ${trip.minutes} minutes on clear roads. The route is not worked out.`]
+				: [`${trip.km.toFixed(0)} km, ${trip.minutes.toFixed(0)} minutes on clear roads, ${trip.cityKm.toFixed(0)} km of it inside the city.`]
 	};
 }
 
@@ -50,20 +57,24 @@ export const travelLimitations = (destination: Destination) => [
 	...(destination.parking.value === null ? [phrases.parkingUnknown] : [])
 ];
 
-/** Minutes for evening traffic in the city when leaving at this time (decision D10). Zero outside rush hours. */
-export function rushAllowance(trip: Trip, leave: Date): number {
+/**
+ * Minutes for evening traffic in the city when leaving at this time (decision D10). Zero outside rush hours, and null
+ * in them when the trip's kilometres in the city are not known, as for a spot the person chose.
+ */
+export function rushAllowance(trip: Trip, leave: Date): number | null {
 	const india = new Date(leave.getTime() + 5.5 * 60 * MINUTE);
 	const weekday = india.getUTCDay() >= 1 && india.getUTCDay() <= 5;
 	const time = india.toISOString().slice(11, 16);
 	const busy = (!RULES.rush.weekdaysOnly || weekday) && time >= RULES.rush.from && time < RULES.rush.until;
-	return busy ? Math.round(trip.cityKm * RULES.rush.extraMinutesPerKm) : 0;
+	if (!busy) return 0;
+	return trip.cityKm === null ? null : Math.round(trip.cityKm * RULES.rush.extraMinutesPerKm);
 }
 
-/** When to leave to arrive by `arrive`, and the rush-hour allowance included. */
-export function leaveFor(trip: Trip, arrive: Date): { leave: Date; allowance: number } {
+/** When to leave to arrive by `arrive`, and the rush-hour allowance included: null when it cannot be worked out. */
+export function leaveFor(trip: Trip, arrive: Date): { leave: Date; allowance: number | null } {
 	const clearRoads = new Date(arrive.getTime() - trip.minutes * MINUTE);
 	const allowance = rushAllowance(trip, clearRoads);
-	return { leave: new Date(clearRoads.getTime() - allowance * MINUTE), allowance };
+	return { leave: new Date(clearRoads.getTime() - (allowance ?? 0) * MINUTE), allowance };
 }
 
 /** When a closure applies around one night: its stretches from the evening before to the morning after. */

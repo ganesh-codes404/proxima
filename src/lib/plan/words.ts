@@ -100,4 +100,9 @@ export function missingWeather(missing: Forecasts['missing']): string | null {
 	return `The weather service did not answer, so ${some}. ${unknown}`;
 }
 
+export const spotOutside = (region: string) => `That is outside the map around ${region}, where Cosmos has travel times. Choose a spot inside it.`;
+export const spotUnreadable = (region: string) =>
+	`Cosmos could not read that as a position near ${region}. Type the latitude, then the longitude, in degrees, such as 17.385, 78.487.`;
+export const spotMissing = 'Type a position first, such as 17.385, 78.487.';
+
 export const START_KM_NOTE = 'Your exact location stays on this device. Cosmos only uses it to pick the nearest starting neighbourhood.';

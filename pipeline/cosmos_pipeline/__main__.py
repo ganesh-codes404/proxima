@@ -7,6 +7,7 @@
     uv run python -m cosmos_pipeline bengaluru closures   # night closures in the map data, and whether Valhalla obeys them
     uv run python -m cosmos_pipeline bengaluru darkness   # the atlas at each place, the change since 2014, and the overlay
     uv run python -m cosmos_pipeline bengaluru horizon    # Copernicus elevation, and the horizon all round each place
+    uv run python -m cosmos_pipeline bengaluru areas      # the darkest area within each trip from each starting point
     uv run python -m cosmos_pipeline bengaluru leads      # the protected-area screen, map candidates and the review sheet
     uv run python -m cosmos_pipeline bengaluru all
     uv run python -m cosmos_pipeline bengaluru destinations  # after publishing: darkness, horizon and trips for published destinations only
@@ -15,10 +16,11 @@
 The travel, darkness and horizon steps also cover published destinations, from pipeline/regions/published.json
 (`npm run published-places`). The destinations step refreshes only those, without rebuilding the rest.
 
-Needs Colima running (`colima start`) for origins, travel and closures.
+Needs Colima running (`colima start`) for origins, travel, closures and areas.
 The darkness step needs the `pmtiles` tool, and a NASA Earthdata token for the change since 2014 (see darkness.py).
 The horizon step downloads the Copernicus elevation tiles it needs, about 40 MB each, with no account (see terrain.py).
-The leads step reads what travel, darkness and horizon wrote, so it runs after them.
+The areas step reads the travel files and the darkness grid, and the leads step reads what travel, darkness and
+horizon wrote, so each runs after them.
 """
 
 import json
@@ -28,7 +30,7 @@ from . import osm, valhalla
 from .provenance import Ledger
 from .settings import load, published
 
-STEPS = ("tiles", "origins", "travel", "closures", "darkness", "horizon", "leads")
+STEPS = ("tiles", "origins", "travel", "closures", "darkness", "horizon", "areas", "leads")
 EXTRA = ("destinations", "skycheck")  # not part of "all": the steps above already cover published destinations
 NEEDS_ROUTER = ("origins", "travel", "closures", "destinations")
 
@@ -83,6 +85,14 @@ def main(argv: list[str]) -> None:
         from . import terrain  # noqa: PLC0415
 
         terrain.make_horizon(region, pbf, ledger)
+    if "areas" in steps:  # after darkness, whose grid it reads, so with a router of its own
+        from . import areas  # noqa: PLC0415
+
+        client = valhalla.serve(region.id)
+        try:
+            areas.make_areas(region, pbf, client, ledger)
+        finally:
+            valhalla.stop()
     if "leads" in steps:
         from . import candidates  # noqa: PLC0415
 

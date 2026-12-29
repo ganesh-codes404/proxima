@@ -1,10 +1,12 @@
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
 	import { goto } from '$app/navigation';
+	import { isApp } from '#lib/app.ts';
 	import { loadClearNights, type ClearNights } from '#lib/coming-up/clear-nights.ts';
-	import type { Destination, Region } from '#lib/core/contracts.ts';
+	import type { Destination, GeoPoint, Region } from '#lib/core/contracts.ts';
 	import { addDays, nightOf } from '#lib/core/night.ts';
 	import type { RegionDarkness } from '#lib/map/darkness.ts';
+	import { darknessAtPoint, type DarknessGrid } from '#lib/map/grid.ts';
 	import {
 		defaults,
 		eventsWithin,
@@ -13,24 +15,33 @@
 		longestChoices,
 		nightsFor,
 		PLAIN_GOALS,
+		readSpot,
+		rememberedSpot,
 		rememberedStart,
+		rememberSpot,
 		rememberStart,
 		requestFor,
 		toHash,
 		type Choices,
 		type When
 	} from '#lib/plan/choices.ts';
+	import { openInputs, SPOT_ID } from '#lib/plan/open.ts';
+	import { spotForecast } from '#lib/plan/sources.ts';
+	import { onAppleDevice } from '#lib/plan/traffic.ts';
 	import * as words from '#lib/plan/words.ts';
 	import { assembleWorld } from '#lib/plan/world.ts';
-	import { plan } from '#lib/planner/plan.ts';
+	import { plan, planOpen } from '#lib/planner/plan.ts';
+	import type { Forecast } from '#lib/planner/types.ts';
 	import { PLAN_RULES } from '#lib/planner/rules.ts';
 	import { pinsFor } from '#lib/places/near.ts';
+	import type { RegionAreas } from '#lib/regions/areas.ts';
 	import type { RegionFiles } from '#lib/regions/files.ts';
 	import type { RegionHorizon } from '#lib/regions/horizon.ts';
 	import { reachAreas, routeOf, type TravelFile, type Zones } from '#lib/regions/travel.ts';
 	import type { Forecasts } from '#lib/weather/destinations.ts';
 	import DraftNote from './DraftNote.svelte';
 	import GlowCaption from './GlowCaption.svelte';
+	import OpenCard from './OpenCard.svelte';
 	import OriginPicker from './OriginPicker.svelte';
 	import PlanMap from './PlanMap.svelte';
 	import PlanResults from './PlanResults.svelte';
@@ -47,13 +58,24 @@
 		onregion: (regionId: string) => void;
 		/** The address of a place's own page, carrying the choices after "#". */
 		placeLink?: (id: string, hash: string) => string;
+		/** The forecast for the person's own spot. */
+		forecastAt?: (at: GeoPoint) => Promise<Forecast | null>;
 	};
-	let { region, destinations, files, forecasts: askForecasts, now, onregion, placeLink = (id, hash) => `/plan/${id}#${hash}` }: Props = $props();
+	let {
+		region,
+		destinations,
+		files,
+		forecasts: askForecasts,
+		now,
+		onregion,
+		placeLink = (id, hash) => `/plan/${id}#${hash}`,
+		forecastAt = spotForecast
+	}: Props = $props();
 
 	// Read once: this screen is only ever drawn in the browser, after the clock has started.
 	const start = untrack(() => {
 		const chosen = { ...defaults(region), ...fromHash(location.hash, region) };
-		return { ...chosen, origin: chosen.origin ?? rememberedStart(region) };
+		return { ...chosen, origin: chosen.origin ?? rememberedStart(region), spot: chosen.spot ?? rememberedSpot(region) };
 	});
 	let choices = $state<Choices>(start);
 	let chosen = $state<string | null>(null);
@@ -64,6 +86,13 @@
 	let horizon = $state.raw<Loaded<RegionHorizon>>(nothing);
 	let clearNights = $state.raw<Loaded<ClearNights>>(nothing);
 	let forecasts = $state.raw<Loaded<Forecasts>>(nothing);
+	let areasFile = $state.raw<Loaded<RegionAreas | null>>(nothing);
+	let grid = $state.raw<Loaded<DarknessGrid | null>>(nothing);
+	let spotWeather = $state.raw<{ key: string; forecast: Forecast | null; done: boolean } | null>(null);
+	let picking = $state(false);
+	let spotText = $state('');
+	let spotProblem = $state<string | null>(null);
+	let onApple = $state(false);
 	let travel = $state.raw<{ group: string; file: TravelFile | null } | null>(null);
 	let failedTravel = $state<string | null>(null);
 
@@ -78,6 +107,33 @@
 		void settle(files.horizon(), (loaded) => (horizon = loaded));
 		void settle(loadClearNights(), (loaded) => (clearNights = loaded));
 		void settle(askForecasts(), (loaded) => (forecasts = loaded));
+		void settle(files.areas(), (loaded) => (areasFile = loaded));
+		onApple = isApp || onAppleDevice(navigator.userAgent);
+	});
+
+	// The person's own spot: kept on this device, with the forecast for its 10 km square.
+	$effect(() => {
+		const spot = choices.spot;
+		untrack(() => rememberSpot(region.id, spot));
+		if (!spot) return;
+		const key = `${spot.lat},${spot.lon}`;
+		if (untrack(() => spotWeather?.key) === key) return;
+		spotWeather = { key, forecast: null, done: false };
+		forecastAt(spot).then(
+			(forecast) => {
+				if (spotWeather?.key === key) spotWeather = { key, forecast, done: true };
+			},
+			() => {
+				if (spotWeather?.key === key) spotWeather = { key, forecast: null, done: true };
+			}
+		);
+	});
+	// The atlas for a spot, from the darkness grid: fetched once, only when there is a spot. It needs darkness.json's layout.
+	$effect(() => {
+		if (!choices.spot || !darkness.value || untrack(() => grid) !== nothing) return;
+		const layout = darkness.value;
+		grid = { value: null, done: false };
+		void settle(files.grid(layout), (loaded) => (grid = loaded));
 	});
 
 	const origin = $derived(region.origins.find(({ id }) => id === choices.origin) ?? null);
@@ -137,6 +193,33 @@
 	});
 	const recommendations = $derived(planned?.ok ? planned.recommendations : []);
 
+	// The darkest areas within the longest trip, and the person's own spot, planned whatever checked places there are.
+	const spotDarkness = $derived(choices.spot && grid.value ? darknessAtPoint(grid.value, choices.spot) : null);
+	const open = $derived.by(() => {
+		if (!request || !ready || !areasFile.done || !origin) return null;
+		const world = assembleWorld({
+			region,
+			destinations: [],
+			originId: origin.id,
+			travel: travelFile,
+			darkness: darkness.value,
+			horizon: null,
+			forecasts: forecasts.value?.forecasts ?? {},
+			clearNights: clearNights.value
+		});
+		const spot = choices.spot ? { at: choices.spot, darkness: spotDarkness, forecast: spotWeather?.forecast ?? null } : null;
+		const inputs = openInputs({ world, originId: origin.id, mode: choices.mode, longest: choices.longest, travel: travelFile, areas: areasFile.value, spot });
+		return { ...inputs, plan: planOpen(request, inputs.world, inputs.sites) };
+	});
+	const areaSites = $derived(open ? open.sites.filter(({ kind }) => kind === 'area') : []);
+	const letters = $derived(new Map(areaSites.map(({ id }, i) => [id, String.fromCharCode(65 + i)])));
+	const openItem = (id: string) => (open?.plan.ok ? (open.plan.recommendations.find(({ destinationId }) => destinationId === id) ?? null) : null);
+	const openReasons = (id: string) => (open?.plan.ok ? open.plan.whyNot.filter(({ destinationId }) => destinationId === id) : []);
+	const mapAreas = $derived(
+		areaSites.map(({ id, name, at }) => ({ id, name, at, label: letters.get(id)!, box: areasFile.value!.areas[id]!.box }))
+	);
+	const spotWaiting = $derived(!!choices.spot && (!spotWeather?.done || (!grid.done && !grid.value)));
+
 	const steps = $derived(longestChoices(region).filter((minutes) => travelFile?.minutes.includes(minutes)));
 	const shown = $derived(steps.filter((minutes) => minutes <= choices.longest));
 	const empty: Zones = { type: 'FeatureCollection', features: [] };
@@ -150,8 +233,11 @@
 	const pins = $derived(
 		pinsFor(recommendations.map(({ destinationId }) => destinations.find(({ id }) => id === destinationId)!).filter(Boolean))
 	);
-	const route = $derived(chosen && travelFile && origin ? routeOf(travelFile, origin.id, chosen, choices.mode) : null);
-	const missingLine = $derived(forecasts.value ? words.missingWeather(forecasts.value.missing) : null);
+	const route = $derived(chosen && chosen !== SPOT_ID && travelFile && origin ? routeOf(travelFile, origin.id, chosen, choices.mode) : null);
+	const missingFor = (ids: string[]) =>
+		forecasts.value ? words.missingWeather(Object.fromEntries(Object.entries(forecasts.value.missing).filter(([id]) => ids.includes(id)))) : null;
+	const missingLine = $derived(missingFor(published.map(({ id }) => id)));
+	const missingAreas = $derived(missingFor(areaSites.map(({ id }) => id)));
 
 	function chooseStart(regionId: string, originId: string) {
 		rememberStart(regionId, originId);
@@ -167,6 +253,26 @@
 			choices.to = addDays(tonight, 1);
 		}
 		choices.when = when;
+	}
+	function placeSpot(at: GeoPoint | null) {
+		picking = false;
+		spotProblem = null;
+		choices.spot = at;
+		if (at) void showInList([SPOT_ID]);
+		else if (chosen === SPOT_ID) chosen = null;
+	}
+	function pickOnMap(at: GeoPoint) {
+		const spot = readSpot(`${at.lat},${at.lon}`, region);
+		if (spot) placeSpot(spot);
+		else spotProblem = words.spotOutside(region.name);
+	}
+	function typeSpot(event: SubmitEvent) {
+		event.preventDefault();
+		const spot = readSpot(spotText, region);
+		if (spot) {
+			spotText = '';
+			placeSpot(spot);
+		} else spotProblem = spotText.trim() ? words.spotUnreadable(region.name) : words.spotMissing;
 	}
 	async function showInList(ids: string[]) {
 		chosen = ids[0]!;
@@ -186,7 +292,7 @@
 <main class="split">
 	<div class="panel">
 		<h1>{origin ? `From ${origin.name}` : 'Plan a night out'}</h1>
-		<p class="lead">Checked places near {region.name}, ranked for darkness, weather and the trip.</p>
+		<p class="lead">Checked places near {region.name}, ranked for darkness, weather and the trip, and always the darkest areas you can reach.</p>
 
 		<form class="choices" aria-label="Your choices" onsubmit={(event) => event.preventDefault()}>
 			<OriginPicker {region} {origin} onchoose={chooseStart} />
@@ -269,25 +375,12 @@
 
 		<section class="results" aria-label="Suggestions">
 			{#if !origin}
-				<p class="hint">Choose where you start, and Cosmos will suggest places and nights.</p>
-			{:else if !published.length}
-				<h2>No checked places near {region.name} yet</h2>
-				<p>We only suggest a place once someone has confirmed that you can be there at night, and a second person has read the proof.</p>
-				<p class="quiet">The map already shows how far you can get from {origin.name} on clear roads.</p>
-				<h3>If you already have a spot in mind</h3>
-				<p>Call ahead, and ask:</p>
-				<ul>
-					<li>Can visitors be there after 9 pm, or only overnight guests?</li>
-					<li>Is there an open area to look at the sky, and can lights near it be turned off?</li>
-					<li>Is someone on site all night?</li>
-					<li>What is the road like after dark, and is there phone signal?</li>
-				</ul>
-				<p>Your own terrace is a fine start too. <a href="/learn/without-a-telescope">See what you can spot without a telescope</a></p>
+				<p class="hint">Choose where you start, and Cosmos will plan the best nights and where to go.</p>
 			{:else if failedTravel === origin.group && !travelFile}
 				<p role="alert">The travel times for {origin.name} did not load. Check your connection, then choose the starting point again.</p>
 			{:else if !nights}
 				<p class="hint">Choose the nights you could go.</p>
-			{:else if !planned}
+			{:else if !planned || !open}
 				<p role="status">Working out the best nights…</p>
 			{:else if !planned.ok}
 				<div role="alert">
@@ -295,11 +388,112 @@
 					<ul>{#each planned.problems as problem (problem)}<li>{problem}</li>{/each}</ul>
 				</div>
 			{:else}
-				<p class="summary" role="status">{summary}</p>
-				{#if missingLine}<p class="note">{missingLine}</p>{/if}
-				<PlanResults plan={planned} linkTo={(id) => placeLink(id, hash)} longest={choices.longest} {chosen} onchoose={(id) => (chosen = chosen === id ? null : id)} />
+				{#if published.length}
+					<p class="summary" role="status">{summary}</p>
+					{#if missingLine}<p class="note">{missingLine}</p>{/if}
+					<PlanResults plan={planned} linkTo={(id) => placeLink(id, hash)} longest={choices.longest} {chosen} onchoose={(id) => (chosen = chosen === id ? null : id)} />
+				{:else}
+					<h2>No checked places near {region.name} yet</h2>
+					<p>
+						Cosmos suggests a place only once someone has confirmed that you can be there at night. Until then, here are the darkest areas you can
+						reach, and the best nights to go.
+					</p>
+				{/if}
+
+				<section class="areas" aria-labelledby="areas-heading">
+					<h2 id="areas-heading">Darkest areas within reach</h2>
+					<p class="quiet">
+						Areas, not places to stop: nobody has checked a spot in them. Stop only where you are allowed to be at night, such as a stay you have
+						booked. Areas stay under 3 hours away, because a longer trip needs a confirmed place to stay.
+					</p>
+					{#if missingAreas}<p class="note">{missingAreas}</p>{/if}
+					{#if areaSites.length}
+						<ol class="cards">
+							{#each areaSites as site (site.id)}
+								<OpenCard
+									id={site.id}
+									name={site.name}
+									label={letters.get(site.id) ?? null}
+									item={openItem(site.id)}
+									reasons={openReasons(site.id)}
+									chosen={chosen === site.id}
+									onchoose={(id) => (chosen = chosen === id ? null : id)}
+									mode={choices.mode}
+									{onApple}
+								/>
+							{/each}
+						</ol>
+					{:else}
+						<p class="empty">{areasFile.value ? `No dark area is worked out for ${origin.name} yet.` : 'The dark areas did not load.'}</p>
+					{/if}
+					<details class="ask">
+						<summary>Before you stop somewhere, call ahead and ask</summary>
+						<ul>
+							<li>Can visitors be there after 9 pm, or only overnight guests?</li>
+							<li>Is there an open area to look at the sky, and can lights near it be turned off?</li>
+							<li>Is someone on site all night?</li>
+							<li>What is the road like after dark, and is there phone signal?</li>
+						</ul>
+					</details>
+					<p class="quiet">Your own terrace is a fine start too. <a href="/learn/without-a-telescope">See what you can spot without a telescope</a></p>
+				</section>
 			{/if}
 		</section>
+
+		{#if origin}
+			<section class="own" aria-labelledby="spot-heading">
+				<h2 id="spot-heading">Your own spot</h2>
+				<p>Plan for somewhere you already know you can be at night, such as a farm or a stay you have booked. Cosmos has not checked it.</p>
+				{#if choices.spot}
+					{#if !open || !nights}
+						<p class="quiet">Choose the nights you could go, and Cosmos will plan your spot.</p>
+					{:else if spotWaiting}
+						<p role="status">Working out your spot…</p>
+					{:else if !open.spotTrip}
+						<p class="note">Your spot is more than 3 hours from {origin.name} {words.byMode[choices.mode]}, or no road reaches it, so Cosmos cannot plan the trip.</p>
+					{:else}
+						<ol class="cards">
+							<OpenCard
+								id={SPOT_ID}
+								name="Your spot"
+								label={null}
+								item={openItem(SPOT_ID)}
+								reasons={openReasons(SPOT_ID)}
+								chosen={chosen === SPOT_ID}
+								onchoose={(id) => (chosen = chosen === id ? null : id)}
+								mode={choices.mode}
+								{onApple}
+							/>
+						</ol>
+					{/if}
+					<p class="spot-actions">
+						<button type="button" class="text-button" aria-pressed={picking} onclick={() => (picking = !picking)}>
+							{picking ? 'Tap the map where your spot is' : 'Move it on the map'}
+						</button>
+						<button type="button" class="text-button" onclick={() => placeSpot(null)}>Forget this spot</button>
+					</p>
+				{:else}
+					<p class="spot-actions">
+						<button type="button" class="btn" aria-pressed={picking} onclick={() => (picking = !picking)}>
+							{picking ? 'Now tap the map where your spot is' : 'Choose it on the map'}
+						</button>
+					</p>
+				{/if}
+				{#if picking}<p class="quiet" role="status">Tap the map where your spot is, or choose the button again to stop.</p>{/if}
+				<form class="spot-form" onsubmit={typeSpot}>
+					<label>
+						<span>Or type its position, as a maps app copies it</span>
+						<input type="text" inputmode="decimal" autocomplete="off" placeholder="17.385, 78.487" bind:value={spotText} aria-describedby={spotProblem ? 'spot-problem' : undefined} />
+					</label>
+					<button type="submit" class="text-button">Use this position</button>
+				</form>
+				{#if spotProblem}<p id="spot-problem" class="note" role="alert">{spotProblem}</p>{/if}
+				<p class="quiet small">
+					Your spot stays on this device. To get its weather, Cosmos asks for the forecast of the 10 km square around it, as Tonight does for your
+					location. Its travel time comes from the lines on the map, so it is only as close as 15 minutes.
+				</p>
+			</section>
+		{/if}
 
 		{#if drafts.length}
 			<section>
@@ -355,6 +549,10 @@
 				{route}
 				{chosen}
 				onchoose={showInList}
+				areas={mapAreas}
+				spot={choices.spot}
+				{picking}
+				onpick={pickOnMap}
 			/>
 		{:else}
 			<p class="map-note">{darkness.done ? 'The map did not open. The list has every place.' : 'Opening the map…'}</p>
@@ -490,9 +688,6 @@
 		font-size: 2rem;
 		margin-bottom: 0.6rem;
 	}
-	.results h3 {
-		margin: 1.5rem 0 0.4rem;
-	}
 	.results ul,
 	section > ul {
 		margin: 0.5rem 0 1rem;
@@ -503,6 +698,68 @@
 	}
 	.summary {
 		font-weight: 500;
+	}
+	.areas,
+	.own {
+		margin-top: 2.25rem;
+	}
+	.cards {
+		margin: 0.5rem 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.empty {
+		margin-top: 0.75rem;
+		padding: 0.9rem 0;
+		border-top: 1px solid var(--line);
+		border-bottom: 1px solid var(--line);
+		color: var(--quiet);
+	}
+	.ask {
+		margin-top: 1rem;
+		border-top: 1px solid var(--line);
+	}
+	.ask > summary {
+		display: flex;
+		align-items: center;
+		min-height: 2.75rem;
+		color: var(--accent-ink);
+		font-weight: 500;
+		cursor: pointer;
+	}
+	.spot-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.5rem;
+		margin-top: 0.75rem;
+	}
+	.spot-form {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		gap: 0.5rem 1rem;
+		margin-top: 1rem;
+	}
+	.spot-form label {
+		display: grid;
+		gap: 0.25rem;
+		min-width: 0;
+	}
+	.spot-form label > span {
+		color: var(--quiet);
+	}
+	.spot-form input {
+		min-height: 2.75rem;
+		width: min(100%, 16rem);
+		padding: 0 0.6rem;
+		border: 1px solid var(--line);
+		background: var(--raised);
+		color: var(--text);
+		font: inherit;
+	}
+	.small {
+		margin-top: 0.75rem;
+		font-size: 0.9375rem;
 	}
 	.note {
 		margin-top: 0.5rem;

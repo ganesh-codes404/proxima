@@ -1,5 +1,5 @@
 import { meteorShowers } from '#content/meteor-showers.ts';
-import type { Mode, Region } from '../core/contracts.ts';
+import type { GeoPoint, Mode, Region } from '../core/contracts.ts';
 import { addDays, isDate, nightOf } from '../core/night.ts';
 import { plannableEvents, type PlannableEvent } from '../planner/events.ts';
 import { PLAN_RULES } from '../planner/rules.ts';
@@ -27,6 +27,8 @@ export type Choices = {
 	goal: string;
 	overnight: Overnight;
 	priority: Priority;
+	/** A spot of the person's own to plan for, inside the region's map area, to about 100 m. */
+	spot: GeoPoint | null;
 };
 
 /** The longest trip for the last band of time, which has no end of its own. Trips this long need a confirmed stay. */
@@ -43,7 +45,8 @@ export const defaults = (region: Region): Choices => ({
 	longest: 180,
 	goal: 'any',
 	overnight: 'either',
-	priority: 'mix'
+	priority: 'mix',
+	spot: null
 });
 
 /** The longest trips a person can choose: where each band of time ends. */
@@ -121,6 +124,7 @@ export function toHash(choices: Choices): string {
 	parts.set('see', choices.goal);
 	parts.set('stay', choices.overnight);
 	parts.set('matters', choices.priority);
+	if (choices.spot) parts.set('spot', `${choices.spot.lat},${choices.spot.lon}`);
 	return parts.toString();
 }
 
@@ -150,7 +154,45 @@ export function fromHash(hash: string, region: Region): Partial<Choices> {
 	if (goal && ((PLAIN_GOALS as readonly string[]).includes(goal) || EVENT_ID.test(goal))) found.goal = goal;
 	if (overnight) found.overnight = overnight;
 	if (priority) found.priority = priority;
+	const spot = readSpot(parts.get('spot') ?? '', region);
+	if (spot) found.spot = spot;
 	return found;
+}
+
+/** Degrees to 3 decimal places, about 100 m: as precise as a spot needs to be, and no more. */
+const spotDegrees = (degrees: number) => Math.round(degrees * 1000) / 1000 + 0;
+
+/**
+ * A spot from text such as "17.123, 78.456", as maps apps copy a position: latitude, then longitude, in decimal
+ * degrees. Null unless it is inside the region's map area, where Cosmos has travel times and darkness.
+ */
+export function readSpot(text: string, region: Region): GeoPoint | null {
+	const match = text.trim().match(/^(-?\d{1,2}(?:\.\d+)?)\s*[, ]\s*(-?\d{1,3}(?:\.\d+)?)$/);
+	if (!match || !region.mapBox) return null;
+	const at = { lat: spotDegrees(Number(match[1])), lon: spotDegrees(Number(match[2])) };
+	const { west, south, east, north } = region.mapBox;
+	return at.lat > south && at.lat < north && at.lon > west && at.lon < east ? at : null;
+}
+
+const SPOT_KEY = 'cosmos:spot';
+
+/** Remembers the person's own spot on this device only, so it is there next time. */
+export function rememberSpot(regionId: string, spot: GeoPoint | null, storage: Storage = localStorage) {
+	try {
+		if (spot) storage.setItem(SPOT_KEY, JSON.stringify({ regionId, ...spot }));
+		else storage.removeItem(SPOT_KEY);
+	} catch {
+		// Private browsing can refuse storage. The spot then lasts until the page closes.
+	}
+}
+
+export function rememberedSpot(region: Region, storage: Storage = localStorage): GeoPoint | null {
+	try {
+		const kept = JSON.parse(storage.getItem(SPOT_KEY) ?? 'null') as { regionId?: unknown; lat?: unknown; lon?: unknown } | null;
+		return kept?.regionId === region.id ? readSpot(`${kept.lat},${kept.lon}`, region) : null;
+	} catch {
+		return null;
+	}
 }
 
 const KEY = 'cosmos:start';

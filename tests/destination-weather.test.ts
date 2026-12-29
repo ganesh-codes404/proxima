@@ -5,8 +5,10 @@ import type { HourWeather, WeatherPoints } from '#lib/core/contracts.ts';
 import { roundPoint } from '#lib/core/location.ts';
 import { plan } from '#lib/planner/plan.ts';
 import { createDestinationWeatherProvider } from '#lib/weather/client.ts';
+import type { RegionAreas } from '#lib/regions/areas.ts';
 import { regionForecasts, weatherIdsFor } from '#lib/weather/destinations.ts';
 import { createPhoneDestinationWeather } from '#lib/weather/on-phone.ts';
+import { weatherPointsFor } from '#lib/weather/points.ts';
 import { invented, noon, request, world } from './fixtures/invented-world.ts';
 import single from './fixtures/open-meteo.json' with { type: 'json' };
 import many from './fixtures/open-meteo-many.json' with { type: 'json' };
@@ -302,15 +304,32 @@ describe('forecasts reach the planner', () => {
 	});
 });
 
+const areaFiles = Object.fromEntries(
+	Object.entries(import.meta.glob<RegionAreas>('/src/content/regions/*/areas.json', { import: 'default', eager: true })).map(([path, file]) => [
+		path.split('/')[4]!,
+		file
+	])
+);
+
 describe('the list of weather squares', () => {
-	test('lists exactly the published destinations, each at its own 10 km square, and is up to date', () => {
-		const expected = Object.fromEntries(
-			destinations
-				.filter(({ status }) => status === 'published')
-				.toSorted((a, b) => (a.id < b.id ? -1 : 1))
-				.map(({ id, regionId, at }) => [id, { region: regionId, ...roundPoint(at) }])
-		);
-		expect(weatherPoints.points, 'Run npm run weather-points').toEqual(expected);
+	test('lists exactly the published destinations, then the dark areas, each at its own 10 km square, and is up to date', () => {
+		expect(weatherPoints.points, 'Run npm run weather-points').toEqual(weatherPointsFor(destinations, areaFiles));
+		const ids = Object.keys(weatherPoints.points);
+		const published = destinations.filter(({ status }) => status === 'published');
+		expect(ids.slice(0, published.length).toSorted()).toEqual(published.map(({ id }) => id).toSorted());
+		const areas = ids.slice(published.length);
+		expect(areas.length).toBeGreaterThan(50);
+		for (const id of areas) expect(id).toMatch(/^area-\d{3,4}-\d{3,5}$/);
+		for (const [regionId, file] of Object.entries(areaFiles)) {
+			for (const [id, { at }] of Object.entries(file.areas)) expect(weatherPoints.points[id as never]).toEqual({ region: regionId, ...roundPoint(at) });
+		}
+	});
+	test('a region asks for at most one group of squares, so one request covers them all', () => {
+		for (const regionId of Object.keys(areaFiles)) expect(weatherIdsFor(regionId).length).toBeLessThanOrEqual(100);
+	});
+	test('no area shares an id with a destination', () => {
+		const areas = Object.values(areaFiles).flatMap((file) => Object.keys(file.areas));
+		for (const { id } of destinations) expect(areas).not.toContain(id);
 	});
 	test('names no unpublished destination', () => {
 		const unpublished = destinations.filter(({ status }) => status !== 'published').map(({ id }) => id);

@@ -109,8 +109,10 @@ Sizes were estimates. Phase 2 measured the travel files: 24 for Bengaluru, up to
 | File | Holds | Size | Rebuilt |
 | --- | --- | --- | --- |
 | `region.json` | Name, reference point, map box, default time bands, starting neighbourhoods, data versions | Under 50 KB | When starting points change |
-| `travel/<group>.json`, one per group of starting points covering about 10 km | For each starting point in the group: areas reachable in 15-minute steps, by car and two-wheeler. Later, minutes and km to every published destination, with road warnings and route lines. Times to leads stay in `research/generated/`, never in the app's files | Up to 248 KB each, measured | Every few months, from fresh map data |
+| `travel/<group>.json`, one per group of starting points covering about 10 km | For each starting point in the group: areas reachable in 15-minute steps, by car and two-wheeler. Later, minutes and km to every published destination, with road warnings and route lines. Since Phase 11, the trip to the darkest area within each longest trip, with its route. Times to leads stay in `research/generated/`, never in the app's files | Up to 248 KB each in Phase 2, measured; up to 353 KB with routes and the areas | Every few months, from fresh map data |
 | `darkness.json` | For each destination and lead: the atlas's town-light value, its level, and the change in satellite lights since 2014 | Under 100 KB | Yearly |
+| `darkness-grid.bin` | Phase 11. The atlas's town light for every cell of the map box, coded in 16 bits to within 0.013%, then for each square of 6 by 6 cells the change in satellite lights since 2014. `darkness.json` describes its layout | About 700 KB, measured | Yearly |
+| `areas.json` | Phase 11. The darkest areas the travel files point to: middle, the road trips end on, the nearest town or village, darkness and change, and restricted land the map marks within 4 km. Never a place to stop | 30 to 38 KB, measured | With the travel files |
 | `horizon.json` | For each destination: the height of the horizon in every direction, with Copernicus's notice and disclaimer. Leads' profiles stay in `research/generated/` | About 1.7 KB each, measured | When destinations are added |
 | `darkness.pmtiles` | The darkness overlay, as map tiles | 274 KB for Bengaluru, at zooms 4 to 8 | Yearly |
 | `provenance.json` | For every layer: source, version or date, licence, the command that made it, a checksum | Small | Every build |
@@ -121,7 +123,7 @@ Sizes were estimates. Phase 2 measured the travel files: 24 for Bengaluru, up to
 ```
 pipeline/                       Python, offline only (pyproject.toml, uv.lock)
   regions/<region>.toml         Region settings: reference point, extracts and box, rules for starting points, leads
-  cosmos_pipeline/              osm.py, travel.py, darkness.py, terrain.py, screen.py, candidates.py, review.py, provenance.py
+  cosmos_pipeline/              osm.py, travel.py, darkness.py, terrain.py, screen.py, areas.py, candidates.py, review.py, provenance.py
   tests/                        pytest, with tiny fixtures
 src/content/regions/bengaluru/  Generated data, committed, with provenance
 src/content/destinations/       Reviewed destination records (replaces places.ts)
@@ -141,16 +143,18 @@ Large downloads stay outside the project, in a folder Git ignores, with checksum
 4. The app asks for weather for those destinations, by id through the Worker, or by their coordinates from the iPhone app.
 5. For each night and each destination, the engine works out darkness hour by hour from the astronomy, the atlas and the Moon. It adds the forecast, the horizon and any event, and finds the best viewing hours.
 6. It scores and ranks destinations in three groups and writes reasons, limits and a trip plan. [PLANNING_ENGINE.md](PLANNING_ENGINE.md) has the details.
-7. The map shows the starting point, travel-time zones, the darkness overlay, destinations and the chosen route.
+7. Whatever the checked places, the engine also plans the darkest areas within the chosen trip, from the travel file and `areas.json`, and the person's own spot if they chose one. These are listed after the checked places, never mixed with them, and each says that nobody has checked it (Phase 11).
+8. The map shows the starting point, travel-time zones, the darkness overlay, destinations, lettered area squares, the person's spot and the chosen route.
 
 ## 9. Privacy
 
 - The exact position is used once, on the device, to choose the nearest starting neighbourhood, then dropped, as with towns today.
 - Travel files are fetched by group, and each group covers about 10 km. The host learns no more than today's rounded weather requests reveal. The alternative is to bundle every group with the app.
-- Weather requests name destinations, never the person's position. The app asks for every published destination in the region, never only those in reach, so the list says nothing about where the person starts (built in Phase 7).
+- Weather requests name destinations and dark areas, never the person's position. The app asks for every published destination and every area in the region, never only those in reach, so the list says nothing about where the person starts (built in Phases 7 and 11).
+- A spot the person chooses stays on the device, in the address after the # sign and in the browser's storage. Its weather is asked for by its 10 km square, as Tonight asks for a town's (built in Phase 11).
 - No accounts and no stored history. The chosen starting point is remembered on the device only, as its id (built in Phase 8).
 - The other choices travel in the address after the # sign, which browsers never send to a server (built in Phase 8).
-- "Check live traffic" sends Google Maps or Apple Maps the destination only, never the starting point (built in Phase 8).
+- "Check live traffic" sends Google Maps or Apple Maps the destination only, never the starting point (built in Phase 8). For an area it sends the road the trip ends on, and for a spot the spot.
 
 ## 10. Running costs
 
@@ -174,7 +178,7 @@ Large downloads stay outside the project, in a folder Git ignores, with checksum
 | D4 | Starting points are named OpenStreetMap neighbourhoods about 3 km apart. The alternatives are a plain grid, or live routing from any point through a server | Named neighbourhoods |
 | D5 | Bengaluru first. The Hyderabad drafts stay as drafts | Agree |
 | D6 | The planner counts moonlight for dark-sky goals. Tonight's rule stays as it is | Agree |
-| D7 | Unverified places stay out of the finished app. Dark areas show only on the overlay | Agree |
+| D7 | Unverified places stay out of the finished app. Dark areas show only on the overlay. *Changed 29 December 2026: the Plan screen may suggest the darkest areas within reach, as areas, never as places to stop ([decisions.md](decisions.md), Phase 11)* | Agree |
 | D8 | Four time bands, three groups: quick escape (up to 45 min), worth the drive (45 min to 3 h), destination experience (3 h or more, overnight stay required) | Agree, or say how you want the bands grouped |
 | D9 | The 2015 atlas is licensed for non-commercial use only, so Cosmos stays non-commercial while it uses it. The protected-areas database (WDPA) is not used, because of its terms | Agree |
 | D10 | Travel times: show clear-road times with a rush-hour allowance for the part inside the city, worked out from TomTom's published Bengaluru figures and labelled as an estimate. Alternatively show clear-road times only. Always link to live traffic in the person's own maps app | Allowance, labelled |

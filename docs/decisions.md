@@ -2,6 +2,30 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, planner: Phase 11
+
+**There is always a plan** (approved 29 December 2026). This changes the second half of D7. "Dark areas show only on the overlay" becomes: the Plan screen may suggest the darkest areas within reach, always as areas and never as places to stop, each labelled "Nobody has checked a place to stop here". The first half stands. Unchecked named places, Bengaluru's 12 leads and Hyderabad's 9 drafts, are still never suggested, and checked places are still listed first, on their own, never mixed with areas. See the [Phase 11 report](reports/always-a-plan.md).
+
+**An area is a square of 6 by 6 atlas cells,** about 5.5 km a side, judged by the median of its 36 cells. A single cell would point at one dark field. A square is wide enough to hold villages, farms and stays where someone may be allowed to stop.
+
+**An area is the darkest square whose middle a trip of the chosen length reaches on clear roads,** for each starting point, way of travelling and longest trip of 45, 90 and 180 minutes. Trips stay under 3 hours, because longer ones need a confirmed stay (D8) and an area has none.
+
+**Squares near restricted land are left out.** A square is dropped when its middle, or the road its trip ends on, is inside land OpenStreetMap marks as protected, military or reserved forest, or within 1 km of its edge (the screen's `near_km`, as for leads). Without the margin, one Hyderabad area's middle was 20 m from a tiger reserve. Restricted land within 4 km is named on the card, with what to do: "do not go into it at night unless you have booked an official stay", and for military land "never go onto it". Map boundaries are approximate, so this is a caution, not a guarantee.
+
+**The road must come within 2 km of the square's middle,** or the trip would end somewhere other than the area it names.
+
+**A square that other choices already use wins if it is at most 10% brighter,** by judgement. Fewer areas then need a forecast. This and the 1 km margin took Hyderabad from 98 areas to 73. Bengaluru has 89. Together they need 124 weather squares.
+
+**An area is named after the nearest town or village on the map:** "Around Chamapur" within 6 km, otherwise "7 km from Kundaram". The name is the settlement's, never a lead's or a draft's own name.
+
+**The darkness grid uses the atlas's own cells.** The map box's edges do not fall on the atlas grid, so the grid starts at the cell holding the box's north-west corner. Brightness is stored as a 16-bit logarithmic code, accurate to within 0.013%, so the app can judge any point the person chooses. Each square also stores the change in night lights since 2014. That needed more Black Marble tiles for each year: h25v06 and h26v06 for Hyderabad, and h26v07, h25v08 and h26v08 for Bengaluru.
+
+**Areas get their forecasts in the region's one request,** with the destinations, so the request never shows where the person starts.
+
+**The person can plan for their own spot,** chosen on the map or typed in as a maps app copies it. It stays on the device, in the page address and the browser's storage. Its weather comes from the 10 km square around it, as Tonight's does. Its trip is read from the reachable areas, so it is a 15-minute range, and only within 3 hours. Its route is not worked out, so night closures and rush-hour time are unknown and the plan says so. It counts as an overnight stay only when the person says they are staying, and a spot that may be 3 hours away is planned only then, as D8 requires. Its card says "Cosmos has not checked this spot".
+
+**The map caption now says "A dark area is not by itself a place to stop",** in place of "not a place to visit", which the area cards contradicted. It still warns that many dark areas are private land, forest or closed at night.
+
 ## December 2026, planner: Phase 10
 
 **The city is its urban centre in the Global Human Settlement Layer** (approved 29 December 2026), not land OpenStreetMap marks as built-up. That land held 12% of the named neighbourhoods within 15 km of Hyderabad's point, against 69% in Bengaluru, so the old rule gave Hyderabad 12 starting points. The urban centre holds 97% of Hyderabad's and 96% of Bengaluru's, and is found the same way for any city, however well its land use is mapped. Starting points are still OpenStreetMap's named places 3 km apart (D4). Bengaluru's were made again by the new rule: 72 in place of 104, none of them reviewed yet. See the [Phase 10 report](reports/hyderabad-region.md).

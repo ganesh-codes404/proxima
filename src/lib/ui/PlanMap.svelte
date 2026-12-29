@@ -4,7 +4,7 @@
 	import type { BoundingBox, GeoPoint, Origin } from '#lib/core/contracts.ts';
 	import { overlaySource, overlayTiles, type RegionDarkness } from '#lib/map/darkness.ts';
 	import { openFreeMap } from '#lib/map/openfreemap.ts';
-	import { planLayers, routeData, routeSource, zoneLabels, zoneLabelsSource, zonesSource } from '#lib/map/plan.ts';
+	import { areasData, areasSource, planLayers, routeData, routeSource, zoneLabels, zoneLabelsSource, zonesSource, type AreaBox } from '#lib/map/plan.ts';
 	import { mapStyle } from '#lib/map/style.ts';
 	import type { Pin } from '#lib/places/near.ts';
 	import type { Zones } from '#lib/regions/travel.ts';
@@ -21,13 +21,26 @@
 		route: GeoPoint[] | null;
 		chosen: string | null;
 		onchoose: (ids: string[]) => void;
+		/** The darkest areas in the list, each with its letter and middle. */
+		areas?: (AreaBox & { at: GeoPoint; name: string })[];
+		/** The person's own spot. */
+		spot?: GeoPoint | null;
+		/** While true, a tap on the map chooses the person's spot. */
+		picking?: boolean;
+		onpick?: (at: GeoPoint) => void;
 	};
-	let { regionId, bounds, darkness, overlayUrl, origin, zones, pins, route, chosen, onchoose }: Props = $props();
+	let { regionId, bounds, darkness, overlayUrl, origin, zones, pins, route, chosen, onchoose, areas = [], spot = null, picking = false, onpick }: Props = $props();
 
 	let box: HTMLElement;
 	let library: typeof import('maplibre-gl') | null = null;
 	let map = $state.raw<MapView | null>(null);
 	let phase = $state<'loading' | 'ready' | 'failed'>('loading');
+	// Read by the map's own click handler, which outlives any one value of the prop.
+	let pickingNow = false;
+	$effect(() => {
+		pickingNow = picking;
+		map?.getCanvas().style.setProperty('cursor', picking ? 'crosshair' : '');
+	});
 
 	onMount(() => {
 		let closed = false;
@@ -66,9 +79,13 @@
 				view.once('styledata', () => {
 					view.addSource('zones', zonesSource(zones));
 					view.addSource('zone-labels', zoneLabelsSource(zones));
+					view.addSource('areas', areasSource(areas));
 					view.addSource('route', routeSource(route));
 					for (const layer of planLayers()) view.addLayer(layer);
 					view.on('moveend', () => relabel(view));
+					view.on('click', ({ lngLat }) => {
+						if (pickingNow) onpick?.({ lat: lngLat.lat, lon: lngLat.lng });
+					});
 					phase = 'ready';
 					map = view;
 				});
@@ -154,9 +171,48 @@
 		return () => markers.forEach((marker) => marker.remove());
 	});
 
+	// The dark areas: dashed squares, and a letter in an outlined box at each middle, never a filled pin.
+	$effect(() => {
+		if (!map || !library) return;
+		const view = map;
+		(view.getSource('areas') as GeoJSONSource | undefined)?.setData(areasData(areas));
+		const markers: Marker[] = areas.map(({ id, label, at, name }) => {
+			const button = document.createElement('button');
+			button.type = 'button';
+			button.className = 'pin area';
+			button.dataset.ids = id;
+			button.append(Object.assign(document.createElement('span'), { textContent: label }));
+			button.addEventListener('click', (event) => {
+				event.stopPropagation();
+				onchoose([id]);
+			});
+			button.setAttribute('aria-label', `Area ${label}, ${name.toLowerCase()}. Show in the list`);
+			return new library!.Marker({ element: button }).setLngLat([at.lon, at.lat]).addTo(view);
+		});
+		return () => markers.forEach((marker) => marker.remove());
+	});
+
+	$effect(() => {
+		if (!map || !library || !spot) return;
+		const button = document.createElement('button');
+		button.type = 'button';
+		button.className = 'pin spot';
+		button.dataset.ids = 'spot';
+		button.append(Object.assign(document.createElement('span'), { textContent: 'Your spot' }));
+		button.addEventListener('click', (event) => {
+			event.stopPropagation();
+			onchoose(['spot']);
+		});
+		button.setAttribute('aria-label', 'Your spot. Show in the list');
+		const marker = new library.Marker({ element: button }).setLngLat([spot.lon, spot.lat]).addTo(map);
+		return () => void marker.remove();
+	});
+
 	$effect(() => {
 		const isChosen = (ids: string) => chosen !== null && ids.split(' ').includes(chosen);
 		void pins;
+		void areas;
+		void spot;
 		if (map) for (const pin of box.querySelectorAll<HTMLElement>('.pin')) pin.classList.toggle('chosen', isChosen(pin.dataset.ids!));
 	});
 </script>
@@ -247,6 +303,17 @@
 		color: #fff;
 		font: 500 0.9375rem/1.5 var(--numbers);
 		text-align: center;
+	}
+	.box :global(.pin.area span) {
+		border: 2px dashed var(--text);
+		background: var(--ground);
+		color: var(--text);
+	}
+	.box :global(.pin.spot span) {
+		border-radius: 1rem;
+		background: var(--text);
+		color: var(--ground);
+		font-family: var(--body);
 	}
 	.box :global(.pin.chosen) {
 		z-index: 1;

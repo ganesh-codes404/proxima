@@ -2,7 +2,7 @@
 
 Is tonight worth it, and where should I go? Cosmos helps ordinary people in India enjoy the night sky.
 
-This is a private project in early development. It is a website and an iPhone app built from the same code. It has four screens, for any Indian town. **Tonight** shows the real sky as it looks in the city, away from it and above the clouds, with a cloud forecast, a verdict with reasons, and what to look for. **Plan** finds the best nights and checked places within reach of a starting neighbourhood, in three groups, with a trip plan and a live-traffic link for each. Bengaluru (72 starting neighbourhoods) and Hyderabad (62) have no checked place yet, so Plan says so. Twelve Bengaluru leads wait for [phone calls](docs/reviews/bengaluru.md), and Hyderabad's nine drafts wait for a [second review](docs/reviews/hyderabad.md). **Coming up** rates meteor showers and eclipses for the next 12 months. **Learn** answers five questions beginners ask. The Moon, five planets and the Orion Nebula can also be seen up close.
+This is a private project in early development. It is a website and an iPhone app built from the same code. It has four screens, for any Indian town. **Tonight** shows the real sky as it looks in the city, away from it and above the clouds, with a cloud forecast, a verdict with reasons, and what to look for. **Plan** finds the best nights and checked places within reach of a starting neighbourhood, in three groups, with a trip plan and a live-traffic link for each. Bengaluru (72 starting neighbourhoods) and Hyderabad (62) have no checked place yet, so Plan says so, and always plans the night for the darkest areas within reach, labelled as areas nobody has checked, and for a spot the person chooses, which stays on their device. Twelve Bengaluru leads wait for [phone calls](docs/reviews/bengaluru.md), and Hyderabad's nine drafts wait for a [second review](docs/reviews/hyderabad.md). **Coming up** rates meteor showers and eclipses for the next 12 months. **Learn** answers five questions beginners ask. The Moon, five planets and the Orion Nebula can also be seen up close.
 
 ## Run it
 
@@ -19,7 +19,7 @@ npm run build     # static site in build/, refused if a draft place is in it
 npm run preview   # builds, then serves the finished site and weather on http://localhost:8787
 ```
 
-The offline pipeline makes each region's travel, darkness and horizon data, and the review sheet for calling its leads. It needs [uv](https://docs.astral.sh/uv/), [Colima](https://github.com/abiosoft/colima), the Docker command-line tool, osmium-tool and pmtiles, all free from Homebrew. The change in satellite light since 2014 also needs a free NASA Earthdata token in `~/.edl_token`, from an account that has signed in once at the LAADS website. The horizon step downloads Copernicus elevation tiles with no account: 1.4 GB for Bengaluru. Downloads stay in `pipeline/cache`. The pipeline never runs in the app. While `npm run dev` runs, the developer map at `/dev/map` shows Bengaluru's darkness overlay.
+The offline pipeline makes each region's travel, darkness and horizon data, the darkest areas within reach of each starting neighbourhood, and the review sheets for calling its leads and looking over its areas. It needs [uv](https://docs.astral.sh/uv/), [Colima](https://github.com/abiosoft/colima), the Docker command-line tool, osmium-tool and pmtiles, all free from Homebrew. The change in satellite light since 2014 also needs a free NASA Earthdata token in `~/.edl_token`, from an account that has signed in once at the LAADS website. The horizon step downloads Copernicus elevation tiles with no account: 1.4 GB for Bengaluru. Downloads stay in `pipeline/cache`. The pipeline never runs in the app. While `npm run dev` runs, the developer map at `/dev/map` shows Bengaluru's darkness overlay.
 
 ```sh
 npm run pipeline-test                                   # its tests, offline, in seconds
@@ -27,7 +27,7 @@ colima start                                            # then, to make the data
 cd pipeline && uv run python -m cosmos_pipeline bengaluru all
 ```
 
-After publishing a destination, `npm run published-places`, then the pipeline's `destinations` step, give it darkness, a horizon and trips: see [docs/place-checks.md](docs/place-checks.md). The `skycheck` step and `npm run darkness-check` set the darkness model against Globe at Night observations: see [the comparison](docs/reports/darkness-comparison.md).
+After the `areas` step, `npm run weather-points` lists the areas for the weather service. After publishing a destination, `npm run published-places`, then the pipeline's `destinations` step, give it darkness, a horizon and trips: see [docs/place-checks.md](docs/place-checks.md). The `skycheck` step and `npm run darkness-check` set the darkness model against Globe at Night observations: see [the comparison](docs/reports/darkness-comparison.md).
 
 ## Put it on an iPhone
 
@@ -67,8 +67,8 @@ Both the site and the app's drawings run entirely on your device. Two things go 
 | `src/lib/places` | What a place's page says about a destination, and how near it is |
 | `src/lib/map` | The map's area, style, provider and town light |
 | `src/lib/server` | Keeps candidates and drafts out of the finished site |
-| `src/content` | Stars, star patterns, star counts for the planner (`npm run star-counts`), each published destination's weather square (`npm run weather-points`), towns, how often skies are clear, meteor showers, town light, regions and destinations (`destinations/`, one file per region) |
-| `src/content/regions` | Each region's data made by the pipeline: starting neighbourhoods, map area, reachable areas, closures, darkness and its overlay, horizons, with `provenance.json`. Never edited by hand |
+| `src/content` | Stars, star patterns, star counts for the planner (`npm run star-counts`), each published destination's and dark area's weather square (`npm run weather-points`), towns, how often skies are clear, meteor showers, town light, regions and destinations (`destinations/`, one file per region) |
+| `src/content/regions` | Each region's data made by the pipeline: starting neighbourhoods, map area, reachable areas, closures, darkness with its overlay and grid, the darkest areas within reach, horizons, with `provenance.json`. Never edited by hand |
 | `src/content/art` | NASA's Milky Way and Moon, planet maps and 8,874 stars, made small by `npm run sky-art` |
 | `ios` | The iPhone app around the same screens. `npm run iphone` refreshes it |
 | `worker` | The weather service: forecasts for a town's 10 km square, or for published destinations by id, many in one Open-Meteo request. Saves them for three hours and stays under the free limit |

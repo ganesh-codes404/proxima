@@ -1,6 +1,6 @@
 # Roadmap: a stargazing planner that starts from where you live
 
-> **Status: approved 27 December 2026. Phases 0 and 1 are done. Phase 2 is built and waits for two checks by you: the starting neighbourhoods and the trips by hand. Phase 3 is built, with the change since 2014 worked out from NASA's files. Phase 4 is built. Phase 5 is built: the sheet is ready for calls. Phase 6 is built: the planner, with no screen yet. Phase 7 is built: weather for destinations. Phase 8 is built: the Plan screen, which can plan no real place until Phase 9 publishes some. Phase 9's tools are built and its darkness comparison is written up; publishing waits for your calls and a second review. Phase 10 is built: Hyderabad has a Plan screen from the same pipeline, and both cities find their extent with the Global Human Settlement Layer.** Each phase ends with something that can be tested on its own and is committed locally. The next phase starts only after your approval, as with earlier increments. This roadmap replaces the unapproved Increment 4. Nothing is deployed or launched.
+> **Status: approved 27 December 2026. Phases 0 and 1 are done. Phase 2 is built and waits for two checks by you: the starting neighbourhoods and the trips by hand. Phase 3 is built, with the change since 2014 worked out from NASA's files. Phase 4 is built. Phase 5 is built: the sheet is ready for calls. Phase 6 is built: the planner, with no screen yet. Phase 7 is built: weather for destinations. Phase 8 is built: the Plan screen, which can plan no real place until Phase 9 publishes some. Phase 9's tools are built and its darkness comparison is written up; publishing waits for your calls and a second review. Phase 10 is built: Hyderabad has a Plan screen from the same pipeline, and both cities find their extent with the Global Human Settlement Layer. Phase 11 is built: there is always a plan, to the darkest areas within reach or to a spot the person chooses, even before any place is checked.** Each phase ends with something that can be tested on its own and is committed locally. The next phase starts only after your approval, as with earlier increments. This roadmap replaces the unapproved Increment 4. Nothing is deployed or launched.
 
 The goal: a person opens Cosmos, chooses when they want to go stargazing, and Cosmos finds the best realistic destinations reachable from where they live, even well outside their city.
 
@@ -19,8 +19,9 @@ The goal: a person opens Cosmos, chooses when they want to go stargazing, and Co
 | 8 | Plan screen | Browser, iPhone simulator, accessibility checks | Look and feedback |
 | 9 | First Bengaluru destinations published | The app recommends real, checked places | Calls or visits, and a second reviewer |
 | 10 | Hyderabad as the second region | Adding it changes no code | Decide when |
+| 11 | Always a plan: the darkest areas within reach, and your own spot | Pipeline and app tests, browser and simulator | Look over the dark-area sheets |
 
-Order: 1 first. Then 2, 3 and 4 in any order. 6 can start after 1, using made-up data. 5 needs 2 to 4. Then 7 and 8. 9 follows the human checks, which can start now. 10 comes any time after 8.
+Order: 1 first. Then 2, 3 and 4 in any order. 6 can start after 1, using made-up data. 5 needs 2 to 4. Then 7 and 8. 9 follows the human checks, which can start now. 10 comes any time after 8. 11 was added on 29 December 2026, after 10.
 
 ## Phase 0: agree the proposal (done, 27 December 2026)
 
@@ -164,6 +165,19 @@ Places joins Plan. Only published destinations appear, and drafts appear only in
 - Its drafts are re-checked, because their checks from December 2026 will have expired.
 
 **Done when** Hyderabad works with no change to the app's code. That is the test that the design works for any city.
+
+## Phase 11: always a plan (built, 29 December 2026; report in [reports/always-a-plan.md](reports/always-a-plan.md))
+
+Added after Phase 10, because the Plan screen had nothing to suggest until someone checked a place. Approved 29 December 2026; it changes the second half of decision D7.
+
+**Builds:**
+
+- For every starting point, way of travelling and longest trip under 3 hours, the darkest area within reach, worked out offline and kept away from land the map marks as restricted.
+- A darkness grid over the map area, so the app can judge any point, with the change since 2014 for each square.
+- The Plan screen always shows the best night for those areas, labelled as areas nobody has checked, after any checked places.
+- A spot the person chooses on the map or types in, kept on the device and labelled as not checked by Cosmos.
+
+**Done when** every starting point gets a plan in both cities with no checked place, no area or spot is ever presented as a checked place, and no unchecked named place appears.
 
 ## Later, not planned yet
 

@@ -64,7 +64,9 @@ export function invented(id: string, change: Partial<PublishedDestination> = {})
 	};
 }
 
-export const trip = (minutes: number, change: Partial<Trip> = {}): Trip => ({ minutes, km: minutes, cityKm: 10, warnings: [], closures: [], ...change });
+/** A trip with a route worked out, as a travel file holds it. */
+type Routed = Trip & { km: number; cityKm: number };
+export const trip = (minutes: number, change: Partial<Routed> = {}): Routed => ({ minutes, km: minutes, cityKm: 10, warnings: [], closures: [], ...change });
 
 /** The atlas's reading, in mcd per square metre of town light. */
 export const atlas = (brightness: number, change: DarknessAt['change'] = null): DarknessAt => ({

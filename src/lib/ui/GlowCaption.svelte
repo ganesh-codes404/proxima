@@ -16,7 +16,7 @@
 		(<a href="https://doi.org/10.1126/sciadv.1600377">Falchi and others</a>), <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.
 		Towns have grown since, so expect the sky to be brighter than this.
 	</p>
-	<p>A dark area is not a place to visit. Many are private land, forest or closed at night.</p>
+	<p>A dark area is not by itself a place to stop. Many are private land, forest or closed at night.</p>
 </div>
 
 <style>

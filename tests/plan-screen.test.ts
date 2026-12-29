@@ -243,7 +243,7 @@ describe('Check live traffic', () => {
 describe("the map's own layers", () => {
 	test('draw only from Cosmos\'s own lines and route, so they cannot add a border or a name', () => {
 		const layers = planLayers();
-		expect(new Set(layers.map((layer) => ('source' in layer ? layer.source : null)))).toEqual(new Set(['zones', 'zone-labels', 'route']));
+		expect(new Set(layers.map((layer) => ('source' in layer ? layer.source : null)))).toEqual(new Set(['zones', 'zone-labels', 'areas', 'route']));
 		for (const layer of layers) expect('source-layer' in layer).toBe(false);
 		const labels = layers.filter(({ type }) => type === 'symbol');
 		expect(labels.map((layer) => (layer.type === 'symbol' ? layer.layout?.['text-field'] : null))).toEqual([['get', 'label']]);

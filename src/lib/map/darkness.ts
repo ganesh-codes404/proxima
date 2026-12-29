@@ -1,5 +1,6 @@
 import type { RasterSourceSpecification } from 'maplibre-gl';
 import type { BoundingBox, SkyGlow } from '../core/contracts.ts';
+import type { GridLayout } from './grid.ts';
 
 /**
  * What the pipeline writes to src/content/regions/<id>/darkness.json: the 2015 atlas read at each destination,
@@ -10,6 +11,8 @@ export type RegionDarkness = {
 	naturalSky: number;
 	overlay: { file: string; dataYear: number; minZoom: number; maxZoom: number; bounds: BoundingBox };
 	change: { fromYear: number; toYear: number; worked: boolean; note: string };
+	/** The atlas over the whole map area, for a spot the person chooses (src/lib/map/grid.ts). */
+	grid?: GridLayout;
 	destinations: Record<string, DarknessAt>;
 };
 

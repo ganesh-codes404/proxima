@@ -1,14 +1,23 @@
 import type { PublishedDestination } from '../core/contracts.ts';
 import { problems } from '../destinations/repository.ts';
 import { PLAN_RULES } from './rules.ts';
-import type { Exclusion, PlanRequest, PlanWorld, Trip } from './types.ts';
+import type { Exclusion, PlanRequest, PlanWorld, Site, Trip } from './types.ts';
 import { whyNot } from './words.ts';
 
 // Step 3: published destinations with current checks and a trip within the limit (docs/PLANNING_ENGINE.md,
 // section 9, the rules that apply to a destination as a whole). Unpublished places are never named, not even
 // under "Why not…?".
 
-export type Candidate = { destination: PublishedDestination; trip: Trip; staying: boolean };
+export type Candidate = { site: Site; trip: Trip; staying: boolean };
+
+export const checkedSite = (destination: PublishedDestination): Site => ({
+	kind: 'checked',
+	id: destination.id,
+	name: destination.name,
+	at: destination.at,
+	destination,
+	open: null
+});
 
 export function findCandidates(request: PlanRequest, world: PlanWorld): { candidates: Candidate[]; excluded: Exclusion[] } {
 	const candidates: Candidate[] = [];
@@ -44,7 +53,7 @@ export function findCandidates(request: PlanRequest, world: PlanWorld): { candid
 			leaveOut(whyNot.needsStay);
 			continue;
 		}
-		candidates.push({ destination, trip, staying: stayNeeded || (request.overnight === 'yes' && stayConfirmed) });
+		candidates.push({ site: checkedSite(destination), trip, staying: stayNeeded || (request.overnight === 'yes' && stayConfirmed) });
 	}
 	return { candidates, excluded };
 }

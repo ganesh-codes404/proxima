@@ -4,6 +4,9 @@ Darkness is the 2015 World Atlas of Artificial Night Sky Brightness: modelled br
 caused by artificial light, in mcd/m². It is compared with the natural sky's 0.174 mcd/m². Words come from the
 atlas authors' own levels. Light measured from space is never turned into a darkness class: it only says
 whether an area may have brightened since the atlas (nightlights.py). See docs/CITY_INTELLIGENCE.md section 4.
+
+The step also writes the darkness grid: the atlas over the whole map area, and the change since 2014 for each
+CHANGE_CELL square, so the app can judge a spot the person chooses (Phase 11). The layout is in write_grid.
 """
 
 import json
@@ -13,6 +16,7 @@ import zipfile
 from datetime import date
 from pathlib import Path
 
+import numpy as np
 import rasterio
 from rasterio.windows import Window
 
@@ -51,6 +55,108 @@ def shade(times: float) -> float:
 
 def significant(value: float, digits: int = 4) -> float:
     return float(f"{value:.{digits}g}")
+
+
+# The darkness grid. src/lib/map/grid.ts reads it, and a test checks the two agree.
+
+GRID_FILE = "darkness-grid.bin"
+SIDE = 6  # atlas cells along a side of a change square: 0.05°, about 5.5 km. areas.py chooses from the same squares
+LOG_FROM, LOG_TO = -4.0, 3.0  # mcd/m², as powers of ten: brightness is kept from 0.0001 to 1000
+CODES = 65533  # brightness codes 1 to 65534, evenly spaced in log brightness. 0 means no value
+VERDICTS = ("may-have-brightened", "no-clear-rise", "unclear")  # codes 1 to 3. 0 means not worked out
+
+
+def encode_brightness(values: np.ndarray) -> np.ndarray:
+    """Atlas values as codes. A step is 0.025%, so a value comes back within 0.013% of the atlas's."""
+    codes = np.zeros(values.shape, dtype="<u2")
+    good = values >= 0  # the atlas marks cells with no value by a negative number
+    logs = np.log10(np.clip(values[good], 10 ** LOG_FROM, 10 ** LOG_TO))
+    codes[good] = 1 + np.rint((logs - LOG_FROM) / (LOG_TO - LOG_FROM) * (CODES - 1)).astype(np.int64)
+    return codes
+
+
+def decode_brightness(code: int) -> float | None:
+    return None if code == 0 else 10 ** (LOG_FROM + (code - 1) * (LOG_TO - LOG_FROM) / (CODES - 1))
+
+
+def grid_layout(atlas: "Atlas", box: dict) -> dict:
+    """The atlas's own cells covering the map box, whole change squares of them, from the cell holding its north-west corner.
+
+    The atlas's cell edges fall between round degrees, so the grid starts a little north and west of the box.
+    """
+    t = atlas.transform
+    row, column = atlas.cell(box["north"], box["west"])
+    last_row, last_column = atlas.cell(box["south"], box["east"])
+    whole = lambda count: -(-count // SIDE) * SIDE  # noqa: E731
+    return {"row": row, "column": column, "rows": whole(last_row - row + 1), "columns": whole(last_column - column + 1),
+            "north": t.f + row * t.e, "west": t.c + column * t.a, "cell": t.a}
+
+
+def atlas_window(atlas: "Atlas", layout: dict) -> np.ndarray:
+    return atlas.file.read(1, window=Window(layout["column"], layout["row"], layout["columns"], layout["rows"]))
+
+
+def change_squares(layout: dict) -> dict[str, tuple[float, float]]:
+    """The middle of every change square, keyed "grid <row> <column>" from the north-west."""
+    size = SIDE * layout["cell"]
+    return {f"grid {i} {j}": (round(layout["north"] - (i + 0.5) * size, 6), round(layout["west"] + (j + 0.5) * size, 6))
+            for i in range(layout["rows"] // SIDE) for j in range(layout["columns"] // SIDE)}
+
+
+def write_grid(atlas: "Atlas", layout: dict, change: dict[str, dict | None], path: Path) -> dict:
+    """The darkness grid, and its layout for darkness.json.
+
+    Four parts, one after another, each row by row from the north-west corner, little-endian: the brightness code
+    of every atlas cell (2 bytes), then for every change square the ratio × 100 (2 bytes, 0 when there is none), the
+    coverage × 1000 (2 bytes) and the verdict code (1 byte).
+    """
+    values = atlas_window(atlas, layout)
+    rows, columns = layout["rows"] // SIDE, layout["columns"] // SIDE
+    ratio = np.zeros((rows, columns), dtype="<u2")
+    coverage = np.zeros((rows, columns), dtype="<u2")
+    verdict = np.zeros((rows, columns), dtype="u1")
+    for key in change_squares(layout):
+        found = change.get(key)
+        if not found:
+            continue
+        _, i, j = key.split()
+        i, j = int(i), int(j)
+        ratio[i, j] = 0 if found["ratio"] is None else round(found["ratio"] * 100)
+        coverage[i, j] = round(found["coverage"] * 1000)
+        verdict[i, j] = 1 + VERDICTS.index(found["verdict"])
+    path.write_bytes(encode_brightness(values).tobytes() + ratio.tobytes() + coverage.tobytes() + verdict.tobytes())
+    return {
+        "file": path.name,
+        "west": layout["west"],
+        "north": layout["north"],
+        "cell": layout["cell"],
+        "columns": layout["columns"],
+        "rows": layout["rows"],
+        "brightness": {"logFrom": LOG_FROM, "logTo": LOG_TO, "codes": CODES,
+                       "note": "Code c from 1 is 10 to the power (logFrom + (c - 1) × (logTo - logFrom) / (codes - 1)) mcd/m². 0 is no value."},
+        "change": {"side": SIDE, "columns": columns, "rows": rows, "verdicts": list(VERDICTS), "worked": any(change.values()),
+                   "note": "The change since the atlas, worked out at the middle of each square as for a destination. Verdict 0 is not worked out."},
+    }
+
+
+def read_change(path: Path, grid: dict) -> dict[tuple[int, int], dict | None]:
+    """The change for every square of a darkness grid, as darkness.json gives it for a destination."""
+    data = path.read_bytes()
+    cells = grid["rows"] * grid["columns"]
+    squares = grid["change"]["rows"] * grid["change"]["columns"]
+    start = cells * 2
+    ratio = np.frombuffer(data, dtype="<u2", count=squares, offset=start)
+    coverage = np.frombuffer(data, dtype="<u2", count=squares, offset=start + squares * 2)
+    verdict = np.frombuffer(data, dtype="u1", count=squares, offset=start + squares * 4)
+    if len(data) != start + squares * 5:
+        raise ValueError(f"{path.name} is not the size its layout says")
+    found = {}
+    for index in range(squares):
+        i, j = divmod(index, grid["change"]["columns"])
+        found[(i, j)] = None if verdict[index] == 0 else {
+            "ratio": None if ratio[index] == 0 else ratio[index] / 100, "coverage": coverage[index] / 1000,
+            "verdict": VERDICTS[verdict[index] - 1]}
+    return found
 
 
 # The atlas file
@@ -121,9 +227,13 @@ class Atlas:
         self.file.close()
 
 
-def darkness_at(atlas: Atlas, lat: float, lon: float) -> dict:
-    brightness = atlas.at(lat, lon)
+def darkness_at_value(brightness: float) -> dict:
+    """An atlas value as the app's DarknessAt, without the change since 2014."""
     return {"brightness": significant(brightness), "timesNatural": significant(brightness / NATURAL_SKY, 3), "band": band(brightness)}
+
+
+def darkness_at(atlas: Atlas, lat: float, lon: float) -> dict:
+    return darkness_at_value(atlas.at(lat, lon))
 
 
 # The step
@@ -140,10 +250,18 @@ def make_darkness(region: Region, pbf: Path, ledger: Ledger) -> None:
         leads = lead_positions(region, pbf)
         destinations = published(region.id)  # only published destinations reach the app's data: decision D7
         places = {**leads, **destinations}
-        darkness, change, change_note = darkness_of(atlas, region, places, ledger)
+        layout = grid_layout(atlas, box)
+        squares = change_squares(layout)
+        darkness = {key: darkness_at(atlas, *at) for key, at in places.items()}
+        change, change_note = nightlights.change_for(region, {**places, **squares}, ledger)
+        for key in darkness:
+            darkness[key]["change"] = change.get(key)
 
         pmtiles = region.content / "darkness.pmtiles"
         overlay.build(atlas, box, region, pmtiles, ledger)
+        grid_path = region.content / GRID_FILE
+        grid = write_grid(atlas, layout, {key: change.get(key) for key in squares}, grid_path)
+        ledger.output(grid_path)
     finally:
         atlas.close()
 
@@ -152,6 +270,8 @@ def make_darkness(region: Region, pbf: Path, ledger: Ledger) -> None:
         "darkness": f"The atlas value in the cell each place falls in: artificial sky brightness overhead, in mcd/m², compared with a natural sky of {NATURAL_SKY}. "
                     "band is the atlas authors' level, 1 to 5 (src/lib/map/glow.ts).",
         "change": change_method(region),
+        "grid": f"The atlas cells over the whole map area, and the change since {region.change.from_year} at the middle of each square of "
+                f"{SIDE} by {SIDE} of them, for a spot the person chooses.",
     }
     app = {
         **ledger.header(*layers),
@@ -160,6 +280,7 @@ def make_darkness(region: Region, pbf: Path, ledger: Ledger) -> None:
         "method": method,
         "change": {"fromYear": region.change.from_year, "toYear": region.change.to_year, "worked": bool(change), "note": change_note},
         "overlay": {"file": pmtiles.name, "dataYear": ATLAS_YEAR, "minZoom": region.zooms[0], "maxZoom": region.zooms[1], "bounds": box},
+        "grid": grid,
         "destinations": {key: darkness[key] for key in destinations},
     }
     write_json(region.content / "darkness.json", app)

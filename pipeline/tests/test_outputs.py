@@ -63,13 +63,17 @@ class Outputs:
         return self.region.research / "leads.json"
 
     @property
+    def areas(self) -> Path:
+        return self.content / "areas.json"
+
+    @property
     def made(self) -> list[Path]:
-        optional = [self.content / "closures.json", *self.darkness, *self.horizon, self.screened]
+        optional = [self.content / "closures.json", *self.darkness, *self.horizon, self.screened, self.areas]
         return [self.content / "region.json", *self.travel, self.leads_file, *[p for p in optional if p.exists()]]
 
     @property
     def binary(self) -> list[Path]:
-        return [p for p in [self.content / "darkness.pmtiles", self.region.research / "horizon-leads.svg"] if p.exists()]
+        return [p for p in [self.content / "darkness.pmtiles", self.content / "darkness-grid.bin", self.region.research / "horizon-leads.svg"] if p.exists()]
 
     @property
     def trips(self) -> Path:
@@ -326,3 +330,78 @@ class TestLeadsAndCandidates:
     def test_each_record_appears_once(self, out):
         members = [record for c in self.DATA["candidates"] for record in c["members"]]
         assert len(members) == len(set(members))
+
+
+class TestAreas:
+    """The darkest areas from each starting point (Phase 11): reachable in time, never inside restricted land."""
+
+    @pytest.fixture(autouse=True)
+    def ran(self, out):
+        if not out.areas.exists():
+            pytest.skip(f"The areas step has not run for {out.region.id}")
+
+    def test_every_starting_point_has_one_area_for_each_limit_and_way_of_travelling(self, out):
+        areas = json.loads(out.areas.read_text())
+        for path in out.travel:
+            data = json.loads(path.read_text())
+            assert sorted(data["areas"]) == sorted(data["reach"]), path.name
+            for origin, modes in data["areas"].items():
+                assert sorted(modes) == sorted(out.region.modes), f"{origin}"
+                for mode, trips in modes.items():
+                    limits = sorted(limit for trip in trips for limit in trip["within"])
+                    assert limits == areas["limits"], f"{origin} {mode}: each limit has exactly one area"
+                    assert len({trip["area"] for trip in trips}) == len(trips), f"{origin} {mode}: an area appears once"
+
+    def test_each_trip_fits_every_limit_it_is_the_darkest_for_and_needs_no_stay(self, out):
+        for path in out.travel:
+            for origin, modes in json.loads(path.read_text())["areas"].items():
+                for mode, trips in modes.items():
+                    for trip in trips:
+                        assert trip["minutes"] <= min(trip["within"]) and trip["minutes"] < 180, f"{origin} {mode} {trip['area']}"
+                        assert 0 <= trip["cityKm"] <= trip["km"] and trip["route"]
+
+    def test_a_longer_limit_never_gives_a_much_brighter_area(self, out):
+        """The darkest within a longer trip is at least as dark, give or take the 10% allowed for sharing areas."""
+        areas = json.loads(out.areas.read_text())["areas"]
+        for path in out.travel:
+            for origin, modes in json.loads(path.read_text())["areas"].items():
+                for mode, trips in modes.items():
+                    by_limit = {limit: areas[trip["area"]]["darkness"]["brightness"] for trip in trips for limit in trip["within"]}
+                    limits = sorted(by_limit)
+                    for shorter, longer in zip(limits, limits[1:]):
+                        assert by_limit[longer] <= by_limit[shorter] * 1.1 * 1.001, f"{origin} {mode}: {longer} min"
+
+    def test_areas_are_whole_squares_in_the_map_area_with_a_road_and_a_name(self, out):
+        box = out.data["mapBox"]
+        for key, area in json.loads(out.areas.read_text())["areas"].items():
+            b, at, road = area["box"], area["at"], area["road"]
+            assert b["west"] < at["lon"] < b["east"] and b["south"] < at["lat"] < b["north"], key
+            assert box["west"] - 0.06 < at["lon"] < box["east"] + 0.06 and box["south"] - 0.06 < at["lat"] < box["north"] + 0.06, key
+            assert km_between((at["lat"], at["lon"]), (road["lat"], road["lon"])) <= 2.0, key
+            assert area["near"]["name"].strip() and area["near"]["km"] >= 0, key
+            assert 1 <= area["darkness"]["band"] <= 5 and area["darkness"]["timesNatural"] > 0, key
+
+    def test_restricted_land_named_beside_an_area_is_never_closer_than_the_screen_allows(self, out):
+        for key, area in json.loads(out.areas.read_text())["areas"].items():
+            for caution in area["cautions"]:
+                assert caution["km"] > out.region.screen.near_km and caution["kind"], key
+
+    def test_the_method_states_the_margin_round_restricted_land_and_the_sharing_rule(self, out):
+        method = json.loads(out.areas.read_text())["method"]["areas"]
+        assert f"within {out.region.screen.near_km:g} km of its edge" in method
+        assert "at most 10% brighter" in method
+
+    def test_the_review_sheet_lists_every_area(self, out):
+        sheet = (REPO / "docs" / "reviews" / f"{out.region.id}-areas.md").read_text()
+        areas = json.loads(out.areas.read_text())["areas"]
+        assert sheet.count("](https://www.openstreetmap.org/?mlat=") == len(areas)
+
+    def test_the_darkness_grid_is_the_size_its_layout_says(self, out):
+        grid = json.loads((out.content / "darkness.json").read_text())["grid"]
+        squares = grid["change"]["rows"] * grid["change"]["columns"]
+        assert (out.content / grid["file"]).stat().st_size == grid["rows"] * grid["columns"] * 2 + squares * 5
+        assert grid["rows"] == grid["change"]["rows"] * grid["change"]["side"]
+        box = out.data["mapBox"]
+        cell = grid["cell"]
+        assert box["north"] <= grid["north"] < box["north"] + cell and box["west"] - cell < grid["west"] <= box["west"]
+        assert grid["north"] - grid["rows"] * cell <= box["south"] and grid["west"] + grid["columns"] * cell >= box["east"]

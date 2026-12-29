@@ -216,7 +216,7 @@ As built in Phase 5 ([report](reports/bengaluru-leads.md)):
 
 ### Rules
 
-- A dark area is not a destination.
+- A dark area is not a destination. Since Phase 11 (approved 29 December 2026), the Plan screen suggests the darkest areas within reach, always as areas nobody has checked and never as places to stop ([decisions.md](decisions.md)).
 - Unknown access means the place is never recommended.
 - A reported problem hides the place at once, then someone investigates (as today).
 

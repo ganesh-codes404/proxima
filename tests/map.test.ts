@@ -80,10 +80,10 @@ describe('darkness overlay', () => {
 		expect(darkness.overlay.dataYear).toBe(GLOW_YEAR);
 	});
 
-	test('the caption shows the data year and says a dark area is not a place to visit', () => {
+	test('the caption shows the data year and says a dark area is not by itself a place to stop', () => {
 		const { body } = render(GlowCaption, { props: { dataYear: darkness.overlay.dataYear } });
 		expect(body).toContain('data year 2015');
-		expect(body).toContain('A dark area is not a place to visit');
+		expect(body).toContain('A dark area is not by itself a place to stop');
 	});
 
 	test('holds darkness only for destinations Cosmos knows, never for leads', () => {
