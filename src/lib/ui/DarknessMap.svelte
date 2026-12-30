@@ -57,7 +57,7 @@
 	});
 </script>
 
-<div class="map" role="region" aria-label="Map of town light around {name}">
+<div class="map stays-dark" role="region" aria-label="Map of town light around {name}">
 	<div class="box" bind:this={box}></div>
 	{#if phase !== 'ready'}
 		<p role="status">{phase === 'loading' ? 'Opening the map…' : 'The map did not open.'}</p>

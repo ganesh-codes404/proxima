@@ -55,11 +55,11 @@
 	}
 	.maybe {
 		fill: none;
-		stroke: rgb(244 245 255 / 0.7);
+		stroke: color-mix(in srgb, var(--text) 70%, transparent);
 	}
 	.none {
 		fill: none;
-		stroke: rgb(137 145 168 / 0.4);
+		stroke: color-mix(in srgb, var(--quiet) 40%, transparent);
 	}
 	p {
 		color: var(--quiet);

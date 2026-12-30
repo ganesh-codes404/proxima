@@ -503,7 +503,7 @@
 
 <svelte:window onkeydown={(event) => full && event.key === 'Escape' && shrink()} />
 
-<section class={['sky', { full, small: !children }]} bind:this={panel} bind:clientWidth={width} bind:clientHeight={height} aria-label="The sky">
+<section class={['sky', 'stays-dark', { full, small: !children }]} bind:this={panel} bind:clientWidth={width} bind:clientHeight={height} aria-label="The sky">
 	<canvas bind:this={canvas} aria-hidden="true" class={{ ready: drawing && time }}></canvas>
 	<svg {width} {height} viewBox="0 0 {width} {height}" role="img" aria-label={description} class={{ ready: drawing !== undefined && time }} {@attach dragToTurn}>
 		<defs>

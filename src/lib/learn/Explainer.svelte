@@ -27,7 +27,7 @@
 <main class="page">
 	<h1>{topic.question}</h1>
 	<p class="answer">{topic.answer}</p>
-	<figure>{@render figure()}</figure>
+	<figure class="stays-dark">{@render figure()}</figure>
 	<div class="text">{@render children()}</div>
 	<section>
 		<h2>{nextTitle}</h2>
@@ -47,6 +47,13 @@
 	}
 	figure {
 		margin: 1.75rem 0;
+	}
+	/* The drawings are of the night: on a light page they sit on a piece of it. */
+	:global([data-theme='light']) figure {
+		padding: var(--space-4);
+		border-radius: var(--radius-l);
+		background: var(--ground);
+		color: var(--text);
 	}
 	figure :global(.caption) {
 		margin-top: 0.75rem;

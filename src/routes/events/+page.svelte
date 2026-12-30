@@ -194,8 +194,8 @@
 		white-space: nowrap;
 	}
 	.worth-it .rating {
-		border-color: rgb(85 214 210 / 0.55);
-		background: rgb(85 214 210 / 0.12);
+		border-color: color-mix(in srgb, var(--cyan) 55%, transparent);
+		background: color-mix(in srgb, var(--cyan) 12%, transparent);
 		color: var(--cyan);
 	}
 	.year {

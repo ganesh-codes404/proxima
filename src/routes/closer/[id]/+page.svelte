@@ -25,7 +25,7 @@
 	<meta name="description" content="{title}, up close: what it really looks like, and how to find it from your Indian town." />
 </svelte:head>
 
-<div class="space">
+<div class="space stays-dark">
 	{#if world}
 		{#key world.id}<WorldView {world} {seen} />{/key}
 	{:else}

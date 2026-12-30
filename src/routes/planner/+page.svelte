@@ -451,7 +451,7 @@
 		padding: var(--space-5);
 		border: 1.5px dashed var(--sodium);
 		border-radius: var(--radius-l);
-		background: rgb(229 179 107 / 0.06);
+		background: color-mix(in srgb, var(--sodium) 6%, transparent);
 	}
 	.asterisk .mark {
 		color: var(--sodium);

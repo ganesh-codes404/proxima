@@ -364,7 +364,7 @@
 					</ol>
 				{/if}
 				{#if galaxyNight}
-					<a class="galaxy" href="/learn/milky-way">
+					<a class="galaxy stays-dark" href="/learn/milky-way">
 						<img src={band} alt="" loading="lazy" />
 						<span class="display">The heart of the galaxy rises {dayOnly(galaxyNight)}</span>
 						<span class="quiet">See the Milky Way as it will look that night</span>
@@ -579,12 +579,12 @@
 		place-items: center;
 		height: 10rem;
 		margin: 0 -1rem 0.75rem;
-		background: radial-gradient(circle at 50% 55%, rgb(139 157 255 / 0.13), transparent 62%);
+		background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 62%);
 	}
 	.picture svg {
 		width: 6rem;
 		fill: none;
-		stroke: rgb(244 245 255 / 0.35);
+		stroke: color-mix(in srgb, var(--text) 35%, transparent);
 		stroke-width: 0.8;
 	}
 	.picture circle {
@@ -653,7 +653,7 @@
 		font: 700 var(--type-title-2) / 1.1 var(--display);
 	}
 	.events .worth-it .date {
-		border-color: rgb(85 214 210 / 0.5);
+		border-color: color-mix(in srgb, var(--cyan) 50%, transparent);
 	}
 	.events .what {
 		display: grid;
@@ -673,6 +673,8 @@
 		margin: 0 -1.25rem var(--space-4);
 		padding: 1.25rem;
 		overflow: hidden;
+		isolation: isolate;
+		background: var(--ground); /* the night's own dark, under the picture on a light page too */
 		color: var(--text);
 		text-decoration: none;
 		text-shadow: 0 0 16px #000;

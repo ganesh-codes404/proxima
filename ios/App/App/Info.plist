@@ -37,8 +37,6 @@
 	<array>
 		<string>UIInterfaceOrientationPortrait</string>
 	</array>
-	<key>UIUserInterfaceStyle</key>
-	<string>Dark</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Cosmos uses your location once, on this phone, to pick your nearest town. It is not kept or sent.</string>
 	<key>NSMotionUsageDescription</key>

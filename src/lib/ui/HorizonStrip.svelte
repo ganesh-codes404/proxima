@@ -25,7 +25,7 @@
 	];
 </script>
 
-<figure class="horizon">
+<figure class="horizon stays-dark">
 	<svg viewBox="0 0 {WIDTH} {HEIGHT}" preserveAspectRatio="none" role="img" aria-label="The land around the spot, highest {horizon.highest.degrees.toFixed(1)} degrees">
 		<line x1="0" x2={WIDTH} y1={y(0)} y2={y(0)} class="level" />
 		{#each marks as mark (mark.label)}

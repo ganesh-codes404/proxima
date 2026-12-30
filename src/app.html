@@ -3,7 +3,17 @@
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-		<meta name="color-scheme" content="dark" />
+		<meta name="color-scheme" content="dark light" />
+		<script>
+			// The chosen look before anything is drawn, as src/lib/theme.ts chooses it. Kept on this device only.
+			try {
+				var chosen = localStorage.getItem('cosmos:appearance');
+				document.documentElement.dataset.theme =
+					chosen === 'light' || chosen === 'dark' ? chosen : matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+			} catch (error) {
+				document.documentElement.dataset.theme = 'dark';
+			}
+		</script>
 		<link rel="icon" type="image/png" href="%sveltekit.assets%/icon.png" />
 		<link rel="apple-touch-icon" href="%sveltekit.assets%/icon.png" />
 		%sveltekit.head%

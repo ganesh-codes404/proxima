@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
+	import { afterNavigate } from '$app/navigation';
 	import { isApp, tap } from '#lib/app.ts';
+	import { syncStatusBar, watchAppearance } from '#lib/theme.ts';
 	import { rememberedCity } from '#lib/towns.ts';
 	import { place } from '#lib/ui/place.svelte.ts';
 	import { screenAt, screens } from '#lib/ui/screens.ts';
@@ -20,7 +22,11 @@
 		scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 	}
 
+	// After a new page is drawn, the status bar reads against what now lies under it.
+	afterNavigate(() => requestAnimationFrame(syncStatusBar));
+
 	onMount(() => {
+		const stopWatching = watchAppearance();
 		// iOS can reload an app left in the background. The app's files always start from the first screen, so go there.
 		if (isApp && location.pathname !== '/') location.replace('/');
 		place.city = rememberedCity() ?? place.city;
@@ -31,6 +37,7 @@
 		const everyMinute = setInterval(tick, 60_000);
 		document.addEventListener('visibilitychange', tick);
 		return () => {
+			stopWatching();
 			clearInterval(everyMinute);
 			document.removeEventListener('visibilitychange', tick);
 		};
@@ -79,7 +86,7 @@
 		inset: var(--inset) auto var(--inset) var(--inset);
 		width: calc((100% - 2 * var(--inset)) / var(--count));
 		border-radius: calc(var(--radius-l) - var(--inset));
-		background: linear-gradient(180deg, rgb(139 157 255 / 0.24), rgb(139 157 255 / 0.1));
+		background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 24%, transparent), color-mix(in srgb, var(--accent) 10%, transparent));
 		box-shadow: inset 0 1px 0 rgb(244 245 255 / 0.1);
 		translate: calc(var(--at) * 100%) 0;
 		transition:

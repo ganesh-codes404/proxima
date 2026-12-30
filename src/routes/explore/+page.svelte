@@ -10,7 +10,7 @@
 	<meta name="description" content="Five short answers for anyone who looks up and wonders. No astronomy knowledge needed." />
 </svelte:head>
 
-<div class="sky">
+<div class="sky stays-dark">
 	<img src={heart} alt="" />
 	<Header />
 	<div class="lead-in">
@@ -38,6 +38,8 @@
 		justify-content: space-between;
 		height: min(72svh, 44rem);
 		overflow: hidden;
+		isolation: isolate;
+		background: var(--ground); /* the night's own dark, under the picture on a light page too */
 	}
 	img {
 		position: absolute;

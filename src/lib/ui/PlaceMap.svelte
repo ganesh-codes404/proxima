@@ -85,7 +85,7 @@
 	});
 </script>
 
-<div class="map" role="region" aria-label="Map of places">
+<div class="map stays-dark" role="region" aria-label="Map of places">
 	<div class="box" bind:this={box}></div>
 	{#if phase !== 'ready'}
 		<p role="status">{phase === 'loading' ? 'Opening the map…' : 'The map did not open. The list has every place.'}</p>

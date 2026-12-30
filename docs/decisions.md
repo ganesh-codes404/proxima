@@ -2,6 +2,10 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, a light look
+
+**Cosmos now has a light look as well as the dark one** (the owner's request of 30 December 2026: "add a dark and light mode"). Until a person chooses, Cosmos follows the device's own setting. The menu recommends dark outside at night, because a bright screen undoes the eyes' adjustment to the dark. Light is for planning by day. Pictures of the night stay dark in either look: a white sky would be wrong. The iPhone app no longer forces the dark appearance, so "Same as this phone" works, and it adds one small dependency, Capacitor's own status-bar plugin (MIT), to keep the clock readable over light pages and over the sky. How it is built is in [DESIGN.md](DESIGN.md).
+
 ## December 2026, darkness as a range of two models
 
 **Town light is now a range between two models** (the owner's decision of 30 December 2026: "yes, build the range into the Planner"). One end is the 2025 sky glow. The other is Hotham's rule (Hotham 2026, CC BY 4.0), run by Cosmos on the same NASA Black Marble 2025 light over land, on the atlas's own cells ([skyglow.py](../pipeline/cosmos_pipeline/skyglow.py)). His rule spreads each patch of ground's light by (d² + 1 km²)^-1.15 out to 250 km, with one scale fitted to 5,775 Globe at Night sky-meter readings. Only his published rule and constants are used, not his map, whose 5 arc-minute cells are too coarse to choose a hill by. Against Globe at Night in the six states neither model ranks places better than the other (see the entry below), and his is about 3 times brighter on land, so neither can be called right.

@@ -20,6 +20,20 @@ Cosmos should feel like a planetarium crossed with an aerospace control room: de
 
 The sky's own colours (stars, twilight, the Milky Way, the Moon) and the Learn diagrams are drawings, not interface, and keep their own colours. Nothing glows.
 
+### Light
+
+Dark is the default and the night's own look. A light look is there for reading by day, chosen from the round button at the top right of every screen: Dark, Light, or Same as this phone (the default, which follows the device as it changes). The choice stays on the device under `cosmos:appearance`, and a few lines at the top of [src/app.html](../src/app.html) apply it before the page is drawn, so a light page never flashes dark.
+
+| Token | Light value |
+| --- | --- |
+| `--ground`, `--raised`, `--elevated` | #f3f5fa, #ffffff, #e9ecf5 |
+| `--line`, `--line-soft` | #d2d7e5, #e2e6ef |
+| `--text`, `--quiet` | #0c0f1e, #4f566e |
+| `--accent` | #3c4ed4, with white text on it |
+| `--cyan`, `--highlight`, `--sodium` | #08746f, #7a3cb0, #8f5300: the same teal, lilac and amber, deepened until each reads at 4.5:1 or more on white |
+
+Anything that pictures the night keeps the dark colours in either look, by carrying the class `stays-dark`: the sky panel, the Explore and Home Milky Way pictures, the close-up pages, the maps, the horizon strip, the timeline's bars, and the Learn drawings (on a light page they sit on a dark card). Inside it the tokens take their dark values again. [tests/theme.test.ts](../tests/theme.test.ts) checks that both looks keep every text colour readable and that the early script agrees with the app. In the phone app, the clock and battery at the top follow what lies under them: light over a picture of the sky or a dark page, dark over a light page.
+
 Links inside sentences keep an underline, because indigo is only 2.3:1 against white text and colour alone would not tell them apart.
 
 ## Type

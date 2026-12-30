@@ -62,19 +62,19 @@
 	<div class="lanes">
 		<div class="lane">
 			<span class="label">Sky</span>
-			<div class="track">
+			<div class="track stays-dark">
 				{#each sky as part (part.kind + part.left)}<i class="sky {part.kind}" style:left="{part.left}%" style:width="{part.width}%"></i>{/each}
 			</div>
 		</div>
 		<div class="lane">
 			<span class="label">Moon</span>
-			<div class="track">
+			<div class="track stays-dark">
 				{#each moon as run (run.left)}<i class="moon" style:left="{run.left}%" style:width="{run.width}%" style:opacity={0.3 + 0.7 * run.first.moon.lit}></i>{/each}
 			</div>
 		</div>
 		<div class="lane">
 			<span class="label">Cloud</span>
-			<div class="track">
+			<div class="track stays-dark">
 				{#if cloud.length}
 					{#each cloud as s (s.time.getTime())}<i class="cloud" style:left="{x(s.time)}%" style:width="{x(new Date(s.time.getTime() + STEP)) - x(s.time) + 0.2}%" style:opacity={(s.cloudPct ?? 0) / 100}></i>{/each}
 				{:else}
@@ -84,7 +84,7 @@
 		</div>
 		<div class="lane">
 			<span class="label">Milky Way</span>
-			<div class="track">
+			<div class="track stays-dark">
 				{#each core as run (run.left)}<i class="core" style:left="{run.left}%" style:width="{run.width}%"></i>{:else}<span class="none"><span>Its bright centre is not up</span></span>{/each}
 			</div>
 		</div>
@@ -100,9 +100,9 @@
 	<figcaption class="key">
 		<span><i class="sky night"></i>Fully dark</span>
 		<span><i class="sky nautical"></i>Twilight</span>
-		<span><i class="moon"></i>Moon up, brighter when fuller</span>
-		<span><i class="cloud" style:opacity="0.7"></i>Cloud forecast, darker when thicker</span>
-		<span><i class="core"></i>Milky Way’s centre clear of the land</span>
+		<span><i class="stays-dark"><i class="moon"></i></i>Moon up, brighter when fuller</span>
+		<span><i class="stays-dark"><i class="cloud" style:opacity="0.7"></i></i>Cloud forecast, more solid when thicker</span>
+		<span><i class="stays-dark"><i class="core"></i></i>Milky Way’s centre clear of the land</span>
 	</figcaption>
 </figure>
 
@@ -188,7 +188,7 @@
 		background: var(--quiet);
 	}
 	.core {
-		background: linear-gradient(90deg, rgb(231 199 255 / 0.55), var(--highlight), rgb(231 199 255 / 0.55));
+		background: linear-gradient(90deg, color-mix(in srgb, var(--highlight) 55%, transparent), var(--highlight), color-mix(in srgb, var(--highlight) 55%, transparent));
 		border-radius: 3px;
 	}
 	.best {
@@ -243,6 +243,15 @@
 		width: 0.9rem;
 		height: 0.6rem;
 		border-radius: 2px;
+	}
+	/* The bars are drawn on a strip of night in either look, and so are their keys. */
+	.key .stays-dark {
+		display: inline-grid;
+		padding: 2px;
+		width: auto;
+		height: auto;
+		border-radius: 3px;
+		background: var(--raised);
 	}
 	.moments {
 		display: grid;
