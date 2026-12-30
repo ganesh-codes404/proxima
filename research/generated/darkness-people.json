@@ -1,0 +1,224 @@
+{
+ "about": "Made by research/darkness-people/fit.mjs from Globe at Night (CC BY 4.0) in the six states. No positions. docs/reports/darkness-people.md explains it.",
+ "sightings": 1494,
+ "darkMoonless": 1350,
+ "chartPlaces": 231,
+ "meterReadings": 17,
+ "PEOPLE_SHARE": 0.004826,
+ "SCALE": 71420000,
+ "scaleRangeMagnitudes": [
+  -2,
+  0.75
+ ],
+ "medianTypicalHaze": 0.4,
+ "results": {
+  "all years": {
+   "places": 71,
+   "models": {
+    "people2026": {
+     "rankAgreement": 0.16,
+     "range": [
+      -0.08,
+      0.35
+     ],
+     "gainOver2025Glow": 0.08,
+     "gainRange": [
+      -0.04,
+      0.2
+     ]
+    },
+    "lightOnly": {
+     "rankAgreement": 0.13,
+     "range": [
+      -0.11,
+      0.33
+     ],
+     "gainOver2025Glow": 0.05,
+     "gainRange": [
+      -0.06,
+      0.15
+     ]
+    },
+    "glow2025": {
+     "rankAgreement": 0.08,
+     "range": [
+      -0.14,
+      0.29
+     ],
+     "gainOver2025Glow": null,
+     "gainRange": null
+    },
+    "hotham2025": {
+     "rankAgreement": 0.11,
+     "range": [
+      -0.12,
+      0.32
+     ],
+     "gainOver2025Glow": 0.03,
+     "gainRange": [
+      -0.07,
+      0.13
+     ]
+    },
+    "atlas2015": {
+     "rankAgreement": 0.05,
+     "range": [
+      -0.18,
+      0.26
+     ],
+     "gainOver2025Glow": -0.03,
+     "gainRange": [
+      -0.16,
+      0.08
+     ]
+    }
+   }
+  },
+  "2006 to 2016": {
+   "places": 44,
+   "models": {
+    "people2026": {
+     "rankAgreement": 0.31,
+     "range": [
+      0.06,
+      0.56
+     ],
+     "gainOver2025Glow": 0.12,
+     "gainRange": [
+      -0.05,
+      0.31
+     ]
+    },
+    "lightOnly": {
+     "rankAgreement": 0.25,
+     "range": [
+      -0.01,
+      0.52
+     ],
+     "gainOver2025Glow": 0.06,
+     "gainRange": [
+      -0.08,
+      0.22
+     ]
+    },
+    "glow2025": {
+     "rankAgreement": 0.19,
+     "range": [
+      -0.1,
+      0.45
+     ],
+     "gainOver2025Glow": null,
+     "gainRange": null
+    },
+    "hotham2025": {
+     "rankAgreement": 0.22,
+     "range": [
+      -0.04,
+      0.48
+     ],
+     "gainOver2025Glow": 0.03,
+     "gainRange": [
+      -0.11,
+      0.18
+     ]
+    },
+    "atlas2015": {
+     "rankAgreement": 0.21,
+     "range": [
+      -0.08,
+      0.49
+     ],
+     "gainOver2025Glow": 0.03,
+     "gainRange": [
+      -0.14,
+      0.19
+     ]
+    }
+   }
+  },
+  "2019 to 2025": {
+   "places": 23,
+   "models": {
+    "people2026": {
+     "rankAgreement": -0.12,
+     "range": [
+      -0.53,
+      0.41
+     ],
+     "gainOver2025Glow": 0.16,
+     "gainRange": [
+      -0.04,
+      0.41
+     ]
+    },
+    "lightOnly": {
+     "rankAgreement": -0.18,
+     "range": [
+      -0.6,
+      0.36
+     ],
+     "gainOver2025Glow": 0.1,
+     "gainRange": [
+      -0.05,
+      0.26
+     ]
+    },
+    "glow2025": {
+     "rankAgreement": -0.28,
+     "range": [
+      -0.7,
+      0.23
+     ],
+     "gainOver2025Glow": null,
+     "gainRange": null
+    },
+    "hotham2025": {
+     "rankAgreement": -0.18,
+     "range": [
+      -0.61,
+      0.33
+     ],
+     "gainOver2025Glow": 0.1,
+     "gainRange": [
+      -0.05,
+      0.3
+     ]
+    },
+    "atlas2015": {
+     "rankAgreement": -0.3,
+     "range": [
+      -0.73,
+      0.25
+     ],
+     "gainOver2025Glow": -0.02,
+     "gainRange": [
+      -0.26,
+      0.19
+     ]
+    }
+   }
+  }
+ },
+ "meterCheck": {
+  "people2026": {
+   "medianMeterMinusModel": 0,
+   "spread": 0.87
+  },
+  "lightOnly": {
+   "medianMeterMinusModel": 0,
+   "spread": 0.92
+  },
+  "glow2025": {
+   "medianMeterMinusModel": -0.21,
+   "spread": 0.68
+  },
+  "hotham2025": {
+   "medianMeterMinusModel": 0.63,
+   "spread": 0.95
+  },
+  "atlas2015": {
+   "medianMeterMinusModel": -0.24,
+   "spread": 0.78
+  }
+ }
+}

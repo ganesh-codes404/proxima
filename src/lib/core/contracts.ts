@@ -44,10 +44,14 @@ export interface SkyEngine {
 
 export type HourWeather = {
 	time: string;
+	/** Cloud, percent: the mean of the forecast models that cover the hour (the weather service asks four, named in CLOUD_MODELS). */
 	cloudPct: number;
 	rainChancePct: number;
 	haze: number | null; // aerosol optical depth
 	pm25: number | null;
+	/** How many models the cloud is the mean of, and how far apart they are (highest minus lowest), when more than one. */
+	cloudModels?: number;
+	cloudSpreadPct?: number;
 };
 export interface WeatherProvider {
 	forecast(at: RoundedPoint): Promise<Result<HourWeather[]>>;

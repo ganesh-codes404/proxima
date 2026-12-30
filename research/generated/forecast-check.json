@@ -1,0 +1,639 @@
+{
+ "about": "Made by research/forecast-check/verify.py. docs/reports/forecast-confidence.md explains it.",
+ "year": 2025,
+ "squares": 51,
+ "squaresWithTruth": 51,
+ "windows": {
+  "evening": [
+   15,
+   16,
+   17,
+   18
+  ],
+  "dawn": [
+   21,
+   22,
+   23
+  ]
+ },
+ "clearMeans": "30% of cloud or less over the window",
+ "truth": "NASA POWER hourly cloud amount (CERES SYN1deg) over the one-degree square",
+ "baseline": "the clear share for the date, 2017 to 2024, 31-day window",
+ "usualOddsAlone": {
+  "right": 0.812,
+  "saidClearWasClear": 0.75,
+  "nights": 37230
+ },
+ "models": {
+  "best_match": {
+   "0": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1002,
+    "skill": 0.232,
+    "said_clear_was_clear": 0.804,
+    "said_cloudy_was_cloudy": 0.853,
+    "right": 0.836,
+    "coef": [
+     1.551,
+     -3.289,
+     0.809
+    ]
+   },
+   "1": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1023,
+    "skill": 0.216,
+    "said_clear_was_clear": 0.844,
+    "said_cloudy_was_cloudy": 0.79,
+    "right": 0.805,
+    "coef": [
+     1.831,
+     -3.303,
+     0.793
+    ]
+   },
+   "2": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1049,
+    "skill": 0.196,
+    "said_clear_was_clear": 0.834,
+    "said_cloudy_was_cloudy": 0.794,
+    "right": 0.805,
+    "coef": [
+     1.674,
+     -3.088,
+     0.787
+    ]
+   },
+   "3": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1072,
+    "skill": 0.178,
+    "said_clear_was_clear": 0.822,
+    "said_cloudy_was_cloudy": 0.794,
+    "right": 0.802,
+    "coef": [
+     1.578,
+     -2.919,
+     0.804
+    ]
+   },
+   "4": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1084,
+    "skill": 0.169,
+    "said_clear_was_clear": 0.813,
+    "said_cloudy_was_cloudy": 0.789,
+    "right": 0.796,
+    "coef": [
+     1.52,
+     -2.833,
+     0.832
+    ]
+   },
+   "5": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1115,
+    "skill": 0.145,
+    "said_clear_was_clear": 0.798,
+    "said_cloudy_was_cloudy": 0.782,
+    "right": 0.786,
+    "coef": [
+     1.387,
+     -2.542,
+     0.867
+    ]
+   },
+   "6": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1135,
+    "skill": 0.129,
+    "said_clear_was_clear": 0.785,
+    "said_cloudy_was_cloudy": 0.78,
+    "right": 0.781,
+    "coef": [
+     1.276,
+     -2.346,
+     0.881
+    ]
+   },
+   "7": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1209,
+    "skill": 0.073,
+    "said_clear_was_clear": 0.749,
+    "said_cloudy_was_cloudy": 0.767,
+    "right": 0.762,
+    "coef": [
+     0.963,
+     -1.639,
+     0.983
+    ]
+   }
+  },
+  "ecmwf_ifs025": {
+   "0": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1073,
+    "skill": 0.177,
+    "said_clear_was_clear": 0.69,
+    "said_cloudy_was_cloudy": 0.904,
+    "right": 0.8,
+    "coef": [
+     1.108,
+     -3.811,
+     0.853
+    ]
+   },
+   "1": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1122,
+    "skill": 0.14,
+    "said_clear_was_clear": 0.686,
+    "said_cloudy_was_cloudy": 0.897,
+    "right": 0.795,
+    "coef": [
+     0.946,
+     -3.19,
+     0.841
+    ]
+   },
+   "2": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1121,
+    "skill": 0.141,
+    "said_clear_was_clear": 0.685,
+    "said_cloudy_was_cloudy": 0.9,
+    "right": 0.796,
+    "coef": [
+     0.928,
+     -3.181,
+     0.828
+    ]
+   },
+   "3": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1134,
+    "skill": 0.131,
+    "said_clear_was_clear": 0.684,
+    "said_cloudy_was_cloudy": 0.896,
+    "right": 0.794,
+    "coef": [
+     0.887,
+     -2.951,
+     0.841
+    ]
+   },
+   "4": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1141,
+    "skill": 0.125,
+    "said_clear_was_clear": 0.679,
+    "said_cloudy_was_cloudy": 0.896,
+    "right": 0.79,
+    "coef": [
+     0.863,
+     -2.9,
+     0.848
+    ]
+   },
+   "5": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1153,
+    "skill": 0.115,
+    "said_clear_was_clear": 0.678,
+    "said_cloudy_was_cloudy": 0.889,
+    "right": 0.787,
+    "coef": [
+     0.845,
+     -2.77,
+     0.863
+    ]
+   },
+   "6": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1176,
+    "skill": 0.098,
+    "said_clear_was_clear": 0.659,
+    "said_cloudy_was_cloudy": 0.885,
+    "right": 0.773,
+    "coef": [
+     0.772,
+     -2.548,
+     0.892
+    ]
+   },
+   "7": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1212,
+    "skill": 0.071,
+    "said_clear_was_clear": 0.652,
+    "said_cloudy_was_cloudy": 0.87,
+    "right": 0.764,
+    "coef": [
+     0.685,
+     -2.084,
+     0.93
+    ]
+   }
+  },
+  "gfs_seamless": {
+   "0": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1071,
+    "skill": 0.178,
+    "said_clear_was_clear": 0.808,
+    "said_cloudy_was_cloudy": 0.809,
+    "right": 0.808,
+    "coef": [
+     1.515,
+     -2.715,
+     0.893
+    ]
+   },
+   "1": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1101,
+    "skill": 0.155,
+    "said_clear_was_clear": 0.817,
+    "said_cloudy_was_cloudy": 0.802,
+    "right": 0.806,
+    "coef": [
+     1.458,
+     -2.527,
+     0.881
+    ]
+   },
+   "2": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1149,
+    "skill": 0.119,
+    "said_clear_was_clear": 0.796,
+    "said_cloudy_was_cloudy": 0.786,
+    "right": 0.789,
+    "coef": [
+     1.292,
+     -2.184,
+     0.913
+    ]
+   },
+   "3": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1164,
+    "skill": 0.107,
+    "said_clear_was_clear": 0.781,
+    "said_cloudy_was_cloudy": 0.783,
+    "right": 0.783,
+    "coef": [
+     1.199,
+     -2.022,
+     0.94
+    ]
+   },
+   "4": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1185,
+    "skill": 0.091,
+    "said_clear_was_clear": 0.773,
+    "said_cloudy_was_cloudy": 0.778,
+    "right": 0.776,
+    "coef": [
+     1.108,
+     -1.861,
+     0.951
+    ]
+   },
+   "5": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1195,
+    "skill": 0.084,
+    "said_clear_was_clear": 0.773,
+    "said_cloudy_was_cloudy": 0.767,
+    "right": 0.769,
+    "coef": [
+     1.125,
+     -1.874,
+     0.956
+    ]
+   },
+   "6": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1214,
+    "skill": 0.069,
+    "said_clear_was_clear": 0.764,
+    "said_cloudy_was_cloudy": 0.757,
+    "right": 0.759,
+    "coef": [
+     1.029,
+     -1.677,
+     0.975
+    ]
+   },
+   "7": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1227,
+    "skill": 0.059,
+    "said_clear_was_clear": 0.749,
+    "said_cloudy_was_cloudy": 0.752,
+    "right": 0.751,
+    "coef": [
+     0.945,
+     -1.531,
+     0.997
+    ]
+   }
+  },
+  "jma_seamless": {
+   "0": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.0992,
+    "skill": 0.239,
+    "said_clear_was_clear": 0.818,
+    "said_cloudy_was_cloudy": 0.851,
+    "right": 0.839,
+    "coef": [
+     1.758,
+     -4.443,
+     0.729
+    ]
+   },
+   "1": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.106,
+    "skill": 0.187,
+    "said_clear_was_clear": 0.79,
+    "said_cloudy_was_cloudy": 0.853,
+    "right": 0.829,
+    "coef": [
+     1.465,
+     -3.885,
+     0.727
+    ]
+   },
+   "2": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1087,
+    "skill": 0.166,
+    "said_clear_was_clear": 0.781,
+    "said_cloudy_was_cloudy": 0.853,
+    "right": 0.826,
+    "coef": [
+     1.327,
+     -3.538,
+     0.73
+    ]
+   },
+   "3": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1103,
+    "skill": 0.154,
+    "said_clear_was_clear": 0.773,
+    "said_cloudy_was_cloudy": 0.851,
+    "right": 0.822,
+    "coef": [
+     1.254,
+     -3.331,
+     0.75
+    ]
+   },
+   "4": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1134,
+    "skill": 0.13,
+    "said_clear_was_clear": 0.768,
+    "said_cloudy_was_cloudy": 0.839,
+    "right": 0.813,
+    "coef": [
+     1.182,
+     -3.048,
+     0.78
+    ]
+   },
+   "5": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1152,
+    "skill": 0.117,
+    "said_clear_was_clear": 0.76,
+    "said_cloudy_was_cloudy": 0.833,
+    "right": 0.806,
+    "coef": [
+     1.118,
+     -2.824,
+     0.81
+    ]
+   },
+   "6": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1166,
+    "skill": 0.106,
+    "said_clear_was_clear": 0.757,
+    "said_cloudy_was_cloudy": 0.822,
+    "right": 0.799,
+    "coef": [
+     1.066,
+     -2.578,
+     0.846
+    ]
+   },
+   "7": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1192,
+    "skill": 0.086,
+    "said_clear_was_clear": 0.749,
+    "said_cloudy_was_cloudy": 0.812,
+    "right": 0.79,
+    "coef": [
+     0.976,
+     -2.293,
+     0.884
+    ]
+   }
+  },
+  "mean of models": {
+   "0": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.0916,
+    "skill": 0.297,
+    "said_clear_was_clear": 0.852,
+    "said_cloudy_was_cloudy": 0.85,
+    "right": 0.851,
+    "coef": [
+     2.309,
+     -5.578,
+     0.618
+    ]
+   },
+   "1": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.0953,
+    "skill": 0.269,
+    "said_clear_was_clear": 0.869,
+    "said_cloudy_was_cloudy": 0.836,
+    "right": 0.846,
+    "coef": [
+     2.411,
+     -5.613,
+     0.536
+    ]
+   },
+   "2": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.099,
+    "skill": 0.241,
+    "said_clear_was_clear": 0.854,
+    "said_cloudy_was_cloudy": 0.835,
+    "right": 0.841,
+    "coef": [
+     2.25,
+     -5.285,
+     0.535
+    ]
+   },
+   "3": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.101,
+    "skill": 0.225,
+    "said_clear_was_clear": 0.847,
+    "said_cloudy_was_cloudy": 0.83,
+    "right": 0.836,
+    "coef": [
+     2.135,
+     -5.008,
+     0.567
+    ]
+   },
+   "4": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1037,
+    "skill": 0.205,
+    "said_clear_was_clear": 0.841,
+    "said_cloudy_was_cloudy": 0.826,
+    "right": 0.831,
+    "coef": [
+     2.052,
+     -4.813,
+     0.591
+    ]
+   },
+   "5": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1057,
+    "skill": 0.189,
+    "said_clear_was_clear": 0.838,
+    "said_cloudy_was_cloudy": 0.817,
+    "right": 0.824,
+    "coef": [
+     2.019,
+     -4.676,
+     0.614
+    ]
+   },
+   "6": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1082,
+    "skill": 0.17,
+    "said_clear_was_clear": 0.828,
+    "said_cloudy_was_cloudy": 0.811,
+    "right": 0.816,
+    "coef": [
+     1.916,
+     -4.406,
+     0.641
+    ]
+   },
+   "7": {
+    "nights": 37230,
+    "squares": 51,
+    "brier_typical": 0.1304,
+    "brier_forecast": 0.1158,
+    "skill": 0.112,
+    "said_clear_was_clear": 0.795,
+    "said_cloudy_was_cloudy": 0.786,
+    "right": 0.788,
+    "coef": [
+     1.487,
+     -3.25,
+     0.789
+    ]
+   }
+  }
+ }
+}

@@ -287,10 +287,10 @@ def hotham_values(layout: dict, emission: np.ndarray, margin: tuple[int, int]) -
     return np.maximum(out, 0) * HOTHAM_K / 1000
 
 
-def _emission_2025(layout: dict, lights: list[str]) -> tuple[np.ndarray, tuple[int, int]]:
-    """2025 satellite light over land, radiance times km², summed onto the atlas's cells over the layout and a margin
-    as wide as Hotham's reach. The atlas's cells are 2 by 2 of the satellite's, to within 1% of a cell."""
-    n, cell = nightlights.CELLS, layout["cell"]
+def light_2025_fine(lights: list[str]) -> np.ndarray:
+    """2025 satellite light over land, radiance times km² of ground, on the satellite's own 15 arc-second cells over
+    tiles h25 to h26 and v06 to v08: 30 degrees north to 0, 70 to 90 degrees east."""
+    n = nightlights.CELLS
     radiance = np.zeros((3 * n, 2 * n), dtype=np.float32)
     for line in lights:
         name = line.split()[0]
@@ -302,12 +302,20 @@ def _emission_2025(layout: dict, lights: list[str]) -> tuple[np.ndarray, tuple[i
         light, usable = nightlights.read_tile(path, h, v)
         land = nightlights.read_land(path)
         radiance[(v - 6) * n:(v - 5) * n, (h - 25) * n:(h - 24) * n] = np.where(usable & land, light, 0)
-    north0, west0 = nightlights.tile_bounds(25, 6)["north"], nightlights.tile_bounds(25, 6)["west"]
+    north0 = nightlights.tile_bounds(25, 6)["north"]
     latitudes = north0 - (np.arange(3 * n) + 0.5) * nightlights.CELL
     radiance *= ((nightlights.CELL * HOTHAM_KM_PER_DEGREE) ** 2 * np.cos(np.radians(latitudes)))[:, None].astype(np.float32)
-    margin_rows = math.ceil(HOTHAM_REACH_KM / (cell * HOTHAM_KM_PER_DEGREE))
+    return radiance
+
+
+def fine_to_cells(layout: dict, fine: np.ndarray, reach_km: float) -> tuple[np.ndarray, tuple[int, int]]:
+    """Values on the satellite's 15 arc-second cells (light_2025_fine's window), summed onto the atlas's cells over the
+    layout and a margin as wide as `reach_km`. The atlas's cells are 2 by 2 of the satellite's, to within 1% of a cell."""
+    n, cell = nightlights.CELLS, layout["cell"]
+    north0, west0 = nightlights.tile_bounds(25, 6)["north"], nightlights.tile_bounds(25, 6)["west"]
+    margin_rows = math.ceil(reach_km / (cell * HOTHAM_KM_PER_DEGREE))
     farthest = max(abs(layout["north"] + margin_rows * cell), abs(layout["north"] - (layout["rows"] + margin_rows) * cell))
-    margin_columns = math.ceil(HOTHAM_REACH_KM / (cell * HOTHAM_KM_PER_DEGREE * math.cos(math.radians(farthest))))
+    margin_columns = math.ceil(reach_km / (cell * HOTHAM_KM_PER_DEGREE * math.cos(math.radians(farthest))))
     north, west = layout["north"] + margin_rows * cell, layout["west"] - margin_columns * cell
     rows, columns = layout["rows"] + 2 * margin_rows, layout["columns"] + 2 * margin_columns
     first_row, first_column = (north0 - north) / nightlights.CELL, (west - west0) / nightlights.CELL
@@ -317,8 +325,14 @@ def _emission_2025(layout: dict, lights: list[str]) -> tuple[np.ndarray, tuple[i
     patches = np.zeros((2 * rows, 2 * columns), dtype=np.float32)
     top, bottom = max(r0, 0), min(r0 + 2 * rows, 3 * n)
     left, right = max(c0, 0), min(c0 + 2 * columns, 2 * n)
-    patches[top - r0:bottom - r0, left - c0:right - c0] = radiance[top:bottom, left:right]
+    patches[top - r0:bottom - r0, left - c0:right - c0] = fine[top:bottom, left:right]
     return patches.reshape(rows, 2, columns, 2).sum(axis=(1, 3), dtype=np.float64), (margin_rows, margin_columns)
+
+
+def _emission_2025(layout: dict, lights: list[str]) -> tuple[np.ndarray, tuple[int, int]]:
+    """2025 satellite light over land, radiance times km², summed onto the atlas's cells over the layout and a margin
+    as wide as Hotham's reach."""
+    return fine_to_cells(layout, light_2025_fine(lights), HOTHAM_REACH_KM)
 
 
 def make_second(ledger: Ledger) -> Path:

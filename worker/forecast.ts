@@ -168,8 +168,14 @@ const answer = ({ fetchedAt, hours }: Forecast): Answer => ({
 
 const place = (cells: Cell[]) =>
 	`latitude=${cells.map(({ lat }) => lat).join(',')}&longitude=${cells.map(({ lon }) => lon).join(',')}&timeformat=unixtime`;
+/**
+ * The models whose cloud is averaged. Against the satellite record for 2025, in 51 squares across the six states, the
+ * mean of these four foresaw clear nights better than any one of them, at every lead from tonight to 7 days
+ * (docs/reports/forecast-confidence.md). Eight values an hour, under the 10 that would count as a second call.
+ */
+export const CLOUD_MODELS = ['best_match', 'ecmwf_ifs025', 'gfs_seamless', 'jma_seamless'] as const;
 const weatherUrl = (cells: Cell[]) =>
-	`https://api.open-meteo.com/v1/forecast?${place(cells)}&forecast_days=9&hourly=cloud_cover,precipitation_probability`;
+	`https://api.open-meteo.com/v1/forecast?${place(cells)}&forecast_days=9&hourly=cloud_cover,precipitation_probability&models=${CLOUD_MODELS.join(',')}`;
 const airUrl = (cells: Cell[]) =>
 	`https://air-quality-api.open-meteo.com/v1/air-quality?${place(cells)}&forecast_days=7&hourly=aerosol_optical_depth,pm2_5`;
 
@@ -181,24 +187,32 @@ async function readJson(response: Response): Promise<unknown> {
 type Series = Record<string, (number | null)[]>;
 
 export function combine(weather: unknown, air: unknown): HourWeather[] {
-	const w = hourly(weather, ['time', 'cloud_cover', 'precipitation_probability']);
+	// One model answers with plain names; several with each name followed by the model's (cloud_cover_best_match).
+	const several = hourly(weather, ['time', 'cloud_cover_best_match', 'precipitation_probability_best_match']);
+	const w = several ?? hourly(weather, ['time', 'cloud_cover', 'precipitation_probability']);
 	if (!w) throw new Error('Open-Meteo sent an unexpected answer');
+	const clouds = several
+		? CLOUD_MODELS.map((model) => w[`cloud_cover_${model}`]).filter((series) => Array.isArray(series) && series.length === w.time!.length)
+		: [w.cloud_cover!];
+	const rain = several ? w.precipitation_probability_best_match! : w.precipitation_probability!;
 	const a = hourly(air, ['time', 'aerosol_optical_depth', 'pm2_5']);
 	const airRow = new Map(a?.time?.map((time, i) => [time, i]));
 
 	const hours = w.time!.flatMap((time, i): HourWeather[] => {
-		const cloudPct = w.cloud_cover![i];
-		const rainChancePct = w.precipitation_probability![i];
-		// An hour with gaps is left out rather than guessed.
-		if (typeof time !== 'number' || typeof cloudPct !== 'number' || typeof rainChancePct !== 'number') return [];
+		const values = clouds.map((series) => series![i]).filter((v): v is number => typeof v === 'number');
+		const rainChancePct = rain[i];
+		// An hour with gaps is left out rather than guessed. Best match must have it; other models may end sooner.
+		if (typeof time !== 'number' || typeof clouds[0]![i] !== 'number' || typeof rainChancePct !== 'number') return [];
 		const row = airRow.get(time);
+		const cloudPct = Math.round((10 * values.reduce((sum, v) => sum + v, 0)) / values.length) / 10;
 		return [
 			{
 				time: new Date(time * 1000).toISOString(),
 				cloudPct,
 				rainChancePct,
 				haze: row === undefined ? null : (a!.aerosol_optical_depth![row] ?? null),
-				pm25: row === undefined ? null : (a!.pm2_5![row] ?? null)
+				pm25: row === undefined ? null : (a!.pm2_5![row] ?? null),
+				...(values.length > 1 ? { cloudModels: values.length, cloudSpreadPct: Math.max(...values) - Math.min(...values) } : {})
 			}
 		];
 	});

@@ -120,3 +120,26 @@ describe('the page side', () => {
 		expect(await provider(respond)).toEqual({ ok: false, reason });
 	});
 });
+
+describe('cloud from four models', async () => {
+	const models = (await import('./fixtures/open-meteo-models.json', { with: { type: 'json' } })).default as unknown as { hourly: Record<string, (number | null)[]> };
+	test('the mean of the models that cover each hour, with how many and how far apart', () => {
+		const hours = combine(models, null);
+		const h = models.hourly;
+		const values = ['best_match', 'ecmwf_ifs025', 'gfs_seamless', 'jma_seamless'].map((m) => h[`cloud_cover_${m}`]![5]!);
+		expect(hours[5]!.cloudPct).toBeCloseTo(values.reduce((a, b) => a + b, 0) / 4, 1);
+		expect(hours[5]!.cloudModels).toBe(4);
+		expect(hours[5]!.cloudSpreadPct).toBe(Math.max(...values) - Math.min(...values));
+		expect(hours[5]!.rainChancePct).toBe(h.precipitation_probability_best_match![5]);
+	});
+	test('a model that stops early is left out of the mean; best match must be there', () => {
+		const short = structuredClone(models);
+		short.hourly.cloud_cover_gfs_seamless![7] = null;
+		expect(combine(short, null)[7]!.cloudModels).toBe(3);
+		short.hourly.cloud_cover_best_match![8] = null;
+		expect(combine(short, null)).toHaveLength(models.hourly.time!.length - 1);
+	});
+	test('one model alone still reads as before, with no model count', () => {
+		expect(combine(saved.weather, null)[0]).not.toHaveProperty('cloudModels');
+	});
+});

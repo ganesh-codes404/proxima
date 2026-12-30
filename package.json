@@ -20,6 +20,8 @@
     "test": "vitest run",
     "content": "node scripts/build-content.mjs",
     "clear-nights": "node scripts/build-clear-nights.mjs",
+    "clear-odds": "node scripts/build-clear-odds.mjs",
+    "major-cities": "node scripts/build-major-cities.mjs",
     "sky-glow": "node scripts/build-sky-glow.mjs",
     "sky-art": "node scripts/build-sky-art.mjs",
     "star-counts": "node scripts/build-star-counts.mjs",

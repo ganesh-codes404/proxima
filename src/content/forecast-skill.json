@@ -1,0 +1,102 @@
+{
+ "about": "Made by research/forecast-check/verify.py: how 2025's forecasts of a clear night did against the satellite record, and how to turn the mean of the four models' cloud into odds. docs/reports/forecast-confidence.md explains it.",
+ "models": [
+  "best_match",
+  "ecmwf_ifs025",
+  "gfs_seamless",
+  "jma_seamless"
+ ],
+ "odds": "P(clear window) = 1 / (1 + exp(-(a + b * cloud / 100 + c * ln(u / (1 - u))))), cloud the mean of the models over the window, u the usual share for the date (src/content/clear-odds.json) clamped to 0.01 to 0.99; [a, b, c] by days ahead, 0 to 7",
+ "calibration": [
+  [
+   2.309,
+   -5.578,
+   0.618
+  ],
+  [
+   2.411,
+   -5.613,
+   0.536
+  ],
+  [
+   2.25,
+   -5.285,
+   0.535
+  ],
+  [
+   2.135,
+   -5.008,
+   0.567
+  ],
+  [
+   2.052,
+   -4.813,
+   0.591
+  ],
+  [
+   2.019,
+   -4.676,
+   0.614
+  ],
+  [
+   1.916,
+   -4.406,
+   0.641
+  ],
+  [
+   1.487,
+   -3.25,
+   0.789
+  ]
+ ],
+ "skill": [
+  0.297,
+  0.269,
+  0.241,
+  0.225,
+  0.205,
+  0.189,
+  0.17,
+  0.112
+ ],
+ "saidClearWasClear": [
+  0.852,
+  0.869,
+  0.854,
+  0.847,
+  0.841,
+  0.838,
+  0.828,
+  0.795
+ ],
+ "saidCloudyWasCloudy": [
+  0.85,
+  0.836,
+  0.835,
+  0.83,
+  0.826,
+  0.817,
+  0.811,
+  0.786
+ ],
+ "nights": [
+  37230,
+  37230,
+  37230,
+  37230,
+  37230,
+  37230,
+  37230,
+  37230
+ ],
+ "squares": [
+  51,
+  51,
+  51,
+  51,
+  51,
+  51,
+  51,
+  51
+ ]
+}

@@ -1,0 +1,654 @@
+{
+	"about": "Made by scripts/build-major-cities.mjs. Positions: GeoNames (https://www.geonames.org/), CC BY 4.0.",
+	"cities": [
+		{
+			"id": "hyderabad",
+			"name": "Hyderabad",
+			"state": "Telangana",
+			"at": {
+				"lat": 17.384,
+				"lon": 78.456
+			},
+			"geonames": 1269843
+		},
+		{
+			"id": "warangal",
+			"name": "Warangal",
+			"state": "Telangana",
+			"at": {
+				"lat": 18,
+				"lon": 79.583
+			},
+			"geonames": 1252948
+		},
+		{
+			"id": "nizamabad",
+			"name": "Nizamabad",
+			"state": "Telangana",
+			"at": {
+				"lat": 18.672,
+				"lon": 78.099
+			},
+			"geonames": 1261258
+		},
+		{
+			"id": "karimnagar",
+			"name": "Karimnagar",
+			"state": "Telangana",
+			"at": {
+				"lat": 18.439,
+				"lon": 79.129
+			},
+			"geonames": 1267755
+		},
+		{
+			"id": "khammam",
+			"name": "Khammam",
+			"state": "Telangana",
+			"at": {
+				"lat": 17.248,
+				"lon": 80.144
+			},
+			"geonames": 1267076
+		},
+		{
+			"id": "ramagundam",
+			"name": "Ramagundam",
+			"state": "Telangana",
+			"at": {
+				"lat": 18.801,
+				"lon": 79.452
+			},
+			"geonames": 1258662
+		},
+		{
+			"id": "mahabubnagar",
+			"name": "Mahabubnagar",
+			"state": "Telangana",
+			"at": {
+				"lat": 16.744,
+				"lon": 77.986
+			},
+			"geonames": 1264407
+		},
+		{
+			"id": "nalgonda",
+			"name": "Nalgonda",
+			"state": "Telangana",
+			"at": {
+				"lat": 17.054,
+				"lon": 79.267
+			},
+			"geonames": 1262067
+		},
+		{
+			"id": "visakhapatnam",
+			"name": "Visakhapatnam",
+			"state": "Andhra Pradesh",
+			"at": {
+				"lat": 17.68,
+				"lon": 83.202
+			},
+			"geonames": 1253102
+		},
+		{
+			"id": "vijayawada",
+			"name": "Vijayawada",
+			"state": "Andhra Pradesh",
+			"at": {
+				"lat": 16.507,
+				"lon": 80.647
+			},
+			"geonames": 1253184
+		},
+		{
+			"id": "guntur",
+			"name": "Guntur",
+			"state": "Andhra Pradesh",
+			"at": {
+				"lat": 16.3,
+				"lon": 80.457
+			},
+			"geonames": 1270668
+		},
+		{
+			"id": "nellore",
+			"name": "Nellore",
+			"state": "Andhra Pradesh",
+			"at": {
+				"lat": 14.45,
+				"lon": 79.987
+			},
+			"geonames": 1261529
+		},
+		{
+			"id": "kurnool",
+			"name": "Kurnool",
+			"state": "Andhra Pradesh",
+			"at": {
+				"lat": 15.829,
+				"lon": 78.036
+			},
+			"geonames": 1265491
+		},
+		{
+			"id": "rajamahendravaram",
+			"name": "Rajamahendravaram",
+			"state": "Andhra Pradesh",
+			"at": {
+				"lat": 17.005,
+				"lon": 81.778
+			},
+			"formerName": "Rajahmundry",
+			"geonames": 1258932
+		},
+		{
+			"id": "kakinada",
+			"name": "Kakinada",
+			"state": "Andhra Pradesh",
+			"at": {
+				"lat": 16.96,
+				"lon": 82.238
+			},
+			"geonames": 1268561
+		},
+		{
+			"id": "tirupati",
+			"name": "Tirupati",
+			"state": "Andhra Pradesh",
+			"at": {
+				"lat": 13.636,
+				"lon": 79.42
+			},
+			"geonames": 1254360
+		},
+		{
+			"id": "kadapa",
+			"name": "Kadapa",
+			"state": "Andhra Pradesh",
+			"at": {
+				"lat": 14.48,
+				"lon": 78.823
+			},
+			"geonames": 1273800
+		},
+		{
+			"id": "anantapur",
+			"name": "Anantapur",
+			"state": "Andhra Pradesh",
+			"at": {
+				"lat": 14.678,
+				"lon": 77.608
+			},
+			"geonames": 1278672
+		},
+		{
+			"id": "amaravati",
+			"name": "Amaravati",
+			"state": "Andhra Pradesh",
+			"at": {
+				"lat": 16.514,
+				"lon": 80.516
+			},
+			"geonames": 12261477
+		},
+		{
+			"id": "bengaluru",
+			"name": "Bengaluru",
+			"state": "Karnataka",
+			"at": {
+				"lat": 12.972,
+				"lon": 77.594
+			},
+			"formerName": "Bangalore",
+			"geonames": 1277333
+		},
+		{
+			"id": "mysuru",
+			"name": "Mysuru",
+			"state": "Karnataka",
+			"at": {
+				"lat": 12.298,
+				"lon": 76.639
+			},
+			"formerName": "Mysore",
+			"geonames": 1262321
+		},
+		{
+			"id": "hubballi",
+			"name": "Hubballi",
+			"state": "Karnataka",
+			"at": {
+				"lat": 15.348,
+				"lon": 75.134
+			},
+			"formerName": "Hubli",
+			"geonames": 1269920
+		},
+		{
+			"id": "mangaluru",
+			"name": "Mangaluru",
+			"state": "Karnataka",
+			"at": {
+				"lat": 12.917,
+				"lon": 74.856
+			},
+			"formerName": "Mangalore",
+			"geonames": 1263780
+		},
+		{
+			"id": "belagavi",
+			"name": "Belagavi",
+			"state": "Karnataka",
+			"at": {
+				"lat": 15.852,
+				"lon": 74.504
+			},
+			"formerName": "Belgaum",
+			"geonames": 1276533
+		},
+		{
+			"id": "kalaburagi",
+			"name": "Kalaburagi",
+			"state": "Karnataka",
+			"at": {
+				"lat": 17.336,
+				"lon": 76.838
+			},
+			"formerName": "Gulbarga",
+			"geonames": 1270752
+		},
+		{
+			"id": "davangere",
+			"name": "Davangere",
+			"state": "Karnataka",
+			"at": {
+				"lat": 14.467,
+				"lon": 75.927
+			},
+			"geonames": 1273368
+		},
+		{
+			"id": "ballari",
+			"name": "Ballari",
+			"state": "Karnataka",
+			"at": {
+				"lat": 15.142,
+				"lon": 76.924
+			},
+			"formerName": "Bellary",
+			"geonames": 1276509
+		},
+		{
+			"id": "shivamogga",
+			"name": "Shivamogga",
+			"state": "Karnataka",
+			"at": {
+				"lat": 13.932,
+				"lon": 75.568
+			},
+			"formerName": "Shimoga",
+			"geonames": 1256515
+		},
+		{
+			"id": "tumakuru",
+			"name": "Tumakuru",
+			"state": "Karnataka",
+			"at": {
+				"lat": 13.341,
+				"lon": 77.102
+			},
+			"formerName": "Tumkur",
+			"geonames": 1254089
+		},
+		{
+			"id": "vijayapura",
+			"name": "Vijayapura",
+			"state": "Karnataka",
+			"at": {
+				"lat": 16.824,
+				"lon": 75.715
+			},
+			"formerName": "Bijapur",
+			"geonames": 1275701
+		},
+		{
+			"id": "chennai",
+			"name": "Chennai",
+			"state": "Tamil Nadu",
+			"at": {
+				"lat": 13.088,
+				"lon": 80.278
+			},
+			"formerName": "Madras",
+			"geonames": 1264527
+		},
+		{
+			"id": "coimbatore",
+			"name": "Coimbatore",
+			"state": "Tamil Nadu",
+			"at": {
+				"lat": 11.006,
+				"lon": 76.966
+			},
+			"geonames": 1273865
+		},
+		{
+			"id": "madurai",
+			"name": "Madurai",
+			"state": "Tamil Nadu",
+			"at": {
+				"lat": 9.919,
+				"lon": 78.12
+			},
+			"geonames": 1264521
+		},
+		{
+			"id": "tiruchirappalli",
+			"name": "Tiruchirappalli",
+			"state": "Tamil Nadu",
+			"at": {
+				"lat": 10.816,
+				"lon": 78.697
+			},
+			"geonames": 1254388
+		},
+		{
+			"id": "salem",
+			"name": "Salem",
+			"state": "Tamil Nadu",
+			"at": {
+				"lat": 11.654,
+				"lon": 78.155
+			},
+			"geonames": 1257629
+		},
+		{
+			"id": "tiruppur",
+			"name": "Tiruppur",
+			"state": "Tamil Nadu",
+			"at": {
+				"lat": 11.115,
+				"lon": 77.355
+			},
+			"geonames": 1254348
+		},
+		{
+			"id": "tirunelveli",
+			"name": "Tirunelveli",
+			"state": "Tamil Nadu",
+			"at": {
+				"lat": 8.727,
+				"lon": 77.684
+			},
+			"geonames": 1254361
+		},
+		{
+			"id": "vellore",
+			"name": "Vellore",
+			"state": "Tamil Nadu",
+			"at": {
+				"lat": 12.918,
+				"lon": 79.133
+			},
+			"geonames": 1253286
+		},
+		{
+			"id": "erode",
+			"name": "Erode",
+			"state": "Tamil Nadu",
+			"at": {
+				"lat": 11.343,
+				"lon": 77.727
+			},
+			"geonames": 1272013
+		},
+		{
+			"id": "thoothukudi",
+			"name": "Thoothukudi",
+			"state": "Tamil Nadu",
+			"at": {
+				"lat": 8.767,
+				"lon": 78.134
+			},
+			"formerName": "Tuticorin",
+			"geonames": 8629640
+		},
+		{
+			"id": "thanjavur",
+			"name": "Thanjavur",
+			"state": "Tamil Nadu",
+			"at": {
+				"lat": 10.785,
+				"lon": 79.139
+			},
+			"geonames": 1254649
+		},
+		{
+			"id": "mumbai",
+			"name": "Mumbai",
+			"state": "Maharashtra",
+			"at": {
+				"lat": 19.073,
+				"lon": 72.883
+			},
+			"formerName": "Bombay",
+			"geonames": 1275339
+		},
+		{
+			"id": "pune",
+			"name": "Pune",
+			"state": "Maharashtra",
+			"at": {
+				"lat": 18.52,
+				"lon": 73.855
+			},
+			"formerName": "Poona",
+			"geonames": 1259229
+		},
+		{
+			"id": "nagpur",
+			"name": "Nagpur",
+			"state": "Maharashtra",
+			"at": {
+				"lat": 21.146,
+				"lon": 79.085
+			},
+			"geonames": 1262180
+		},
+		{
+			"id": "nashik",
+			"name": "Nashik",
+			"state": "Maharashtra",
+			"at": {
+				"lat": 19.997,
+				"lon": 73.791
+			},
+			"geonames": 1261731
+		},
+		{
+			"id": "chhatrapati-sambhajinagar",
+			"name": "Chhatrapati Sambhajinagar",
+			"state": "Maharashtra",
+			"at": {
+				"lat": 19.878,
+				"lon": 75.342
+			},
+			"formerName": "Aurangabad",
+			"geonames": 1278149
+		},
+		{
+			"id": "solapur",
+			"name": "Solapur",
+			"state": "Maharashtra",
+			"at": {
+				"lat": 17.672,
+				"lon": 75.91
+			},
+			"geonames": 1256436
+		},
+		{
+			"id": "kolhapur",
+			"name": "Kolhapur",
+			"state": "Maharashtra",
+			"at": {
+				"lat": 16.696,
+				"lon": 74.232
+			},
+			"geonames": 1266285
+		},
+		{
+			"id": "amravati",
+			"name": "Amravati",
+			"state": "Maharashtra",
+			"at": {
+				"lat": 20.933,
+				"lon": 77.75
+			},
+			"geonames": 1278718
+		},
+		{
+			"id": "nanded",
+			"name": "Nanded",
+			"state": "Maharashtra",
+			"at": {
+				"lat": 19.16,
+				"lon": 77.315
+			},
+			"geonames": 1261977
+		},
+		{
+			"id": "thane",
+			"name": "Thane",
+			"state": "Maharashtra",
+			"at": {
+				"lat": 19.197,
+				"lon": 72.964
+			},
+			"geonames": 1254661
+		},
+		{
+			"id": "sangli",
+			"name": "Sangli",
+			"state": "Maharashtra",
+			"at": {
+				"lat": 16.854,
+				"lon": 74.564
+			},
+			"geonames": 1257416
+		},
+		{
+			"id": "jalgaon",
+			"name": "Jalgaon",
+			"state": "Maharashtra",
+			"at": {
+				"lat": 21.003,
+				"lon": 75.566
+			},
+			"geonames": 1269407
+		},
+		{
+			"id": "akola",
+			"name": "Akola",
+			"state": "Maharashtra",
+			"at": {
+				"lat": 20.71,
+				"lon": 76.998
+			},
+			"geonames": 1279105
+		},
+		{
+			"id": "thiruvananthapuram",
+			"name": "Thiruvananthapuram",
+			"state": "Kerala",
+			"at": {
+				"lat": 8.486,
+				"lon": 76.949
+			},
+			"formerName": "Trivandrum",
+			"geonames": 1254163
+		},
+		{
+			"id": "kochi",
+			"name": "Kochi",
+			"state": "Kerala",
+			"at": {
+				"lat": 9.94,
+				"lon": 76.26
+			},
+			"formerName": "Cochin",
+			"geonames": 1273874
+		},
+		{
+			"id": "kozhikode",
+			"name": "Kozhikode",
+			"state": "Kerala",
+			"at": {
+				"lat": 11.248,
+				"lon": 75.78
+			},
+			"formerName": "Calicut",
+			"geonames": 1265873
+		},
+		{
+			"id": "thrissur",
+			"name": "Thrissur",
+			"state": "Kerala",
+			"at": {
+				"lat": 10.517,
+				"lon": 76.217
+			},
+			"geonames": 1254187
+		},
+		{
+			"id": "kollam",
+			"name": "Kollam",
+			"state": "Kerala",
+			"at": {
+				"lat": 8.881,
+				"lon": 76.585
+			},
+			"geonames": 1259091
+		},
+		{
+			"id": "kannur",
+			"name": "Kannur",
+			"state": "Kerala",
+			"at": {
+				"lat": 11.868,
+				"lon": 75.358
+			},
+			"geonames": 1274987
+		},
+		{
+			"id": "palakkad",
+			"name": "Palakkad",
+			"state": "Kerala",
+			"at": {
+				"lat": 10.773,
+				"lon": 76.654
+			},
+			"geonames": 1260728
+		},
+		{
+			"id": "alappuzha",
+			"name": "Alappuzha",
+			"state": "Kerala",
+			"at": {
+				"lat": 9.49,
+				"lon": 76.326
+			},
+			"geonames": 1278985
+		},
+		{
+			"id": "kottayam",
+			"name": "Kottayam",
+			"state": "Kerala",
+			"at": {
+				"lat": 9.587,
+				"lon": 76.521
+			},
+			"geonames": 1265911
+		}
+	]
+}
