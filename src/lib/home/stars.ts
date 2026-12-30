@@ -13,7 +13,7 @@ import { position } from '../sky/engine.ts';
 export type Stars = {
 	/** The low and high ends of the share, 0 to 1. */
 	range: [number, number];
-	/** False where the atlas has no value, so no stars are drawn rather than a guess. */
+	/** False where the sky glow has no value, so no stars are drawn rather than a guess. */
 	known: boolean;
 	/** The haze the stars were dimmed by, and where it came from, or null without it. */
 	air: Air | null;

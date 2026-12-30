@@ -56,7 +56,7 @@ type Exclusion = { destinationId: string; night?: string; reason: string }; // s
 | 1. Receive | The starting point, way of travelling, dates, longest trip, goal and weights | `planner/request.ts` |
 | 2. Reachable area | Look up the travel file for this starting point. Its zones were calculated by the pipeline | `regions/travel.ts` |
 | 3. Candidates | Published destinations with current checks and travel times within the limit | `planner/candidates.ts`, using today's repository rules |
-| 4. Darkness | Each hour, from the atlas, the Moon and twilight (section 4) | `planner/darkness.ts` |
+| 4. Darkness | Each hour, from the 2025 sky glow, the Moon and twilight (section 4) | `planner/darkness.ts` |
 | 5. Astronomy | Night times, the Moon, planets, events and target positions, from the sky engine | `sky/engine.ts`, `sky/events.ts` (existing) |
 | 6. Weather | Hour grades for each destination's forecast, using today's verdict rules (section 5) | `planner/weather.ts`, reusing `verdict/verdict.ts` |
 | 7. Access and safety | Travel time, road warnings, night closures, opening hours, confirmed notes (sections 6 and 9) | `planner/access.ts` |
@@ -68,7 +68,7 @@ type Exclusion = { destinationId: string; night?: string; reason: string }; // s
 
 Darkness is a calculation, worked out for each hour at the destination.
 
-1. **Town light:** the atlas value at the destination, in mcd/m² ([CITY_INTELLIGENCE.md](CITY_INTELLIGENCE.md), layer A).
+1. **Town light:** the 2025 sky glow at the destination, in mcd/m²: the 2015 atlas raised by the growth of satellite light since 2014 ([CITY_INTELLIGENCE.md](CITY_INTELLIGENCE.md), layer A).
 2. **Natural sky:** 0.174 mcd/m², which is 22.0 mag/arcsec², the atlas's own value.
 3. **Moonlight:** Krisciunas and Schaefer (1991, PASP 103, 1033). The inputs are the Moon's phase and height and the height of the part of the sky being judged, all from astronomy-engine. The model also needs a value for how much the air dims light, and that choice is written down. The model's stated error is up to about 23%, and the range carries that error.
 4. **Twilight:** only astronomical darkness counts. Today's night times already supply it.
@@ -76,7 +76,7 @@ Darkness is a calculation, worked out for each hour at the destination.
 6. **Stars visible:** count the stars brighter than that limit in the catalogue. d3-celestial's `stars.8.json` reaches magnitude 8.
 7. **The darkness factor:** stars visible, divided by the stars the same place would show under a natural sky with no Moon. It runs from 0 to 1 and reads as "about a third of the stars a truly dark sky shows".
 
-**Brightening since 2014.** Where satellite data shows the area has brightened (layer A, step 2), the low end of the range uses town light scaled up by that rise. The high end keeps the atlas value. The limitation says the area may be brighter than the 2015 atlas shows.
+**Growth since 2014.** The town light already counts it (since 30 December 2026), so the range does not widen for it again. Before, the low end of the range used the 2015 atlas scaled up by the rise. Satellites see little of the blue light of white LEDs, so where towns nearby have grown 1.5 times or more, the limitation says the sky may be brighter still.
 
 **Goals.** For "moon-and-planets", darkness carries little weight and moonlight is not held against a destination. This keeps the spirit of Tonight's rule. For "milky-way" and "meteors", darkness carries the most weight.
 
@@ -220,7 +220,7 @@ Consumer phrases, each tied to a factor:
 - Longer journey, but darker skies
 - Weather not known yet
 - Parking not confirmed
-- Area may be brighter than our 2015 data shows
+- Towns nearby have grown fast since 2014: counted, but the sky may be brighter still
 
 Technical terms, such as limiting magnitude, mag/arcsec² and aerosol optical depth, appear only under "Details".
 
@@ -251,8 +251,8 @@ Technical terms, such as limiting magnitude, mag/arcsec² and aerosol optical de
 - **Krisciunas and Schaefer.** The code follows their equations 1 to 3, 15 and 19 to 21. Below 10° from the Moon, their aureole term replaces the large-particle term, and the Rayleigh term stays. All 20 values in their table 2 come out within 1%, or half a nanolambert where the table rounds to whole numbers ([darkness.test.ts](../tests/darkness.test.ts)). In table 2, a sky point 5° from the Moon lies between the Moon and the zenith.
 - **How much the air dims light: the night's own k** (since 29 December 2026). k = 0.127 + 1.086 × the night's aerosol optical depth, from the forecast or the typical haze for the month (see Haze below). Before, a fixed k = 0.30 was used, still the value when no haze is given. This is their own example for a dark-sky site. Their table uses 0.172, from Mauna Kea at 2,800 m, which is far clearer air than the low, often hazy country around Indian cities. The ±23% error is applied both ways. Within 7° of full Moon, the low end also allows their opposition effect, up to 35% brighter.
 - **Haze dims the stars themselves** (approved 29 December 2026, [report](reports/darkness-haze.md)). For a night, the faintest star loses k magnitudes overhead, against "a truly dark sky" that is a natural sky in clean air (haze 0.05), so a share never passes 10 in 10. The haze is the forecast's for the hour, about 7 days ahead; beyond it, the typical haze for the place and month from NASA's VIIRS Deep Blue maps, 2012 to 2025 (`src/content/states/typical-haze.json`); outside India, 0.16. On a hilltop, the haze part shrinks by e^(−height above the ground around / 1.5 km). A place's own darkness, "on a moonless night", is given without haze, so the darkness words still describe the place.
-- **Nearby lights where people start.** Only for the starting point, in town: 0, 0.3, 1.0 and 1.4 magnitudes more at atlas levels 1 to 4 and above, the shortfall Globe at Night observers in clean air report after haze. Not used for the dark places people travel to.
-- **The sky is judged overhead,** where the atlas measures town light. Moonlight closer than 5° to that point is taken as 5° away, where their aureole formula still holds.
+- **Nearby lights where people start.** Only for the starting point, in town: 0, 0.3, 1.0 and 1.4 magnitudes more at town-light levels 1 to 4 and above, the shortfall Globe at Night observers in clean air report after haze. Not used for the dark places people travel to.
+- **The sky is judged overhead,** where the 2025 sky glow measures town light. Moonlight closer than 5° to that point is taken as 5° away, where their aureole formula still holds.
 - **Crumey.** The code uses his equation 53, the formula his equations 54 and 55 approximate: F(6.505×10⁻⁴ B^¼ − 8.461×10⁻⁴ B^½)² lux, with zero magnitude at 2.54×10⁻⁶ lux. The proposal's 0.426 μ − 2.365 is his equation 55, valid from 21 to 25 magnitudes per square arcsecond. Moonlit skies are brighter than that range. The tests reproduce his worked example (6.93 − 2.5 log F), and agree with equations 54 and 55 to within their stated errors.
 - **F = 2,** his "notional value". It gives a faintest star of 6.24 under a natural sky.
 - **Skies brighter than 18.9 magnitudes per square arcsecond are past the model,** because eyes stop working in the way his formula assumes. A high, nearly full Moon causes this, and so does city glow. There, the low end of the darkness range is 0, and the high end is the value at 18.9.

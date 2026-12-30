@@ -6,7 +6,6 @@
 	import { regionForecasts } from '#lib/weather/destinations.ts';
 	import YourTrip from '#lib/ui/YourTrip.svelte';
 	import { roundPoint } from '#lib/core/location.ts';
-	import { GLOW_YEAR } from '#lib/map/glow.ts';
 	import { shownDestinations } from '#lib/destinations/shown.ts';
 	import * as words from '#lib/places/words.ts';
 	import { regionById } from '#lib/regions/regions.ts';
@@ -117,8 +116,8 @@
 			{#if spot.skyGlow}
 				<p>{words.glowLong[spot.skyGlow.value.band]}</p>
 				<p class="quiet">
-					Estimated from the <a href="https://doi.org/10.5880/GFZ.1.4.2016.001">{GLOW_YEAR} world atlas of sky brightness</a>. It is probably brighter now, and lamps nearby are
-					not counted.
+					Estimated for {spot.skyGlow.value.dataYear}: the <a href="https://doi.org/10.5880/GFZ.1.4.2016.001">world atlas of sky brightness</a>, raised by the growth of
+					satellite light since 2014. Satellites miss some LED light, so it may be brighter still, and lamps nearby are not counted.
 				</p>
 			{:else}
 				<p>Not known.</p>

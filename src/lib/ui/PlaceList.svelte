@@ -92,9 +92,9 @@
 				<div class="ramp" style:background={ramp} aria-hidden="true"></div>
 				<div class="ends"><span>Darker sky</span><span>More town light</span></div>
 				<p class="quiet">
-					Town light comes from the <a href="https://doi.org/10.5880/GFZ.1.4.2016.001">World Atlas of Artificial Night Sky Brightness</a>, {GLOW_YEAR}
-					(<a href="https://doi.org/10.1126/sciadv.1600377">Falchi and others</a>),
-					<a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>. Towns have grown since, so expect the sky to be brighter than this.
+					Town light in {GLOW_YEAR}: the <a href="https://doi.org/10.5880/GFZ.1.4.2016.001">World Atlas of Artificial Night Sky Brightness</a>
+					(<a href="https://doi.org/10.1126/sciadv.1600377">Falchi and others</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>),
+					raised by the growth of NASA's Black Marble satellite light since 2014. Satellites miss some LED light, so the sky may be brighter still.
 				</p>
 				<p class="quiet">
 					Drive times are for empty roads, from <a href="https://routing.openstreetmap.de/about.html">OSRM</a> and

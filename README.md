@@ -73,7 +73,7 @@ Both the site and the app's drawings run entirely on your device. Two things go 
 | `ios` | The iPhone app around the same screens. `npm run iphone` refreshes it |
 | `worker` | The weather service: forecasts for a town's 10 km square, or for published destinations by id, many in one Open-Meteo request. Saves them for three hours and stays under the free limit |
 | `research` | Unconfirmed place leads, and travel times, darkness, horizons, the protected-area screen and map candidates for them in `research/generated`, never shown in the app |
-| `pipeline` | Offline Python that makes each region's data from OpenStreetMap with Valhalla, the Global Human Settlement Layer, the light-pollution atlas, NASA's night lights and Copernicus elevation. Each region has a settings file in `pipeline/regions/`. See the [Phase 2](docs/reports/bengaluru-travel.md), [Phase 3](docs/reports/bengaluru-darkness.md), [Phase 4](docs/reports/bengaluru-horizon.md), [Phase 5](docs/reports/bengaluru-leads.md) and [Phase 10](docs/reports/hyderabad-region.md) reports |
+| `pipeline` | Offline Python that makes each region's data from OpenStreetMap with Valhalla, the Global Human Settlement Layer, the 2015 light-pollution atlas raised to 2025 by NASA's night lights, and Copernicus elevation. Each region has a settings file in `pipeline/regions/`. See the [Phase 2](docs/reports/bengaluru-travel.md), [Phase 3](docs/reports/bengaluru-darkness.md), [Phase 4](docs/reports/bengaluru-horizon.md), [Phase 5](docs/reports/bengaluru-leads.md) and [Phase 10](docs/reports/hyderabad-region.md) reports |
 | `tests/fixtures` | Reference data from NASA JPL and others, and an invented region with invented places for testing the planner |
 
 ## Rules that matter most

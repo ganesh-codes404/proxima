@@ -1,18 +1,21 @@
-// Draws the map's sky glow and prints the level at each place. Run by hand, only when the atlas changes:
-//   npm run sky-glow -- path/to/World_Atlas_2015.tif
-// The atlas is a 3 GB file from https://doi.org/10.5880/GFZ.1.4.2016.001 (CC BY-NC 4.0). Keep it out of the project.
-import { closeSync, openSync, readSync, writeFileSync } from 'node:fs';
+// Draws the place list's sky glow picture and prints the level at each destination. Run by hand, only when the
+// sky glow changes:
+//   npm run sky-glow
+// It reads the 2025 sky glow the pipeline makes into its cache (pipeline/cosmos_pipeline/skyglow.py): the 2015 world
+// atlas of sky brightness (https://doi.org/10.5880/GFZ.1.4.2016.001, CC BY-NC 4.0) raised by the growth of NASA
+// Black Marble satellite light from 2014 to 2025. Any pipeline step that reads the sky glow makes it.
+import { closeSync, openSync, readFileSync, readSync, writeFileSync } from 'node:fs';
 import { crc32, deflateSync } from 'node:zlib';
 import { destinations } from '../src/content/destinations/index.ts';
 import { GLOW_RAMP, glowBand, glowShade, NATURAL_SKY } from '../src/lib/map/glow.ts';
 import { REGION } from '../src/lib/map/region.ts';
 
-const file = process.argv[2];
-if (!file) throw new Error('Give the path to World_Atlas_2015.tif');
-const atlas = openSync(file, 'r');
+const folder = new URL('../pipeline/cache/skyglow/', import.meta.url);
+const made = JSON.parse(readFileSync(new URL('made.json', folder), 'utf8'));
+const atlas = openSync(new URL(made.glow, folder), 'r');
 const read = (at, length) => {
 	const bytes = Buffer.alloc(length);
-	if (readSync(atlas, bytes, 0, length, at) !== length) throw new Error('The atlas file is cut short');
+	if (readSync(atlas, bytes, 0, length, at) !== length) throw new Error('The sky glow file is cut short');
 	return bytes;
 };
 
@@ -25,12 +28,12 @@ for (let i = 0; i < count; i++) {
 	const short = entry.readUInt16LE(2) === 3 && entry.readUInt32LE(4) === 1;
 	tags[entry.readUInt16LE(0)] = short ? entry.readUInt16LE(8) : entry.readUInt32LE(8);
 }
-const [WIDTH, HEIGHT, TILE] = [43200, 17406, 128];
+const [WIDTH, HEIGHT, TILE] = [made.columns, made.rows, 128];
 if (tags[256] !== WIDTH || tags[257] !== HEIGHT || tags[258] !== 32 || tags[259] !== 1 || tags[322] !== TILE || tags[339] !== 3) {
-	throw new Error('This is not the 2015 atlas this script understands');
+	throw new Error('This is not the sky glow file this script understands');
 }
-const CELL = 0.00833333;
-const [LEFT, TOP] = [-180, 85.0541668645];
+const CELL = made.cell;
+const [LEFT, TOP] = [made.west, made.north];
 const tiles = new Map();
 function pixel(column, row) {
 	const index = Math.floor(row / TILE) * Math.ceil(WIDTH / TILE) + Math.floor(column / TILE);
@@ -80,6 +83,6 @@ writeFileSync(new URL('../src/content/sky-glow.png', import.meta.url), picture);
 console.log(`Drew ${width} by ${height}, ${Math.round(picture.length / 1024)} KB`);
 for (const { id, at } of destinations) {
 	const value = brightness(at);
-	console.log(`${id}: level ${glowBand(value)}, ${(value / NATURAL_SKY).toFixed(2)} times a natural sky`);
+	console.log(`${id}: level ${glowBand(value)}, ${(value / NATURAL_SKY).toFixed(2)} times a natural sky, in ${made.year}`);
 }
 closeSync(atlas);

@@ -21,7 +21,7 @@ export type DarkArea = {
 	/** The road nearest the middle that trips end on. */
 	road: GeoPoint;
 	box: BoundingBox;
-	/** The median of the atlas in the area, with the change since 2014 at its middle. */
+	/** The median of the 2025 sky glow in the area, with its growth since 2014 at its middle. */
 	darkness: DarknessAt;
 	/** Land the map marks as restricted near the middle or the road, and how far its edge is. */
 	cautions: { name: string | null; kind: string; km: number }[];

@@ -1,9 +1,14 @@
 import type { SkyGlow } from '../core/contracts.ts';
 
-// Light from towns in the night sky, from the 2015 world atlas. Values compare it with a natural sky:
-// 1 means town light doubles the darkness's own faint glow.
+// Light from towns in the night sky: the 2025 sky glow, the 2015 world atlas raised by the growth of NASA's satellite
+// light since 2014 (pipeline/cosmos_pipeline/skyglow.py). Values compare it with a natural sky: 1 means town light
+// doubles the darkness's own faint glow.
 
-export const GLOW_YEAR = 2015;
+/** The year the sky glow stands for. */
+export const GLOW_YEAR = 2025;
+/** The year of the atlas it was raised from, and of the satellite light that atlas was made from. */
+export const ATLAS_YEAR = 2015;
+export const ATLAS_DATA_YEAR = 2014;
 export const NATURAL_SKY = 0.174; // mcd per square metre, the atlas's own figure
 
 /**

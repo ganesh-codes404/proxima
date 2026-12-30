@@ -59,7 +59,7 @@ export const phrases = {
 	weatherUnknown: 'Weather not known yet',
 	parkingUnknown: 'Parking not confirmed',
 	roadUnknown: 'Road surface not confirmed',
-	brighter: 'Area may be brighter than our 2015 data shows',
+	brighter: 'Towns nearby have grown fast since 2014: counted, but the sky may be brighter still',
 	lateStart: 'The best hours start after 1 am',
 	lateHome: 'You would be driving home after 1 am',
 	stayInstead: 'An overnight stay here is confirmed: think about staying the night',

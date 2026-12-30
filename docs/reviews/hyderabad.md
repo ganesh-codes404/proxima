@@ -31,17 +31,17 @@ The [state tourism list](https://tourism.telangana.gov.in/all-hotels) gives only
 
 ## Numbers the app calculates or looks up
 
-| Place | Town light compared with a natural sky, 2015 | Drive on empty roads | Pin |
+| Place | Town light compared with a natural sky, 2025 sky glow (2015 atlas) | Drive on empty roads | Pin |
 | --- | --- | --- | --- |
-| Forest Trek Park | 12.5 times | 15 km, 19 min | Village only |
-| The Breeze | 0.6 | 74 km, 66 min | Hills only |
-| Haritha Ananthagiri | 0.7 | 76 km, 69 min | The resort |
-| Singoor | 0.7 | 91 km, 82 min | Village only |
-| Edupayala | 0.8 | 88 km, 82 min | Nearby road only |
-| Ranganayak Sagar | 0.7 | 113 km, 116 min | The dam, not the hotel |
-| Munnanur | 0.3 | 137 km, 116 min | The resort |
-| Vijay Vihar | 1.3 | 161 km, 133 min | The hotel |
-| Domalapenta | 1.2 | 188 km, 152 min | Village only |
+| Forest Trek Park | 36 times (12.5) | 15 km, 19 min | Village only |
+| The Breeze | 1.4 (0.6) | 74 km, 66 min | Hills only |
+| Haritha Ananthagiri | 1.6 (0.7) | 76 km, 69 min | The resort |
+| Singoor | 1.3 (0.7) | 91 km, 82 min | Village only |
+| Edupayala | 0.9 (0.8) | 88 km, 82 min | Nearby road only |
+| Ranganayak Sagar | 2.0 (0.7) | 113 km, 116 min | The dam, not the hotel |
+| Munnanur | 1.0 (0.3) | 137 km, 116 min | The resort |
+| Vijay Vihar | 1.7 (1.3) | 161 km, 133 min | The hotel |
+| Domalapenta | 1.3 (1.2) | 188 km, 152 min | Village only |
 
 The drive times look optimistic, so the app says "at least".
 

@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { GLOW_RAMP } from '#lib/map/glow.ts';
 
-	/** The year the light was modelled for, from the overlay's own record. */
+	/** The year the light stands for, from the overlay's own record. */
 	let { dataYear }: { dataYear: number } = $props();
 
 	const ramp = `linear-gradient(90deg, #070910, rgb(${GLOW_RAMP.from.join(' ')}) 25%, rgb(${GLOW_RAMP.to.join(' ')}))`;
@@ -11,10 +11,11 @@
 	<div class="ramp" style:background={ramp} aria-hidden="true"></div>
 	<div class="ends"><span>Darker sky</span><span>More town light</span></div>
 	<p>
-		Town light in the night sky, data year {dataYear}: the
-		<a href="https://doi.org/10.5880/GFZ.1.4.2016.001">World Atlas of Artificial Night Sky Brightness</a>, modelled from satellite data taken in 2014
-		(<a href="https://doi.org/10.1126/sciadv.1600377">Falchi and others</a>), <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>.
-		Towns have grown since, so expect the sky to be brighter than this.
+		Town light in the night sky in {dataYear}: the
+		<a href="https://doi.org/10.5880/GFZ.1.4.2016.001">World Atlas of Artificial Night Sky Brightness</a>, modelled from satellite data of 2014
+		(<a href="https://doi.org/10.1126/sciadv.1600377">Falchi and others</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>),
+		raised by how much <a href="https://ladsweb.modaps.eosdis.nasa.gov/missions-and-measurements/products/VNP46A4">NASA's Black Marble</a> satellite light
+		grew from 2014 to 2025. Satellites miss much of the blue light of white LEDs, so the sky may be brighter still.
 	</p>
 	<p>A dark area is not by itself a place to stop. Many are private land, forest or closed at night.</p>
 </div>

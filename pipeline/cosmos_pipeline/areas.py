@@ -1,8 +1,8 @@
 """Dark areas: where the sky is darkest within each trip, for a plan when no checked place will do (Phase 11).
 
 For every starting point, way of travelling and longest trip in LIMITS, the darkest square of the darkness grid (about
-5.5 km a side) whose middle a trip of that length reaches on clear roads, judged by the median of the 2015 atlas
-cells inside it. An area is never a place to stop: nobody has checked anything in it, and the app says so.
+5.5 km a side) whose middle a trip of that length reaches on clear roads, judged by the median of the 2025 sky glow
+(skyglow.py) in the cells inside it. An area is never a place to stop: nobody has checked anything in it, and the app says so.
 
 A square is left out when its middle, or the road its trip ends on, is inside land the map marks as protected,
 military or reserved forest (screen.py), or within the screen's near_km of its edge, or when no road comes within
@@ -22,7 +22,7 @@ import numpy as np
 from shapely import STRtree
 from shapely.geometry import MultiPolygon, Point, Polygon
 
-from . import darkness, review, screen
+from . import darkness, review, screen, skyglow
 from .closures import closure_roads, route
 from .closures import decode as decode_shape
 from .geo import Flat, km_between, to_flat
@@ -221,7 +221,7 @@ def make_areas(region: Region, pbf: Path, client: Client, ledger: Ledger) -> Non
     region_data = json.loads((region.content / "region.json").read_text())
     origins, box = region_data["origins"], region_data["mapBox"]
     grid = json.loads((region.content / "darkness.json").read_text()).get("grid")
-    atlas = darkness.Atlas(darkness.fetch_atlas(ledger))
+    atlas = skyglow.open_glow(ledger)
     try:
         layout = darkness.grid_layout(atlas, box)
         if not grid or (grid["west"], grid["north"], grid["rows"], grid["columns"]) != (layout["west"], layout["north"], layout["rows"], layout["columns"]):
@@ -285,13 +285,13 @@ def make_areas(region: Region, pbf: Path, client: Client, ledger: Ledger) -> Non
     method = {
         "areas": f"For each starting point, way of travelling and longest trip of {', '.join(str(m) for m in LIMITS)} minutes, the darkest square of the darkness grid "
                  f"(6 by 6 atlas cells, about 5.5 km a side) whose middle a trip of that length reaches on clear roads, always under {STAY_FROM} minutes, "
-                 f"by the median of its 36 atlas cells. A square other choices also use is taken instead when it is at most {ALIKE:.0%} brighter, "
+                 f"by the median of its 36 cells of the 2025 sky glow. A square other choices also use is taken instead when it is at most {ALIKE:.0%} brighter, "
                  f"so fewer areas need a forecast. Left out: squares whose middle, or the road the trip ends on, is inside land OpenStreetMap marks "
                  f"as protected, military or reserved forest, or within {region.screen.near_km:g} km of its edge (pipeline/cosmos_pipeline/screen.py), "
                  f"and squares with no road within {SNAP_KM:g} km of their middle. An area is not a place to stop: nothing in it has been checked.",
         "near": "The nearest place OpenStreetMap tags town or village to the middle of the square, and how far it is in km.",
         "road": "Where the trips end: the road nearest the middle of the square that Valhalla routes to.",
-        "darkness": "The median atlas value of the square, as darkness.json gives a destination's, with the change since the atlas at the middle of the square.",
+        "darkness": "The median 2025 sky glow of the square, as darkness.json gives a destination's, with its growth since 2014 at the middle of the square.",
         "cautions": f"Restricted land OpenStreetMap marks within {NEARBY_KM:g} km of the middle or the road: kind as in screen.py, km to its edge. "
                     "Map boundaries are approximate, and some areas are missing.",
     }

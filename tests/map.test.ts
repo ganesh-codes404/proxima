@@ -82,7 +82,10 @@ describe('darkness overlay', () => {
 
 	test('the caption shows the data year and says a dark area is not by itself a place to stop', () => {
 		const { body } = render(GlowCaption, { props: { dataYear: darkness.overlay.dataYear } });
-		expect(body).toContain('data year 2015');
+		expect(darkness.overlay.dataYear).toBe(2025);
+		expect(body).toContain('Town light in the night sky in 2025');
+		expect(body).toContain('grew from 2014 to 2025');
+		expect(body).toContain('the sky may be brighter still');
 		expect(body).toContain('A dark area is not by itself a place to stop');
 	});
 
@@ -100,7 +103,8 @@ describe('darkness overlay', () => {
 		if (!darkness.change.worked) return;
 		const { fromYear, toYear } = darkness.change;
 		expect([fromYear, toYear]).toEqual([2014, 2025]);
-		expect(darkness.change.note).toContain(`${fromYear} and ${toYear}`);
+		expect(darkness.change.note).toContain(`from ${fromYear} to ${toYear}`);
+		expect(darkness.change.note).toMatch(/^Counted in every value/);
 		for (const place of Object.values(darkness.destinations)) {
 			expect(place.change).not.toBeNull();
 			expect(place.change).toMatchObject({ fromYear, toYear });

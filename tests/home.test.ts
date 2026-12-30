@@ -127,7 +127,9 @@ describe('the Home screen', () => {
 		expect(stars).toMatch(/area\.cautions/);
 		expect(stars).toContain('https://doi.org/10.5880/GFZ.1.4.2016.001');
 		expect(stars).toContain('CC BY-NC 4.0');
-		expect(stars).toContain('Towns have grown since 2014');
+		expect(stars).toContain('Darkness from the 2025 sky glow');
+		expect(stars).toContain("raised by the growth of NASA's Black Marble satellite light since 2014");
+		expect(stars).toContain('Satellites miss some LED');
 		expect(stars).toContain('{hazeNote}');
 	});
 

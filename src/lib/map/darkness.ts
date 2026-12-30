@@ -3,25 +3,29 @@ import type { BoundingBox, SkyGlow } from '../core/contracts.ts';
 import type { GridLayout } from './grid.ts';
 
 /**
- * What the pipeline writes to src/content/regions/<id>/darkness.json: the 2015 atlas read at each destination,
- * the change in satellite light since 2014, and the region's overlay. See pipeline/cosmos_pipeline/darkness.py
+ * What the pipeline writes to src/content/regions/<id>/darkness.json: the 2025 sky glow read at each destination,
+ * how much it grew since 2014, and the region's overlay. The sky glow is the 2015 atlas raised by the growth of NASA
+ * Black Marble satellite light (pipeline/cosmos_pipeline/skyglow.py). See pipeline/cosmos_pipeline/darkness.py
  */
 export type RegionDarkness = {
+	/** The year the values stand for: 2025. */
 	dataYear: number;
+	/** The year of the atlas they were raised from: 2015. */
+	atlasYear?: number;
 	naturalSky: number;
 	overlay: { file: string; dataYear: number; minZoom: number; maxZoom: number; bounds: BoundingBox };
 	change: { fromYear: number; toYear: number; worked: boolean; note: string };
-	/** The atlas over the whole map area, for a spot the person chooses (src/lib/map/grid.ts). */
+	/** The sky glow over the whole map area, for a spot the person chooses (src/lib/map/grid.ts). */
 	grid?: GridLayout;
 	destinations: Record<string, DarknessAt>;
 };
 
 export type DarknessAt = {
-	/** Artificial brightness of the sky overhead, mcd per square metre. */
+	/** Artificial brightness of the sky overhead in 2025, mcd per square metre: the 2015 atlas raised by the growth since. */
 	brightness: number;
 	timesNatural: number;
 	band: SkyGlow['band'];
-	/** Only ever widens the range of darkness downwards. It never replaces the atlas value. */
+	/** How much the satellite light reaching here grew since 2014: already counted in brightness, so only for words. */
 	change: { fromYear: number; toYear: number; ratio: number | null; coverage: number; verdict: 'may-have-brightened' | 'no-clear-rise' | 'unclear' } | null;
 };
 

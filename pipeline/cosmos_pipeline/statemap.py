@@ -4,11 +4,9 @@ Borders come from OpenStreetMap's state boundaries in the southern-zone and west
 boundary is not whole in the western-zone extract, so it is the zone's own outline less Gujarat, Dadra and Nagar
 Haveli and Daman and Diu, Goa, Karnataka and Telangana: a few kilometres of its neighbours' edges may come with it.
 
-Each darkness tile is a region darkness grid (darkness.write_grid), so the app reads it with the same code. Its
-change since 2014 is worked out per 0.05 degree square, the grid's own change square, with the regions' rules
-([darkness.change] in regions/bengaluru.toml), as one convolution: satellite light pooled into the squares, then
-weighted by distance to the power -2.5 within 100 km, nearer than 1 km counting as 1 km, at the six states' middle
-latitude. Coarser than a region's own change, which is used first wherever a region has one.
+Each darkness tile is a region darkness grid (darkness.write_grid) of the 2025 sky glow (skyglow.py): the 2015 atlas
+raised by how much the satellite light reaching each place grew from 2014 to 2025. The app reads it with the same
+code. Each 0.05 degree square of a tile also carries that growth, at its middle, for the words the app shows.
 """
 
 import hashlib
@@ -16,19 +14,16 @@ import json
 import math
 from pathlib import Path
 
-import numpy as np
 import shapely
 from shapely.geometry import mapping, shape
 
-from . import darkness, nightlights, osm, screen
+from . import darkness, osm, screen, skyglow
 from .provenance import Ledger, sha256_file, write_json
-from .settings import CACHE, load
+from .settings import CACHE
 
 STATES = ("Telangana", "Andhra Pradesh", "Karnataka", "Tamil Nadu", "Maharashtra", "Kerala")
 ZONES = {"southern": "southern-zone-261226.osm.pbf", "western": "western-zone-261226.osm.pbf"}
 WORK = CACHE / "states"
-SQUARE = darkness.SIDE * darkness.ATLAS_CELL  # 0.05 degrees
-MIDDLE_LATITUDE = 15.0
 
 
 def zone_pbf(zone: str) -> Path:
@@ -139,103 +134,35 @@ def tile_key(lat: int, lon: int) -> str:
 # Darkness
 
 
-def _pooled_change(ledger: Ledger) -> tuple[dict, float, float]:
-    """The change since 2014 at every 0.05 degree square over the satellite tiles, and the grid's north-west corner."""
-    change = load("bengaluru").change
-    tiles = [(h, v) for h in (25, 26) for v in (6, 7, 8)]
-    files = nightlights.wanted_files((change.from_year, change.to_year), tiles)
-    secret = None
-    paths = {}
-    for entry in files:
-        path = nightlights.FOLDER / entry["name"]
-        if not path.exists():
-            secret = secret or nightlights.token()
-            if not secret:
-                raise RuntimeError(nightlights.NO_TOKEN)
-            path = nightlights.download(entry, secret)
-        paths[(entry["year"], entry["tile"])] = path
-    per = round(SQUARE / nightlights.CELL)  # satellite cells along a square's side: 12
-    west, north = nightlights.tile_bounds(25, 6)["west"], nightlights.tile_bounds(25, 6)["north"]
-    rows, columns = 3 * nightlights.CELLS // per, 2 * nightlights.CELLS // per
-    light = {year: np.zeros((rows, columns)) for year in (change.from_year, change.to_year)}
-    good = np.ones((3 * nightlights.CELLS, 2 * nightlights.CELLS), dtype=bool)
-    full = {year: np.zeros((3 * nightlights.CELLS, 2 * nightlights.CELLS)) for year in light}
-    for (year, (h, v)), path in paths.items():
-        radiance, usable = nightlights.read_tile(path, h, v)
-        r, c = slice((v - 6) * nightlights.CELLS, (v - 5) * nightlights.CELLS), slice((h - 25) * nightlights.CELLS, (h - 24) * nightlights.CELLS)
-        full[year][r, c] = np.nan_to_num(radiance)
-        good[r, c] &= usable
-    pool = lambda a: a.reshape(rows, per, columns, per).sum(axis=(1, 3))  # noqa: E731
-    for year in light:
-        light[year] = pool(full[year] * good)
-    share = pool(good.astype(float)) / per**2
-
-    # The kernel: weight of a square at each offset, by the distance between square middles.
-    km_lat = SQUARE * 111.2
-    km_lon = km_lat * math.cos(math.radians(MIDDLE_LATITUDE))
-    reach = math.ceil(change.reach_km / km_lon)
-    dy, dx = np.meshgrid(np.arange(-reach, reach + 1), np.arange(-reach, reach + 1), indexing="ij")
-    km = np.hypot(dy * km_lat, dx * km_lon)
-    kernel = np.where(km <= change.reach_km, np.maximum(km, change.near_km) ** -change.falloff, 0.0)
-
-    def convolve(a: np.ndarray) -> np.ndarray:
-        shape_ = (a.shape[0] + kernel.shape[0] - 1, a.shape[1] + kernel.shape[1] - 1)
-        out = np.fft.irfft2(np.fft.rfft2(a, shape_) * np.fft.rfft2(kernel, shape_), shape_)
-        return out[reach:reach + a.shape[0], reach:reach + a.shape[1]]
-
-    before, after = convolve(light[change.from_year]), convolve(light[change.to_year])
-    coverage = convolve(share) / convolve(np.ones_like(share))
-    lines = sorted(f"{p.name} {sha256_file(p)}" for p in paths.values())
-    ledger.layer("night-lights", source=f"NASA Black Marble {nightlights.PRODUCT}, yearly night lights, Collection 2, from LAADS DAAC",
-                 url=nightlights.PRODUCT_PAGE, version=f"collection 2 (002): {change.from_year} and {change.to_year}",
-                 licence="NASA Earth science data: free and open, no restrictions on use",
-                 checksum="sha256:" + hashlib.sha256("\n".join(lines).encode()).hexdigest(), note="Tiles h25v06 to h26v08: " + "; ".join(lines))
-    return {"before": before, "after": after, "coverage": coverage, "rules": change}, west, north
-
-
-def _change_at(pooled: dict, west: float, north: float, lat: float, lon: float) -> dict | None:
-    i, j = math.floor((north - lat) / SQUARE), math.floor((lon - west) / SQUARE)
-    if not (0 <= i < pooled["before"].shape[0] and 0 <= j < pooled["before"].shape[1]):
-        return None
-    rules = pooled["rules"]
-    before, after, coverage = float(pooled["before"][i, j]), float(pooled["after"][i, j]), float(pooled["coverage"][i, j])
-    ratio = after / before if before > 1e-9 else None
-    if coverage < rules.coverage:
-        verdict = "unclear"
-    elif ratio is None:
-        verdict = "may-have-brightened" if after > 1e-9 else "no-clear-rise"
-    else:
-        verdict = "may-have-brightened" if ratio >= rules.rise else "no-clear-rise"
-    return {"fromYear": rules.from_year, "toYear": rules.to_year, "ratio": None if ratio is None else round(min(ratio, 655), 2),
-            "coverage": round(min(max(coverage, 0), 1), 3), "verdict": verdict}
-
-
 def make_darkness_tiles(content: Path, ledger: Ledger) -> None:
     folder = content / "darkness"
     folder.mkdir(parents=True, exist_ok=True)
     for old in folder.glob("*.bin"):
         old.unlink()
     ledger.forget_outputs_under(folder)
-    atlas = darkness.Atlas(darkness.fetch_atlas(ledger))
-    pooled, west, north = _pooled_change(ledger)
+    glow = skyglow.open_glow(ledger)
+    growth = skyglow.Growth(ledger)
     tiles = {}
     try:
         for lat, lon in tiles_over(six_states()):
-            layout = darkness.grid_layout(atlas, {"north": lat + 1, "south": lat, "west": lon, "east": lon + 1})
-            change = {key: _change_at(pooled, west, north, *at) for key, at in darkness.change_squares(layout).items()}
+            layout = darkness.grid_layout(glow, {"north": lat + 1, "south": lat, "west": lon, "east": lon + 1})
+            change = {key: growth.change_at(*at) for key, at in darkness.change_squares(layout).items()}
             path = folder / f"{tile_key(lat, lon)}.bin"
-            grid = darkness.write_grid(atlas, layout, change, path)
+            grid = darkness.write_grid(glow, layout, change, path)
             tiles[tile_key(lat, lon)] = {k: v for k, v in grid.items() if k not in ("brightness",)} | {"brightness": {k: v for k, v in grid["brightness"].items() if k != "note"}}
             ledger.output(path)
     finally:
-        atlas.close()
-    rules = pooled["rules"]
+        glow.close()
+        growth.close()
+    rules = growth.pooled["rules"]
     path = folder / "index.json"
     write_json(path, {
         **ledger.header("sky-brightness", "night-lights", "openstreetmap-states"),
-        "note": "The 2015 atlas over the six states, one darkness grid for each whole-degree square, keyed by its south-west corner. Each reads like a region's darkness-grid.bin.",
+        "note": f"The {skyglow.YEAR} sky glow over the six states, one darkness grid for each whole-degree square, keyed by its south-west corner. "
+                "Each reads like a region's darkness-grid.bin.",
+        "dataYear": skyglow.YEAR, "atlasYear": darkness.ATLAS_YEAR,
         "fromYear": rules.from_year, "toYear": rules.to_year,
-        "method": __doc__.split("\n\n")[2].replace("\n", " "),
+        "method": __doc__.split("\n\n")[2].replace("\n", " ") + " " + skyglow.method(rules),
         "tiles": tiles,
     })
     ledger.output(path)

@@ -130,7 +130,7 @@
 			}
 		);
 	});
-	// The atlas for a spot, from the darkness grid: fetched once, only when there is a spot. It needs darkness.json's layout.
+	// The sky glow for a spot, from the darkness grid: fetched once, only when there is a spot. It needs darkness.json's layout.
 	$effect(() => {
 		if (!choices.spot || !darkness.value || untrack(() => grid) !== nothing) return;
 		const layout = darkness.value;

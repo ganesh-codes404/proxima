@@ -43,7 +43,7 @@ export type SpotNight = {
 	/** The evening's date, YYYY-MM-DD, India time. */
 	date: string;
 	now: Date;
-	/** The atlas at the spot. Null where it has no value: stars then are not counted. */
+	/** The 2025 sky glow at the spot. Null where it has no value: stars then are not counted. */
 	darkness: DarknessAt | null;
 	horizon: SpotHorizon | null;
 	/** The latest forecast for the spot's 10 km square, or null without one. */

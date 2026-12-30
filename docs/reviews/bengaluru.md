@@ -19,17 +19,17 @@ A tent, a room or a campfire does not prove that guests may watch the sky late a
 
 | Lead | Kind | Car from the city's point | Town light, 2015 | Since 2014 | Highest land | Map screen |
 | --- | --- | --- | --- | --- | --- | --- |
-| [Hotel Mayura Sangama, Mekedatu](#hotel-mayura-sangama-mekedatu) | state-run stay | 84 min, 99.6 km | 0.178 × natural | may have brightened, ×2.64 | 8.3° | 0.02 km from Chilandi State Forest (reserved or state forest); 0.1 km from Cauvery WLS (wildlife sanctuary) |
-| [Hotel Mayura Pine Top, Nandi Hills](#hotel-mayura-pine-top-nandi-hills) | state-run stay | 63 min, 61.8 km | 1.31 × natural | may have brightened, ×3.3 | 11.8° | nothing found |
-| [Galibore Nature Camp](#galibore-nature-camp) | camp | 310 min, 107 km | 0.176 × natural | may have brightened, ×2.21 | 17.4° | inside Chilandi State Forest (reserved or state forest); inside Cauvery WLS (wildlife sanctuary) |
-| [Bheemeshwari Adventure and Nature Camp](#bheemeshwari-adventure-and-nature-camp) | camp | 97 min, 105.3 km | 0.218 × natural | may have brightened, ×2.27 | 10.1° | inside Cauvery WLS (wildlife sanctuary); inside Chilandi State Forest (reserved or state forest) |
-| [Vainu Bappu Observatory, Kavalur](#vainu-bappu-observatory-kavalur) | observatory | 144 min, 193.9 km | 0.188 × natural | may have brightened, ×2.4 | 2.1° | inside Puttūr Reserved Forest (reserved or state forest) |
+| [Hotel Mayura Sangama, Mekedatu](#hotel-mayura-sangama-mekedatu) | state-run stay | 84 min, 99.6 km | 0.557 × natural | may have brightened, ×3.14 | 8.3° | 0.02 km from Chilandi State Forest (reserved or state forest); 0.1 km from Cauvery WLS (wildlife sanctuary) |
+| [Hotel Mayura Pine Top, Nandi Hills](#hotel-mayura-pine-top-nandi-hills) | state-run stay | 63 min, 61.8 km | 4.92 × natural | may have brightened, ×3.74 | 11.8° | nothing found |
+| [Galibore Nature Camp](#galibore-nature-camp) | camp | 310 min, 107 km | 0.437 × natural | may have brightened, ×2.49 | 17.4° | inside Chilandi State Forest (reserved or state forest); inside Cauvery WLS (wildlife sanctuary) |
+| [Bheemeshwari Adventure and Nature Camp](#bheemeshwari-adventure-and-nature-camp) | camp | 97 min, 105.3 km | 0.613 × natural | may have brightened, ×2.81 | 10.1° | inside Cauvery WLS (wildlife sanctuary); inside Chilandi State Forest (reserved or state forest) |
+| [Vainu Bappu Observatory, Kavalur](#vainu-bappu-observatory-kavalur) | observatory | 144 min, 193.9 km | 0.418 × natural | may have brightened, ×2.22 | 2.1° | inside Puttūr Reserved Forest (reserved or state forest) |
 | [Hotel Mayura Bharachukki, Shivanasamudra](#hotel-mayura-bharachukki-shivanasamudra) | state-run stay | no position |  |  |  |  |
-| [Mayura Pavithra, Yediyur](#mayura-pavithra-yediyur) | state-run stay | 75 min, 93.7 km | 0.884 × natural | may have brightened, ×1.66 | 1.9° | nothing found |
-| [Devarayanadurga](#devarayanadurga) | public open space | 64 min, 73.9 km | 0.842 × natural | may have brightened, ×2.46 | 13.5° | 0.16 km from Thimlapura WLS (wildlife sanctuary) |
-| [Hotel Mayura Biligiri, BR Hills](#hotel-mayura-biligiri-br-hills) | state-run stay | 141 min, 175 km | 0.221 × natural | no clear rise, ×1.04 | 9.7° | inside Biligiri Ranganatha Swamy Temple (BRT) Wildlife Sanctuary (wildlife sanctuary) |
-| [K Gudi Wilderness Camp](#k-gudi-wilderness-camp) | camp | 153 min, 192.1 km | 0.16 × natural | may have brightened, ×1.63 | 10.3° | inside Biligiri Ranganatha Swamy Temple (BRT) Wildlife Sanctuary (wildlife sanctuary) |
-| [Hotel Mayura Nisarga, Pearl Valley](#hotel-mayura-nisarga-pearl-valley) | state-run stay | 43 min, 43.7 km | 2.28 × natural | may have brightened, ×2.21 | 7.1° | 0.75 km from Mahadeeshwara State Forest (reserved or state forest) |
+| [Mayura Pavithra, Yediyur](#mayura-pavithra-yediyur) | state-run stay | 75 min, 93.7 km | 2.56 × natural | may have brightened, ×2.89 | 1.9° | nothing found |
+| [Devarayanadurga](#devarayanadurga) | public open space | 64 min, 73.9 km | 2.28 × natural | may have brightened, ×2.71 | 13.5° | 0.16 km from Thimlapura WLS (wildlife sanctuary) |
+| [Hotel Mayura Biligiri, BR Hills](#hotel-mayura-biligiri-br-hills) | state-run stay | 141 min, 175 km | 0.346 × natural | may have brightened, ×1.57 | 9.7° | inside Biligiri Ranganatha Swamy Temple (BRT) Wildlife Sanctuary (wildlife sanctuary) |
+| [K Gudi Wilderness Camp](#k-gudi-wilderness-camp) | camp | 153 min, 192.1 km | 0.242 × natural | may have brightened, ×1.51 | 10.3° | inside Biligiri Ranganatha Swamy Temple (BRT) Wildlife Sanctuary (wildlife sanctuary) |
+| [Hotel Mayura Nisarga, Pearl Valley](#hotel-mayura-nisarga-pearl-valley) | state-run stay | 43 min, 43.7 km | 5.26 × natural | may have brightened, ×2.31 | 7.1° | 0.75 km from Mahadeeshwara State Forest (reserved or state forest) |
 | [Bannerghatta Nature Camp](#bannerghatta-nature-camp) | camp | no position |  |  |  |  |
 
 Town light is the 2015 atlas's artificial glow overhead, compared with a natural sky's own. Since 2014 compares satellite light around each place, which only says whether it may have brightened. Highest land is the steepest angle up to the land in any direction. Drive times are for clear roads, so real trips take longer.
@@ -52,7 +52,7 @@ Town light is the 2015 atlas's artificial glow overhead, compared with a natural
 
 By car from the city's point: no tracks, unpaved or limited roads on the map.
 
-**Darkness:** artificial light 0.178 times a natural sky's own glow, in the 2015 atlas: level 2 of 5. Satellite light around it was 2.64 times as bright in 2025 as in 2014: it may have brightened since the atlas.
+**Darkness:** artificial light 0.557 times a natural sky's own glow, in the 2015 atlas: level 3 of 5. Satellite light around it was 3.14 times as bright in 2025 as in 2014: it may have brightened since the atlas.
 
 **Horizon:** the ground is 376.8 m up. Land rises highest, 8.3° above level, toward 214° (south-west), 0.79 km away. Between south-east and south-west it rises up to 8.3°. Read from a surface model, so trees and roofs count in part. [All round](../../research/generated/bengaluru/horizon-leads.svg)
 
@@ -102,7 +102,7 @@ By car from the city's point: no tracks, unpaved or limited roads on the map.
 
 By car from the city's point: 1.5 km on roads the map limits (motor_vehicle=private). Ask about this road.
 
-**Darkness:** artificial light 1.31 times a natural sky's own glow, in the 2015 atlas: level 3 of 5. Satellite light around it was 3.3 times as bright in 2025 as in 2014: it may have brightened since the atlas.
+**Darkness:** artificial light 4.92 times a natural sky's own glow, in the 2015 atlas: level 4 of 5. Satellite light around it was 3.74 times as bright in 2025 as in 2014: it may have brightened since the atlas.
 
 **Horizon:** the ground is 1451.6 m up. Land rises highest, 11.8° above level, toward 14° (north), 0.11 km away. Between south-east and south-west it rises up to -0.5°. Read from a surface model, so trees and roofs count in part. [All round](../../research/generated/bengaluru/horizon-leads.svg)
 
@@ -151,7 +151,7 @@ By car from the city's point: 1.5 km on roads the map limits (motor_vehicle=priv
 
 By car from the city's point: 7.5 km on tracks, whose speed the router cannot judge; 7.5 km unpaved; 3.6 km on roads the map limits (access=private). Ask about this road.
 
-**Darkness:** artificial light 0.176 times a natural sky's own glow, in the 2015 atlas: level 2 of 5. Satellite light around it was 2.21 times as bright in 2025 as in 2014: it may have brightened since the atlas.
+**Darkness:** artificial light 0.437 times a natural sky's own glow, in the 2015 atlas: level 2 of 5. Satellite light around it was 2.49 times as bright in 2025 as in 2014: it may have brightened since the atlas.
 
 **Horizon:** the ground is 386.7 m up. Land rises highest, 17.4° above level, toward 182° (south), 0.85 km away. Between south-east and south-west it rises up to 17.4°. Read from a surface model, so trees and roofs count in part. [All round](../../research/generated/bengaluru/horizon-leads.svg)
 
@@ -201,11 +201,9 @@ By car from the city's point: 7.5 km on tracks, whose speed the router cannot ju
 
 By car from the city's point: no tracks, unpaved or limited roads on the map.
 
-**Darkness:** artificial light 0.218 times a natural sky's own glow, in the 2015 atlas: level 2 of 5. Satellite light around it was 2.27 times as bright in 2025 as in 2014: it may have brightened since the atlas.
+**Darkness:** artificial light 0.613 times a natural sky's own glow, in the 2015 atlas: level 3 of 5. Satellite light around it was 2.81 times as bright in 2025 as in 2014: it may have brightened since the atlas.
 
 **Horizon:** the ground is 405.8 m up. Land rises highest, 10.1° above level, toward 11° (north), 4.02 km away. Between south-east and south-west it rises up to 6°. Read from a surface model, so trees and roofs count in part. [All round](../../research/generated/bengaluru/horizon-leads.svg)
-
-**Also on the map within 500 m:** Forest Department Guesthouse (guest house, [node/4840666721](https://www.openstreetmap.org/node/4840666721)). Ask whether it is part of the same place.
 
 **Map screen:**
 
@@ -253,7 +251,7 @@ By car from the city's point: no tracks, unpaved or limited roads on the map.
 
 By car from the city's point: no tracks, unpaved or limited roads on the map.
 
-**Darkness:** artificial light 0.188 times a natural sky's own glow, in the 2015 atlas: level 2 of 5. Satellite light around it was 2.4 times as bright in 2025 as in 2014: it may have brightened since the atlas.
+**Darkness:** artificial light 0.418 times a natural sky's own glow, in the 2015 atlas: level 2 of 5. Satellite light around it was 2.22 times as bright in 2025 as in 2014: it may have brightened since the atlas.
 
 **Horizon:** the ground is 706.6 m up. Land rises highest, 2.1° above level, toward 221° (south-west), 12.06 km away. Between south-east and south-west it rises up to 2.1°. Read from a surface model, so trees and roofs count in part. [All round](../../research/generated/bengaluru/horizon-leads.svg)
 
@@ -333,7 +331,7 @@ By car from the city's point: no tracks, unpaved or limited roads on the map.
 
 By car from the city's point: no tracks, unpaved or limited roads on the map.
 
-**Darkness:** artificial light 0.884 times a natural sky's own glow, in the 2015 atlas: level 3 of 5. Satellite light around it was 1.66 times as bright in 2025 as in 2014: it may have brightened since the atlas.
+**Darkness:** artificial light 2.56 times a natural sky's own glow, in the 2015 atlas: level 3 of 5. Satellite light around it was 2.89 times as bright in 2025 as in 2014: it may have brightened since the atlas.
 
 **Horizon:** the ground is 746.2 m up. Land rises highest, 1.9° above level, toward 282° (west), 7.51 km away. Between south-east and south-west it rises up to 1.5°. Read from a surface model, so trees and roofs count in part. [All round](../../research/generated/bengaluru/horizon-leads.svg)
 
@@ -382,7 +380,7 @@ By car from the city's point: no tracks, unpaved or limited roads on the map.
 
 By car from the city's point: no tracks, unpaved or limited roads on the map.
 
-**Darkness:** artificial light 0.842 times a natural sky's own glow, in the 2015 atlas: level 3 of 5. Satellite light around it was 2.46 times as bright in 2025 as in 2014: it may have brightened since the atlas.
+**Darkness:** artificial light 2.28 times a natural sky's own glow, in the 2015 atlas: level 3 of 5. Satellite light around it was 2.71 times as bright in 2025 as in 2014: it may have brightened since the atlas.
 
 **Horizon:** the ground is 1154.6 m up. Land rises highest, 13.5° above level, toward 282° (west), 0.12 km away. Between south-east and south-west it rises up to 6.7°. Read from a surface model, so trees and roofs count in part. [All round](../../research/generated/bengaluru/horizon-leads.svg)
 
@@ -431,7 +429,7 @@ By car from the city's point: no tracks, unpaved or limited roads on the map.
 
 By car from the city's point: no tracks, unpaved or limited roads on the map.
 
-**Darkness:** artificial light 0.221 times a natural sky's own glow, in the 2015 atlas: level 2 of 5. Satellite light around it was 1.04 times as bright in 2025 as in 2014: no clear rise.
+**Darkness:** artificial light 0.346 times a natural sky's own glow, in the 2015 atlas: level 2 of 5. Satellite light around it was 1.57 times as bright in 2025 as in 2014: it may have brightened since the atlas.
 
 **Horizon:** the ground is 1215.8 m up. Land rises highest, 9.7° above level, toward 322° (north-west), 0.29 km away. Between south-east and south-west it rises up to 3.3°. Read from a surface model, so trees and roofs count in part. [All round](../../research/generated/bengaluru/horizon-leads.svg)
 
@@ -480,7 +478,7 @@ By car from the city's point: no tracks, unpaved or limited roads on the map.
 
 By car from the city's point: no tracks, unpaved or limited roads on the map.
 
-**Darkness:** artificial light 0.16 times a natural sky's own glow, in the 2015 atlas: level 2 of 5. Satellite light around it was 1.63 times as bright in 2025 as in 2014: it may have brightened since the atlas.
+**Darkness:** artificial light 0.242 times a natural sky's own glow, in the 2015 atlas: level 2 of 5. Satellite light around it was 1.51 times as bright in 2025 as in 2014: it may have brightened since the atlas.
 
 **Horizon:** the ground is 1112.3 m up. Land rises highest, 10.3° above level, toward 73° (east), 0.1 km away. Between south-east and south-west it rises up to 9.7°. Read from a surface model, so trees and roofs count in part. [All round](../../research/generated/bengaluru/horizon-leads.svg)
 
@@ -529,7 +527,7 @@ By car from the city's point: no tracks, unpaved or limited roads on the map.
 
 By car from the city's point: no tracks, unpaved or limited roads on the map.
 
-**Darkness:** artificial light 2.28 times a natural sky's own glow, in the 2015 atlas: level 3 of 5. Satellite light around it was 2.21 times as bright in 2025 as in 2014: it may have brightened since the atlas.
+**Darkness:** artificial light 5.26 times a natural sky's own glow, in the 2015 atlas: level 4 of 5. Satellite light around it was 2.31 times as bright in 2025 as in 2014: it may have brightened since the atlas.
 
 **Horizon:** the ground is 874 m up. Land rises highest, 7.1° above level, toward 174° (south), 0.11 km away. Between south-east and south-west it rises up to 7.1°. Read from a surface model, so trees and roofs count in part. [All round](../../research/generated/bengaluru/horizon-leads.svg)
 
@@ -601,79 +599,44 @@ Contacts, not places. Ask where they observe, and whether the public may be ther
 
 OpenStreetMap places tagged as somewhere to stay, a viewpoint, a peak or an observatory, at atlas level 2 or darker and within 3 hours by car of at least one starting point. The map says nothing about who runs them or whether anyone may be there at night, so each needs an official page or a call before it can become a lead.
 
-Car times are the travel step's 15-minute steps: soonest from any starting point, and from Richmond Town, the starting point nearest the city's point. Places to stay within 500 m of one another count as one. Left out: 4 at a lead, 0 on military land, 114 with no name.
+Car times are the travel step's 15-minute steps: soonest from any starting point, and from Richmond Town, the starting point nearest the city's point. Places to stay within 500 m of one another count as one. Left out: 3 at a lead, 0 on military land, 35 with no name.
 
 Write a decision in the last column: `lead`, then add it to the region file with its official page, or `no` and why. Decisions are kept.
 
-### Places to stay (39)
+### Places to stay (16)
 
 | Place | Kind | Car, soonest | Car, from the centre | Town light | Map screen | Decision |
 | --- | --- | --- | --- | --- | --- | --- |
-| [TVC Campground](https://www.openstreetmap.org/way/1522801221) | camp site | 45–60 min | 75–90 min | 0.213 × | inside Tamarind Valley Collective (protected area of unknown kind); 0.34 km from Cauvery North WLS (wildlife sanctuary) |  |
-| [Georgia Sunshine Village](https://www.openstreetmap.org/node/7997440065) | guest house, 2 on the map within 500 m | 75–90 min | 90–105 min | 0.41 × | nothing found |  |
-| [Hotel Raghu](https://www.openstreetmap.org/node/2019513034) | guest house | 75–90 min | 105–120 min | 0.478 × | nothing found |  |
-| [Soma Sekhar Turpinti](https://www.openstreetmap.org/node/11054441141) | guest house | 120–135 min | 135–150 min | 0.0905 × | nothing found |  |
-| [Forest dept quarters](https://www.openstreetmap.org/node/10921996616) | guest house | 120–135 min | 135–150 min | 0.326 × | inside Tenmalai Reserved Forest (reserved or state forest) |  |
-| [Chital 1](https://www.openstreetmap.org/node/4263833389) | guest house, 2 on the map within 500 m | 135–150 min | 150–165 min | 0.108 × | inside Bandipur National Park (national park) |  |
-| [KFD Ayyanakere Guest house](https://www.openstreetmap.org/node/12091959775) | guest house | 135–150 min | 165–180 min | 0.136 × | nothing found |  |
-| [Sirivasa Homestay](https://www.openstreetmap.org/node/12091959774) | guest house | 135–150 min | 165–180 min | 0.154 × | nothing found |  |
-| [Nellore Andhra](https://www.openstreetmap.org/node/5126637921) | guest house | 135–150 min | 150–165 min | 0.281 × | nothing found |  |
-| [The Radcliffe Bungalow](https://www.openstreetmap.org/way/1281339719) | chalet | 135–150 min | 165–180 min | 0.326 × | nothing found |  |
-| [Tanneerhulla Cottages](https://www.openstreetmap.org/way/1181247490) | chalet | 150–165 min | 165–180 min | 0.0581 × | nothing found |  |
-| [D&D Orchards Homestay](https://www.openstreetmap.org/node/2089874488) | guest house | 150–165 min | 165–180 min | 0.0606 × | 0.98 km from Brahmagiri Wildlife Sanctuary (wildlife sanctuary) |  |
-| [Balle elephant camp](https://www.openstreetmap.org/node/14503700179) | camp site | 150–165 min | 165–180 min | 0.0633 × | inside Nagarahole National Park (national park) |  |
-| [Coorg Oasis Cottages](https://www.openstreetmap.org/node/14280108902) | chalet, 3 on the map within 500 m | 150–165 min | 150–165 min | 0.104 × | nothing found |  |
-| [Abayaranyam](https://www.openstreetmap.org/node/287835456) | guest house | 150–165 min | 165–180 min | 0.117 × | inside Mudumalai National Park (national park) |  |
-| [Wild Haven](https://www.openstreetmap.org/node/2614104608) | guest house | 150–165 min | 165–180 min | 0.141 × | nothing found |  |
-| [Bamboo Banks Farm Guest House](https://www.openstreetmap.org/way/29256292) | guest house | 150–165 min | 165–180 min | 0.144 × | inside Mudumalai National Park (national park) |  |
-| [GUEST HOUSE RKV](https://www.openstreetmap.org/way/858011048) | guest house | 150–165 min | over 3 h | 0.203 × | nothing found |  |
-| [DeepWoods Home Stay](https://www.openstreetmap.org/node/13296360207) | chalet | 150–165 min | over 3 h | 0.335 × | nothing found |  |
-| [Rest Inn Home Stay](https://www.openstreetmap.org/node/3118022768) | guest house | 165–180 min | over 3 h | 0.0294 × | 0.84 km from Brahmagiri Wildlife Sanctuary (wildlife sanctuary) |  |
-| [Bachmani Guesthouse](https://www.openstreetmap.org/node/1662678215) | guest house | 165–180 min | over 3 h | 0.0295 × | 0.85 km from Brahmagiri Wildlife Sanctuary (wildlife sanctuary) |  |
-| [Ramcad Guesthouse](https://www.openstreetmap.org/node/1662679561) | guest house, 2 on the map within 500 m | 165–180 min | over 3 h | 0.0298 × | 0.14 km from Brahmagiri Wildlife Sanctuary (wildlife sanctuary) |  |
-| [Coorg Guest House](https://www.openstreetmap.org/node/1662665390) | guest house | 165–180 min | over 3 h | 0.0328 × | nothing found |  |
-| [Joychayan Home](https://www.openstreetmap.org/node/4575694290) | guest house | 165–180 min | over 3 h | 0.0392 × | nothing found |  |
-| [Pali Homestay](https://www.openstreetmap.org/node/14338164648) | guest house, 2 on the map within 500 m | 165–180 min | over 3 h | 0.04 × | nothing found |  |
-| [Unga Home](https://www.openstreetmap.org/node/4575694289) | guest house | 165–180 min | over 3 h | 0.0467 × | nothing found |  |
-| [Kashinathan Homestay](https://www.openstreetmap.org/node/7202918785) | guest house | 165–180 min | over 3 h | 0.0499 × | nothing found |  |
-| [Bodhivana](https://www.openstreetmap.org/node/7109099490) | hut | 165–180 min | over 3 h | 0.0517 × | nothing found |  |
-| [KN's Villa Holiday home](https://www.openstreetmap.org/node/5273378617) | guest house | 165–180 min | over 3 h | 0.0543 × | nothing found |  |
-| [Coffee Village Retreat (New Villa)](https://www.openstreetmap.org/way/1427686575) | chalet, 2 on the map within 500 m | 165–180 min | over 3 h | 0.0545 × | nothing found |  |
-| [StayVista at Villa Estuaire](https://www.openstreetmap.org/node/14156558601) | chalet | 165–180 min | over 3 h | 0.0644 × | nothing found |  |
-| [HPV701](https://www.openstreetmap.org/way/1200042838) | chalet, 59 on the map within 500 m | 165–180 min | 165–180 min | 0.0664 × | nothing found |  |
-| [Raj Bhavan](https://www.openstreetmap.org/node/9115700124) | guest house | 165–180 min | over 3 h | 0.0862 × | 0.38 km from Bhadra WLS/Tiger Reserve (tiger reserve) |  |
-| [Golden Mist Plantation and Resort](https://www.openstreetmap.org/node/390865908) | guest house | 165–180 min | over 3 h | 0.0882 × | nothing found |  |
-| [Venappadath Guest House](https://www.openstreetmap.org/way/803803710) | guest house | 165–180 min | 165–180 min | 0.0954 × | nothing found |  |
-| [PWD Rest House Sulthan Bathery](https://www.openstreetmap.org/node/5273064626) | guest house | 165–180 min | 165–180 min | 0.127 × | 0.71 km from unnamed land (protected area of unknown kind) |  |
-| [Woodway Estate](https://www.openstreetmap.org/way/1229911787) | chalet | 165–180 min | over 3 h | 0.136 × | nothing found |  |
-| [Jungle Retreat](https://www.openstreetmap.org/node/398990449) | guest house | 165–180 min | over 3 h | 0.144 × | nothing found |  |
-| [Stay Simple Greenline](https://www.openstreetmap.org/node/2493491383) | guest house | 165–180 min | over 3 h | 0.371 × | nothing found |  |
+| [Chital 1](https://www.openstreetmap.org/node/4263833389) | guest house, 2 on the map within 500 m | 135–150 min | 150–165 min | 0.225 × | inside Bandipur National Park (national park) |  |
+| [Balle elephant camp](https://www.openstreetmap.org/node/14503700179) | camp site | 150–165 min | 165–180 min | 0.208 × | inside Nagarahole National Park (national park) |  |
+| [Bamboo Banks Farm Guest House](https://www.openstreetmap.org/way/29256292) | guest house | 150–165 min | 165–180 min | 0.209 × | inside Mudumalai National Park (national park) |  |
+| [Wild Haven](https://www.openstreetmap.org/node/2614104608) | guest house | 150–165 min | 165–180 min | 0.281 × | nothing found |  |
+| [D&D Orchards Homestay](https://www.openstreetmap.org/node/2089874488) | guest house | 150–165 min | 165–180 min | 0.301 × | 0.98 km from Brahmagiri Wildlife Sanctuary (wildlife sanctuary) |  |
+| [Abayaranyam](https://www.openstreetmap.org/node/287835456) | guest house | 150–165 min | 165–180 min | 0.432 × | inside Mudumalai National Park (national park) |  |
+| [Jungle Retreat](https://www.openstreetmap.org/node/398990449) | guest house | 165–180 min | over 3 h | 0.234 × | nothing found |  |
+| [StayVista at Villa Estuaire](https://www.openstreetmap.org/node/14156558601) | chalet | 165–180 min | over 3 h | 0.242 × | nothing found |  |
+| [Pali Homestay](https://www.openstreetmap.org/node/14338164648) | guest house, 2 on the map within 500 m | 165–180 min | over 3 h | 0.26 × | nothing found |  |
+| [Rest Inn Home Stay](https://www.openstreetmap.org/node/3118022768) | guest house | 165–180 min | over 3 h | 0.293 × | 0.84 km from Brahmagiri Wildlife Sanctuary (wildlife sanctuary) |  |
+| [Bachmani Guesthouse](https://www.openstreetmap.org/node/1662678215) | guest house | 165–180 min | over 3 h | 0.321 × | 0.85 km from Brahmagiri Wildlife Sanctuary (wildlife sanctuary) |  |
+| [Coorg Guest House](https://www.openstreetmap.org/node/1662665390) | guest house | 165–180 min | over 3 h | 0.336 × | nothing found |  |
+| [Bodhivana](https://www.openstreetmap.org/node/7109099490) | hut | 165–180 min | over 3 h | 0.347 × | nothing found |  |
+| [Ramcad Guesthouse](https://www.openstreetmap.org/node/1662679561) | guest house, 2 on the map within 500 m | 165–180 min | over 3 h | 0.359 × | 0.14 km from Brahmagiri Wildlife Sanctuary (wildlife sanctuary) |  |
+| [Raj Bhavan](https://www.openstreetmap.org/node/9115700124) | guest house | 165–180 min | over 3 h | 0.406 × | 0.38 km from Bhadra WLS/Tiger Reserve (tiger reserve) |  |
+| [Joychayan Home](https://www.openstreetmap.org/node/4575694290) | guest house | 165–180 min | over 3 h | 0.493 × | nothing found |  |
 
-### Viewpoints (18)
+### Viewpoints (6)
 
 Public places with nobody to call: look for an official page saying whether anyone may be there at night.
 
 | Place | Kind | Car, soonest | Car, from the centre | Town light | Map screen | Decision |
 | --- | --- | --- | --- | --- | --- | --- |
-| [Basavana Betta](https://www.openstreetmap.org/node/6031291200) | viewpoint | 75–90 min | 90–105 min | 0.31 × | inside Chilandi State Forest (reserved or state forest); 0.06 km from Cauvery WLS (wildlife sanctuary) |  |
-| [Watch Tower of Gaganachukki](https://www.openstreetmap.org/node/4393815946) | viewpoint | 75–90 min | 90–105 min | 0.449 × | 0.32 km from Chilandi State Forest (reserved or state forest); 0.87 km from Cauvery WLS (wildlife sanctuary) |  |
-| [BUKKAPATNAM](https://www.openstreetmap.org/node/4746588321) | viewpoint | 90–105 min | 120–135 min | 0.247 × | nothing found |  |
-| [Bharachukki viewpoint](https://www.openstreetmap.org/node/1727492951) | viewpoint | 90–105 min | 90–105 min | 0.37 × | 0.1 km from Chilandi State Forest (reserved or state forest); 0.46 km from Cauvery WLS (wildlife sanctuary) |  |
-| [Ashtachal](https://www.openstreetmap.org/node/7034674434) | viewpoint | 105–120 min | 120–135 min | 0.226 × | nothing found |  |
-| [Swamimalai Temple](https://www.openstreetmap.org/node/1707027058) | viewpoint | 105–120 min | 120–135 min | 0.39 × | inside Mangalam Reserved Forest (reserved or state forest) |  |
-| [Swamimalai Viewpoint](https://www.openstreetmap.org/node/11232804753) | viewpoint | 105–120 min | 120–135 min | 0.39 × | inside Mangalam Reserved Forest (reserved or state forest) |  |
-| [karidayur view point](https://www.openstreetmap.org/node/4229410394) | viewpoint | 120–135 min | 150–165 min | 0.471 × | nothing found |  |
-| [Valley View](https://www.openstreetmap.org/node/354952678) | viewpoint | 135–150 min | 150–165 min | 0.308 × | nothing found |  |
-| [Manjakuttai Sunrise View Point](https://www.openstreetmap.org/way/278166885) | viewpoint | 135–150 min | 150–165 min | 0.495 × | nothing found |  |
-| [Bisle Ghat View Point](https://www.openstreetmap.org/node/9387161996) | viewpoint | 165–180 min | over 3 h | 0.0375 × | 0.88 km from Pushpagiri Wildlife Sanctuary (wildlife sanctuary) |  |
-| [Guddada Rangaswamy Betta](https://www.openstreetmap.org/node/14071152921) | viewpoint | 165–180 min | over 3 h | 0.0609 × | nothing found |  |
-| [Z Point](https://www.openstreetmap.org/node/3029492311) | viewpoint | 165–180 min | over 3 h | 0.0883 × | 0.86 km from Bhadra WLS/Tiger Reserve (tiger reserve) |  |
-| [Frog Hill Viewpoint](https://www.openstreetmap.org/node/1664462134) | viewpoint | 165–180 min | over 3 h | 0.124 × | nothing found |  |
-| [Needle Rock View Point](https://www.openstreetmap.org/node/1664459527) | viewpoint | 165–180 min | over 3 h | 0.137 × | nothing found |  |
-| [Mullayyanagiri](https://www.openstreetmap.org/node/1906509532) | viewpoint | 165–180 min | over 3 h | 0.181 × | nothing found |  |
-| [Bison Point](https://www.openstreetmap.org/node/321416009) | viewpoint | 165–180 min | over 3 h | 0.185 × | nothing found |  |
-| [Kalhatty Falls](https://www.openstreetmap.org/way/338242021) | viewpoint | 165–180 min | over 3 h | 0.217 × | nothing found |  |
+| [Guddada Rangaswamy Betta](https://www.openstreetmap.org/node/14071152921) | viewpoint | 165–180 min | over 3 h | 0.115 × | nothing found |  |
+| [Bisle Ghat View Point](https://www.openstreetmap.org/node/9387161996) | viewpoint | 165–180 min | over 3 h | 0.201 × | 0.88 km from Pushpagiri Wildlife Sanctuary (wildlife sanctuary) |  |
+| [Frog Hill Viewpoint](https://www.openstreetmap.org/node/1664462134) | viewpoint | 165–180 min | over 3 h | 0.299 × | nothing found |  |
+| [Needle Rock View Point](https://www.openstreetmap.org/node/1664459527) | viewpoint | 165–180 min | over 3 h | 0.371 × | nothing found |  |
+| [Z Point](https://www.openstreetmap.org/node/3029492311) | viewpoint | 165–180 min | over 3 h | 0.439 × | 0.86 km from Bhadra WLS/Tiger Reserve (tiger reserve) |  |
+| [Bison Point](https://www.openstreetmap.org/node/321416009) | viewpoint | 165–180 min | over 3 h | 0.443 × | nothing found |  |
 
-### Peaks (136)
+### Peaks (40)
 
 Listed in [leads.json](../../research/generated/bengaluru/leads.json) only. A peak has nobody to call and usually no road, so it is a lead only if an official page invites visitors at night.

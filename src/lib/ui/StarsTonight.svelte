@@ -171,9 +171,10 @@
 			<p class="go"><a class="btn" href={planLink}>Plan the trip</a></p>
 		{/if}
 		<p class="credit">
-			{hazeNote} Darkness from the <a href="https://doi.org/10.5880/GFZ.1.4.2016.001">World Atlas of Artificial Night Sky Brightness</a>, modelled from satellite
-			data taken in 2014 (<a href="https://doi.org/10.1126/sciadv.1600377">Falchi and others</a>), <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>;
-			typical haze from NASA's VIIRS Deep Blue maps. Towns have grown since 2014, so some places may show fewer.
+			{hazeNote} Darkness from the 2025 sky glow: the <a href="https://doi.org/10.5880/GFZ.1.4.2016.001">World Atlas of Artificial Night Sky Brightness</a>
+			(<a href="https://doi.org/10.1126/sciadv.1600377">Falchi and others</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>),
+			raised by the growth of NASA's Black Marble satellite light since 2014; typical haze from NASA's VIIRS Deep Blue maps. Satellites miss some LED
+			light, so some places may show fewer.
 		</p>
 	{/if}
 </section>

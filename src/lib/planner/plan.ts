@@ -129,7 +129,7 @@ function planDetails(context: Context): string[] {
 	return [
 			`Weights: darkness ${weights.darkness.toFixed(2)}, weather ${weights.weather.toFixed(2)}, travel ${weights.travel.toFixed(2)}, horizon ${weights.horizon.toFixed(2)}${weights.event ? `, event ${weights.event.toFixed(2)}` : ''}.`,
 			'Ranked by the low end of each range, then the high end, then the shorter trip.',
-			`Darkness overhead: 2015 atlas town light, natural sky ${darkness.naturalSky} mcd/m² (${darkness.naturalSkyMagnitude} mag/arcsec²), moonlight from Krisciunas and Schaefer 1991 with ±${darkness.moonlightError * 100}%, faintest star from Crumey 2014 equation 53 with field factor F = ${darkness.fieldFactor}.`,
+			`Darkness overhead: 2025 sky glow (the 2015 atlas raised by satellite light's growth since 2014), natural sky ${darkness.naturalSky} mcd/m² (${darkness.naturalSkyMagnitude} mag/arcsec²), moonlight from Krisciunas and Schaefer 1991 with ±${darkness.moonlightError * 100}%, faintest star from Crumey 2014 equation 53 with field factor F = ${darkness.fieldFactor}.`,
 			`Haze: each night's stars are dimmed by k = ${darkness.cleanAirExtinction} + ${darkness.hazeExtinction} × aerosol optical depth magnitudes, the same k scattering moonlight: from the forecast, or the typical haze for the month (NASA VIIRS Deep Blue, 2012 to 2025). On a moonless night, a place's own darkness is given without haze.`
 	];
 }
@@ -291,7 +291,7 @@ function darknessFactor(atlas: DarknessAt | null, hours: Hour[], countMoon: bool
 	const moonless: [number, number] = [mean(hours.map(({ darkness }) => darkness.moonless.low)), mean(hours.map(({ darkness }) => darkness.moonless.high))];
 	const middle = { withMoon: mean(hours.map(({ darkness }) => darkness.middle.withMoon)), moonless: mean(hours.map(({ darkness }) => darkness.middle.moonless)) };
 	const sky = mean(hours.map(({ darkness }) => darkness.sky));
-	const source = 'World atlas of artificial night sky brightness, 2015 data; Krisciunas and Schaefer 1991; Crumey 2014; d3-celestial star catalogue';
+	const source = '2025 sky glow: the world atlas of artificial night sky brightness (2015) raised by NASA Black Marble satellite light, 2014 to 2025; Krisciunas and Schaefer 1991; Crumey 2014; d3-celestial star catalogue';
 	if (!atlas) return { name: 'darkness', range: [low, high], known: 'unknown', source, sentence: sentences.darknessUnknown, details: [] };
 
 	const moonMatters = countMoon && middle.withMoon <= middle.moonless * PLAN_RULES.darkness.moonInterferes;
@@ -308,8 +308,8 @@ function darknessFactor(atlas: DarknessAt | null, hours: Hour[], countMoon: bool
 		source,
 		sentence: sentence.join(' '),
 		details: [
-			`Town light ${atlas.brightness} mcd/m², ${Number(atlas.timesNatural.toPrecision(3))} times the natural sky, atlas level ${atlas.band}.`,
-			...(atlas.change?.ratio ? [`Satellite light ${atlas.change.ratio} times its ${atlas.change.fromYear} level by ${atlas.change.toYear}: ${atlas.change.verdict}.`] : []),
+			`Town light in 2025 ${atlas.brightness} mcd/m², ${Number(atlas.timesNatural.toPrecision(3))} times the natural sky, level ${atlas.band}.`,
+			...(atlas.change?.ratio ? [`Satellite light grew ${atlas.change.ratio} times from ${atlas.change.fromYear} to ${atlas.change.toYear}; the town light above counts it.`] : []),
 			`Average sky overhead about ${skyMagnitude(sky).toFixed(2)} mag/arcsec², faintest star about magnitude ${faintestStar(sky * 1e-3, PLAN_RULES.darkness.fieldFactor).toFixed(2)}.`
 		]
 	};

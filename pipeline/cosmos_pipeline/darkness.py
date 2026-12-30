@@ -1,12 +1,12 @@
-"""Layer A: darkness. The atlas value at each place, the change in satellite light since 2014, and the overlay.
+"""Layer A: darkness. The 2025 sky glow at each place, how much it grew since 2014, and the overlay.
 
-Darkness is the 2015 World Atlas of Artificial Night Sky Brightness: modelled brightness of the sky overhead,
-caused by artificial light, in mcd/m². It is compared with the natural sky's 0.174 mcd/m². Words come from the
-atlas authors' own levels. Light measured from space is never turned into a darkness class: it only says
-whether an area may have brightened since the atlas (nightlights.py). See docs/CITY_INTELLIGENCE.md section 4.
+Darkness is the 2025 sky glow (skyglow.py): the 2015 World Atlas of Artificial Night Sky Brightness, modelled
+brightness of the sky overhead caused by artificial light in mcd/m², raised by how much the satellite light reaching
+each place grew from 2014 to 2025 (owner's decision of 30 December 2026). It is compared with the natural sky's
+0.174 mcd/m². Words come from the atlas authors' own levels. See docs/CITY_INTELLIGENCE.md section 4.
 
-The step also writes the darkness grid: the atlas over the whole map area, and the change since 2014 for each
-CHANGE_CELL square, so the app can judge a spot the person chooses (Phase 11). The layout is in write_grid.
+The step also writes the darkness grid: the sky glow over the whole map area, and the growth since 2014 for each
+square of SIDE by SIDE cells, so the app can judge a spot the person chooses (Phase 11). The layout is in write_grid.
 """
 
 import json
@@ -20,7 +20,7 @@ import numpy as np
 import rasterio
 from rasterio.windows import Window
 
-from . import nightlights, overlay
+from . import overlay
 from .osm import USER_AGENT
 from .provenance import Ledger, sha256_file, write_json
 from .settings import CACHE, Region, published
@@ -200,15 +200,23 @@ def fetch_atlas(ledger: Ledger) -> Path:
     return tif
 
 
+ATLAS_WEST, ATLAS_NORTH = -180.0, 85.0541668645001  # the atlas's own north-west corner, as its file says
+
+
 class Atlas:
-    """Reads the atlas GeoTIFF. A point's value is the value of the cell it falls in, as scripts/build-sky-glow.mjs read it."""
+    """Reads the atlas GeoTIFF, or the 2025 sky glow made from it (skyglow.py), which lies on the same cells.
+
+    A point's value is the value of the cell it falls in.
+    """
 
     def __init__(self, path: Path):
         self.file = rasterio.open(path)
         transform = self.file.transform
+        on_cells = lambda edge, origin: abs((edge - origin) / ATLAS_CELL - round((edge - origin) / ATLAS_CELL)) < 1e-4  # noqa: E731
         if (self.file.crs.to_epsg() != 4326 or self.file.count != 1 or self.file.dtypes[0] != "float32"
-                or abs(transform.a - ATLAS_CELL) > 1e-12 or abs(transform.e + ATLAS_CELL) > 1e-12 or abs(transform.c + 180) > 1e-9):
-            raise RuntimeError(f"{path.name} is not laid out like the 2015 atlas")
+                or abs(transform.a - ATLAS_CELL) > 1e-12 or abs(transform.e + ATLAS_CELL) > 1e-12
+                or not on_cells(transform.c, ATLAS_WEST) or not on_cells(transform.f, ATLAS_NORTH)):
+            raise RuntimeError(f"{path.name} is not laid out on the 2015 atlas's cells")
         self.transform = transform
 
     def cell(self, lat: float, lon: float) -> tuple[int, int]:
@@ -228,7 +236,7 @@ class Atlas:
 
 
 def darkness_at_value(brightness: float) -> dict:
-    """An atlas value as the app's DarknessAt, without the change since 2014."""
+    """A sky glow value as the app's DarknessAt, without its change record."""
     return {"brightness": significant(brightness), "timesNatural": significant(brightness / NATURAL_SKY, 3), "band": band(brightness)}
 
 
@@ -241,45 +249,48 @@ def darkness_at(atlas: Atlas, lat: float, lon: float) -> dict:
 
 def make_darkness(region: Region, pbf: Path, ledger: Ledger) -> None:
     from .travel import lead_positions
+    from . import skyglow  # noqa: PLC0415
 
-    tif = fetch_atlas(ledger)
     region_data = json.loads((region.content / "region.json").read_text())
     box = region_data["mapBox"]
-    atlas = Atlas(tif)
+    glow = skyglow.open_glow(ledger)
+    growth = skyglow.Growth(ledger)
     try:
         leads = lead_positions(region, pbf)
         destinations = published(region.id)  # only published destinations reach the app's data: decision D7
         places = {**leads, **destinations}
-        layout = grid_layout(atlas, box)
+        layout = grid_layout(glow, box)
         squares = change_squares(layout)
-        darkness = {key: darkness_at(atlas, *at) for key, at in places.items()}
-        change, change_note = nightlights.change_for(region, {**places, **squares}, ledger)
-        for key in darkness:
-            darkness[key]["change"] = change.get(key)
+        darkness = {key: {**darkness_at(glow, *at), "change": growth.change_at(*at)} for key, at in places.items()}
 
         pmtiles = region.content / "darkness.pmtiles"
-        overlay.build(atlas, box, region, pmtiles, ledger)
+        overlay.build(glow, box, region, pmtiles, ledger)
         grid_path = region.content / GRID_FILE
-        grid = write_grid(atlas, layout, {key: change.get(key) for key in squares}, grid_path)
+        grid = write_grid(glow, layout, {key: growth.change_at(*at) for key, at in squares.items()}, grid_path)
         ledger.output(grid_path)
     finally:
-        atlas.close()
+        glow.close()
+        growth.close()
 
-    layers = ["sky-brightness", *(["night-lights"] if change else [])]
+    layers = ["sky-brightness", "night-lights"]
+    rules = growth.pooled["rules"]
     method = {
-        "darkness": f"The atlas value in the cell each place falls in: artificial sky brightness overhead, in mcd/m², compared with a natural sky of {NATURAL_SKY}. "
-                    "band is the atlas authors' level, 1 to 5 (src/lib/map/glow.ts).",
-        "change": change_method(region),
-        "grid": f"The atlas cells over the whole map area, and the change since {region.change.from_year} at the middle of each square of "
+        "darkness": f"The {skyglow.YEAR} sky glow in the cell each place falls in: artificial sky brightness overhead, in mcd/m², compared with a "
+                    f"natural sky of {NATURAL_SKY}. band is the atlas authors' level, 1 to 5 (src/lib/map/glow.ts).",
+        "change": skyglow.method(rules),
+        "grid": f"The sky glow's cells over the whole map area, and the growth since {rules.from_year} at the middle of each square of "
                 f"{SIDE} by {SIDE} of them, for a spot the person chooses.",
     }
     app = {
         **ledger.header(*layers),
-        "dataYear": ATLAS_YEAR,
+        "dataYear": skyglow.YEAR,
+        "atlasYear": ATLAS_YEAR,
         "naturalSky": NATURAL_SKY,
         "method": method,
-        "change": {"fromYear": region.change.from_year, "toYear": region.change.to_year, "worked": bool(change), "note": change_note},
-        "overlay": {"file": pmtiles.name, "dataYear": ATLAS_YEAR, "minZoom": region.zooms[0], "maxZoom": region.zooms[1], "bounds": box},
+        "change": {"fromYear": rules.from_year, "toYear": rules.to_year, "worked": True,
+                   "note": f"Counted in every value: the 2015 atlas raised by the growth of satellite light from {rules.from_year} to {rules.to_year}. "
+                           "Satellites see little of the blue light of white LEDs, so the real sky may be brighter still."},
+        "overlay": {"file": pmtiles.name, "dataYear": skyglow.YEAR, "minZoom": region.zooms[0], "maxZoom": region.zooms[1], "bounds": box},
         "grid": grid,
         "destinations": {key: darkness[key] for key in destinations},
     }
@@ -289,7 +300,7 @@ def make_darkness(region: Region, pbf: Path, ledger: Ledger) -> None:
     research = {
         **ledger.header(*layers),
         "note": "Leads, not destinations: nothing about them is confirmed. Never read by the app.",
-        "dataYear": ATLAS_YEAR,
+        "dataYear": skyglow.YEAR,
         "method": method,
         "change": app["change"],
         "leads": [{"id": lead.id, "name": lead.name, "at": {"lat": leads[lead.id][0], "lon": leads[lead.id][1]}, **darkness[lead.id]}
@@ -300,38 +311,24 @@ def make_darkness(region: Region, pbf: Path, ledger: Ledger) -> None:
     write_json(path, research)
     ledger.output(path)
     ledger.command("darkness", f"uv run python -m cosmos_pipeline {region.id} darkness",
-                   f"run on {date.today().isoformat()}; atlas cells read with rasterio {rasterio.__version__} (GDAL {rasterio.__gdal_version__})")
-
-
-def darkness_of(atlas: Atlas, region: Region, places: dict[str, tuple[float, float]], ledger: Ledger) -> tuple[dict, dict, str]:
-    """The atlas value and the change since 2014 at each place."""
-    darkness = {key: darkness_at(atlas, *at) for key, at in places.items()}
-    change, change_note = nightlights.change_for(region, places, ledger)
-    for key in darkness:
-        darkness[key]["change"] = change.get(key)
-    return darkness, change, change_note
+                   f"run on {date.today().isoformat()}; {skyglow.YEAR} sky glow cells read with rasterio {rasterio.__version__} (GDAL {rasterio.__gdal_version__})")
 
 
 def update_destinations(region: Region, ledger: Ledger) -> None:
     """Darkness for the published destinations only, leaving the overlay and the leads as they are."""
     path = region.content / "darkness.json"
     data = json.loads(path.read_text())
+    from . import skyglow  # noqa: PLC0415
+
     places = published(region.id)
-    atlas = Atlas(fetch_atlas(ledger))
-    try:
-        darkness, change, _ = darkness_of(atlas, region, places, ledger) if places else ({}, {}, "")
-    finally:
-        atlas.close()
+    darkness = {}
+    if places:
+        glow, growth = skyglow.open_glow(ledger), skyglow.Growth(ledger)
+        try:
+            darkness = {key: {**darkness_at(glow, *at), "change": growth.change_at(*at)} for key, at in places.items()}
+        finally:
+            glow.close()
+            growth.close()
     layers = list(data["layers"])
     write_json(path, {**data, **ledger.header(*layers), "destinations": darkness})
     ledger.output(path)
-
-
-def change_method(region: Region) -> str:
-    c = region.change
-    return (f"NASA Black Marble yearly night lights (VNP46A4), {c.to_year} against {c.from_year}. Light from each patch of ground within "
-            f"{c.reach_km:g} km is weighted by distance to the power -{c.falloff:g} (Walker 1977), counting patches nearer than {c.near_km:g} km "
-            f"as if at {c.near_km:g} km. ratio is the weighted light in {c.to_year} divided by {c.from_year}'s. A ratio of {c.rise:g} or more says the area "
-            f"may have brightened since the atlas; it never replaces the atlas value. Satellites see little of the blue light from white LEDs, "
-            f"so the real rise may be larger. Only patches with good or poor quality in both years count; if they hold less than "
-            f"{c.coverage:.0%} of the weighted ground, the change is unclear.")

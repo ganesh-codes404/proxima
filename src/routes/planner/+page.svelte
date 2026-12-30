@@ -10,7 +10,7 @@
 	import { tonight } from '#lib/sky/engine.ts';
 	import { loadSpot, type Spot, type SpotWorld } from '#lib/spot/load.ts';
 	import { FORECAST_DAYS, landToward, momentsWithin, nightReport, stayWindow, type NightReport, type Stay } from '#lib/spot/report.ts';
-	import { loadBestSpots, spotLevel, spotsNear, spotWhy, type BestSpot } from '#lib/spot/spots.ts';
+	import { growthWords, loadBestSpots, spotLevel, spotsNear, spotWhy, type BestSpot } from '#lib/spot/spots.ts';
 	import { cautionText } from '#lib/spot/where.ts';
 	import { clock, compass, fullDate, weekday } from '#lib/tonight/words.ts';
 	import BigAnswer from '#lib/ui/BigAnswer.svelte';
@@ -267,7 +267,7 @@
 					<p class="lead">No long dark stretch: the Moon is up for nearly all the dark hours.</p>
 					<p class="quiet">The Moon and the planets are still worth a look. For the faint stars, try a night nearer the new Moon.</p>
 				{/if}
-				{#if report.level}<p class="quiet small">{darknessWord[report.level]} here, from the 2015 atlas{world.darkness?.change?.verdict === 'may-have-brightened' ? ', and towns nearby may have grown brighter since' : ''}.</p>{/if}
+				{#if report.level}<p class="quiet small">{darknessWord[report.level]} here, by the 2025 sky glow{(world.darkness?.change?.ratio ?? 1) >= 1.5 ? `: town light here is about ${growthWords(world.darkness!.change!.ratio!)} what it was in 2014, and that is counted` : ''}.</p>{/if}
 			</section>
 
 			<section aria-labelledby="night">
@@ -372,7 +372,7 @@
 
 			<section class="sources" aria-label="Where this comes from">
 				<p class="quiet small">
-					Places and restricted land from OpenStreetMap (© OpenStreetMap contributors, ODbL). Darkness from the 2015 World Atlas of Artificial Night Sky Brightness (Falchi and others, CC BY-NC 4.0), with towns’ growth since 2014 from NASA’s Black Marble. Typical haze from NASA’s VIIRS Deep Blue maps.
+					Places and restricted land from OpenStreetMap (© OpenStreetMap contributors, ODbL). Darkness from the 2025 sky glow: the World Atlas of Artificial Night Sky Brightness (Falchi and others, CC BY-NC 4.0), modelled from 2014 satellite data, raised by the growth of NASA’s Black Marble satellite light to 2025. Satellites miss much of the light of white LEDs, so the sky may be brighter still. Typical haze from NASA’s VIIRS Deep Blue maps.
 					{#if report.basis === 'forecast'}Cloud and haze forecast by Open-Meteo.{:else}How often the sky is clear from {CLEAR_NIGHTS_SOURCE.name}, 2021 to 2025: the usual weather, not a forecast.{/if}
 					Heights: {world.heights.disclaimer}.
 				</p>

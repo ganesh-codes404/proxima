@@ -12,7 +12,7 @@ export const SPOT_ID = 'spot';
 
 export type SpotParts = {
 	at: GeoPoint;
-	/** From the darkness grid, or null until it loads or where the atlas has no value. */
+	/** From the darkness grid, or null until it loads or where the sky glow has no value. */
 	darkness: DarknessAt | null;
 	forecast: Forecast | null;
 };

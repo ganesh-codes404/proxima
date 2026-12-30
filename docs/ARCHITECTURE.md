@@ -22,7 +22,7 @@ Keep the app Cosmos already is: static SvelteKit pages that do their calculation
 | Places | `src/content/places.ts`, `src/lib/places` | Every fact needs a visit, phone call or official link. Drafts never reach the finished site. Checks expire after six months. A second person must review. Nine Hyderabad drafts, nothing published | Keep every rule. Generalise the record into a Destination |
 | Map | `src/lib/map`, `src/lib/ui/PlaceMap.svelte` | MapLibre with OpenFreeMap tiles, Cosmos's own short layer list with no borders, one box inside India around Hyderabad, and the 2015 sky-glow image | Keep. Add a box per region, overlays as PMTiles (the first is on the dev map), travel-time zones and routes |
 | Towns | `src/content/towns.json` (3,748 GeoNames towns), `src/content/cities.ts` (Hyderabad, Bengaluru) | Town search, nearest town chosen on the device | Keep for Tonight. The two cities become regions |
-| Data scripts | `scripts/*.mjs` | Sky glow from the 2015 atlas, clear-night records, sky art, content | The geographical ones move into the pipeline |
+| Data scripts | `scripts/*.mjs` | Sky glow picture from the pipeline's 2025 sky glow, clear-night records, sky art, content | The geographical ones move into the pipeline |
 | Research | `research/candidates-*.md` | Leads for Bengaluru and Hyderabad from official pages, with reasons for rejecting some | Seeded the Bengaluru leads, now in the region file and the [review sheet](reviews/bengaluru.md) |
 | iPhone app | `ios/`, Capacitor 9.2 | The same build inside a native shell | Keep |
 | Tests | `tests/`, 357 tests in 13 files | Astronomy against JPL, verdicts, weather, places rules, map borders, page structure | Keep, and add more for each phase |
@@ -110,8 +110,8 @@ Sizes were estimates. Phase 2 measured the travel files: 24 for Bengaluru, up to
 | --- | --- | --- | --- |
 | `region.json` | Name, reference point, map box, default time bands, starting neighbourhoods, data versions | Under 50 KB | When starting points change |
 | `travel/<group>.json`, one per group of starting points covering about 10 km | For each starting point in the group: areas reachable in 15-minute steps, by car and two-wheeler. Later, minutes and km to every published destination, with road warnings and route lines. Since Phase 11, the trip to the darkest area within each longest trip, with its route. Times to leads stay in `research/generated/`, never in the app's files | Up to 248 KB each in Phase 2, measured; up to 353 KB with routes and the areas | Every few months, from fresh map data |
-| `darkness.json` | For each destination and lead: the atlas's town-light value, its level, and the change in satellite lights since 2014 | Under 100 KB | Yearly |
-| `darkness-grid.bin` | Phase 11. The atlas's town light for every cell of the map box, coded in 16 bits to within 0.013%, then for each square of 6 by 6 cells the change in satellite lights since 2014. `darkness.json` describes its layout | About 700 KB, measured | Yearly |
+| `darkness.json` | For each destination and lead: town light from the 2025 sky glow, its level, and how much satellite light grew since 2014 (already counted in the town light) | Under 100 KB | Yearly |
+| `darkness-grid.bin` | Phase 11. The 2025 sky glow's town light for every cell of the map box, coded in 16 bits to within 0.013%, then for each square of 6 by 6 cells the change in satellite lights since 2014. `darkness.json` describes its layout | About 700 KB, measured | Yearly |
 | `areas.json` | Phase 11. The darkest areas the travel files point to: middle, the road trips end on, the nearest town or village, darkness and change, and restricted land the map marks within 4 km. Never a place to stop | 30 to 38 KB, measured | With the travel files |
 | `horizon.json` | For each destination: the height of the horizon in every direction, with Copernicus's notice and disclaimer. Leads' profiles stay in `research/generated/` | About 1.7 KB each, measured | When destinations are added |
 | `darkness.pmtiles` | The darkness overlay, as map tiles | 274 KB for Bengaluru, at zooms 4 to 8 | Yearly |
@@ -141,7 +141,7 @@ Large downloads stay outside the project, in a folder Git ignores, with checksum
 2. The app loads `region.json` and the one travel file for that starting point's group.
 3. The engine keeps published destinations within the chosen travel time and way of travelling. It keeps a reason for each one it leaves out.
 4. The app asks for weather for those destinations, by id through the Worker, or by their coordinates from the iPhone app.
-5. For each night and each destination, the engine works out darkness hour by hour from the astronomy, the atlas and the Moon. It adds the forecast, the horizon and any event, and finds the best viewing hours.
+5. For each night and each destination, the engine works out darkness hour by hour from the astronomy, the 2025 sky glow and the Moon. It adds the forecast, the horizon and any event, and finds the best viewing hours.
 6. It scores and ranks destinations in three groups and writes reasons, limits and a trip plan. [PLANNING_ENGINE.md](PLANNING_ENGINE.md) has the details.
 7. Whatever the checked places, the engine also plans the darkest areas within the chosen trip, from the travel file and `areas.json`, and the person's own spot if they chose one. These are listed after the checked places, never mixed with them, and each says that nobody has checked it (Phase 11).
 8. The map shows the starting point, travel-time zones, the darkness overlay, destinations, lettered area squares, the person's spot and the chosen route.
@@ -180,7 +180,7 @@ Large downloads stay outside the project, in a folder Git ignores, with checksum
 | D6 | The planner counts moonlight for dark-sky goals. Tonight's rule stays as it is | Agree |
 | D7 | Unverified places stay out of the finished app. Dark areas show only on the overlay. *Changed 29 December 2026: the Plan screen may suggest the darkest areas within reach, as areas, never as places to stop ([decisions.md](decisions.md), Phase 11). Narrowed 30 December 2026: Planner search may find a map place that only shares a hidden place's name, never the hidden place itself ([decisions.md](decisions.md))* | Agree |
 | D8 | Four time bands, three groups: quick escape (up to 45 min), worth the drive (45 min to 3 h), destination experience (3 h or more, overnight stay required) | Agree, or say how you want the bands grouped |
-| D9 | The 2015 atlas is licensed for non-commercial use only, so Cosmos stays non-commercial while it uses it. The protected-areas database (WDPA) is not used, because of its terms | Agree |
+| D9 | The 2015 atlas is licensed for non-commercial use only, so Cosmos stays non-commercial while it uses it. The 2025 sky glow is made from it, so the same holds. The protected-areas database (WDPA) is not used, because of its terms | Agree |
 | D10 | Travel times: show clear-road times with a rush-hour allowance for the part inside the city, worked out from TomTom's published Bengaluru figures and labelled as an estimate. Alternatively show clear-road times only. Always link to live traffic in the person's own maps app | Allowance, labelled |
 | D11 | Satellite files from NASA need a free NASA Earthdata account, opened by you | Your choice. Without it, Cosmos cannot flag areas that have brightened since 2014 |
 

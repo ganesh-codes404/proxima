@@ -81,7 +81,7 @@ export type PlanWorld = {
 	destinations: Destination[];
 	/** trips[originId][destinationId][mode]. A missing trip means no route was found. */
 	trips: Record<string, Record<string, Partial<Record<Mode, Trip>>>>;
-	/** The atlas at each destination. A missing entry makes darkness unknown. */
+	/** The 2025 sky glow at each destination. A missing entry makes darkness unknown. */
 	darkness: Record<string, DarknessAt>;
 	/** The land around each destination. A missing entry makes the horizon unknown. */
 	horizons: Record<string, HorizonAt>;

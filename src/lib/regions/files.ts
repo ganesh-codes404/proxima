@@ -23,7 +23,7 @@ export type RegionFiles = {
 	overlayUrl: string;
 	/** The darkest areas trips reach (Phase 11), or null when the pipeline has not made them. */
 	areas(): Promise<RegionAreas | null>;
-	/** The atlas over the whole map area, fetched only when the person chooses a spot of their own. */
+	/** The sky glow over the whole map area, fetched only when the person chooses a spot of their own. */
 	grid(darkness: RegionDarkness): Promise<DarknessGrid | null>;
 };
 

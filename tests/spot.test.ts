@@ -15,7 +15,7 @@ import { unpackHorizon, type Outline, type TerrainIndex } from '#lib/spot/files.
 import { aboveGround, heightAt, roughHorizon, squaresWithin, SETTING } from '#lib/spot/horizon.ts';
 import { momentsWithin, nightReport, stayWindow, type SpotNight } from '#lib/spot/report.ts';
 import { coordinatesIn, fileOf, filesOf, filingOf, findPlaces, fold, skeleton, type PlaceEntry, type PlaceIndex } from '#lib/spot/search.ts';
-import { spotLevel, spotsNear, type BestSpot, type SpotsFile } from '#lib/spot/spots.ts';
+import { spotLevel, spotsNear, spotWhy, type BestSpot, type SpotsFile } from '#lib/spot/spots.ts';
 import { cautionsAt, cautionText, covers, kmToEdge, squareOf, stateAt } from '#lib/spot/where.ts';
 
 // The Planner's spot anywhere in the six states (December 2026: "the app judges, with a huge asterisk").
@@ -314,8 +314,10 @@ describe('the best spots', () => {
 		const near = spotsNear(file.spots, KALAWARA, 150, 4);
 		expect(near.map((s) => s.km)).toEqual(near.map((s) => s.km).toSorted((a, b) => a - b));
 		expect(near.length).toBeLessThanOrEqual(4);
-		const spot = { atlas: 0.002, brightened: 1 } as BestSpot;
-		expect(spotLevel(spot)).toBe('excellent');
-		expect(spotLevel({ ...spot, atlas: 20 })).toBe('bright');
+		expect(spotLevel({ glow: 0.002 })).toBe('excellent');
+		expect(spotLevel({ glow: 20 })).toBe('bright');
+		// The growth since 2014 is in the glow already: words for it never change the level.
+		expect(spotWhy({ ...file.spots[0]!, growth: 3 })).toContain('Town light here is about 3 times what it was in 2014, by satellite. That is counted.');
+		expect(spotWhy({ ...file.spots[0]!, growth: 1.2 }).some((line) => line.includes('2014'))).toBe(false);
 	});
 });

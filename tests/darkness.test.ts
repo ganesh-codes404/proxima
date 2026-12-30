@@ -122,11 +122,11 @@ describe('the darkness factor', () => {
 		const { withMoon } = darknessMoment(null, null);
 		expect(withMoon).toEqual({ low: 0, high: 1 });
 	});
-	test('brightening since 2014 lowers only the low end', () => {
-		const before = darknessMoment(atlas(0.05), null).withMoon;
-		const after = darknessMoment(atlas(0.05, { fromYear: 2014, toYear: 2025, ratio: 2, coverage: 1, verdict: 'may-have-brightened' }), null).withMoon;
-		expect(after.high).toBe(before.high);
-		expect(after.low).toBeLessThan(before.low);
+	test('the growth since 2014 is already in the 2025 sky glow, so its record never counts it twice', () => {
+		const plain = darknessMoment(atlas(0.05), null);
+		const grown = darknessMoment(atlas(0.05, { fromYear: 2014, toYear: 2025, ratio: 2, coverage: 1, verdict: 'may-have-brightened' }), null);
+		expect(grown.withMoon).toEqual(plain.withMoon);
+		expect(grown.moonless).toEqual(plain.moonless);
 	});
 	test('past the brightest sky the model covers, the low end is nothing', () => {
 		expect(darknessMoment(atlas(10), null).withMoon.low).toBe(0);

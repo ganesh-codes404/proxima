@@ -1,5 +1,6 @@
 import type { GeoPoint } from '../core/contracts.ts';
 import { kmBetween } from '../core/location.ts';
+import { glowBand, NATURAL_SKY } from '../map/glow.ts';
 import { darknessLevel, darknessMoment, type DarknessLevel } from '../planner/darkness.ts';
 
 // The best places Cosmos found for a night out in the six states, from pipeline/cosmos_pipeline/spots.py. Nobody
@@ -15,9 +16,9 @@ export type BestSpot = {
 	district: string;
 	state: string;
 	heightM: number | null;
-	/** The 2015 atlas, mcd per square metre, and how much brighter towns may have grown since 2014 (1 for no sign). */
-	atlas: number;
-	brightened: number;
+	/** The 2025 sky glow, mcd per square metre, and how much it grew since 2014 (already counted in glow; 1 for none). */
+	glow: number;
+	growth: number;
 	/** The land's average height all round, and its highest toward the south, in degrees. */
 	landMean: number;
 	southMost: number;
@@ -32,9 +33,8 @@ export type SpotsFile = { notChecked: string; method: string; spots: BestSpot[] 
 export const loadBestSpots = async () => (await import('#content/states/spots.json')).default as unknown as SpotsFile;
 
 /** The darkness words for a best spot, from the low end of its moonless range, as for any place. */
-export function spotLevel({ atlas, brightened }: Pick<BestSpot, 'atlas' | 'brightened'>): DarknessLevel {
-	const change = brightened > 1 ? { fromYear: 2014, toYear: 2025, ratio: brightened, coverage: 1, verdict: 'may-have-brightened' as const } : null;
-	return darknessLevel(darknessMoment({ brightness: atlas, timesNatural: atlas / 0.174, band: 1, change }, null).moonless.low);
+export function spotLevel({ glow }: Pick<BestSpot, 'glow'>): DarknessLevel {
+	return darknessLevel(darknessMoment({ brightness: glow, timesNatural: glow / NATURAL_SKY, band: glowBand(glow), change: null }, null).moonless.low);
 }
 
 /** Best spots within `km` of a point, nearest first, each with its distance in a straight line. */
@@ -56,6 +56,13 @@ export function spotWhy(spot: BestSpot): string[] {
 			? 'The map shows a road or track right by it.'
 			: `The map’s nearest road or track is ${spot.roadKm.toLocaleString('en-IN', { maximumFractionDigits: 1 })} km away in a straight line: expect a walk.`
 	);
-	if (spot.brightened > 1) why.push('Towns nearby may have grown brighter since 2014.');
+	if (spot.growth >= 1.5) why.push(`Town light here is about ${growthWords(spot.growth)} what it was in 2014, by satellite. That is counted.`);
 	return why;
+}
+
+/** A growth in town light as plain words: "one and a half times", "twice", "3 times". */
+export function growthWords(growth: number): string {
+	if (growth < 1.75) return 'one and a half times';
+	if (growth < 2.5) return 'twice';
+	return `${Math.round(growth)} times`;
 }

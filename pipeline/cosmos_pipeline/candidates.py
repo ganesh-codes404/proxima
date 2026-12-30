@@ -18,7 +18,7 @@ from pathlib import Path
 
 from shapely import MultiPolygon, Point, Polygon, STRtree, prepare
 
-from . import darkness, osm, review, screen
+from . import darkness, osm, review, screen, skyglow
 from .closures import decode
 from .geo import km_between
 from .provenance import Ledger, write_json
@@ -170,7 +170,7 @@ def make_leads(region: Region, pbf: Path, ledger: Ledger) -> None:
             raise RuntimeError(f"{lead.id} has a position but no {' or '.join(missing)} yet: run those steps first")
 
     screening = screen.Screen(screen.load_areas(pbf), region.screen.near_km)
-    atlas = darkness.Atlas(darkness.fetch_atlas(ledger))
+    atlas = skyglow.open_glow(ledger)  # the 2025 sky glow, read like the atlas
     reach = Reach(region)
     try:
         candidates, left_out, beside = find_candidates(region, pbf, reach, atlas, screening, positions, {l.osm for l in region.leads if l.osm})

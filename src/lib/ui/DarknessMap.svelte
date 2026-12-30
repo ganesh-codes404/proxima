@@ -71,7 +71,7 @@
 <section>
 	<GlowCaption dataYear={darkness.overlay.dataYear} />
 	<p class="quiet">
-		Change since {darkness.change.fromYear}: {darkness.change.note}
+		Growth since {darkness.change.fromYear}: {darkness.change.note}
 	</p>
 </section>
 

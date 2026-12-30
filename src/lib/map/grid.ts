@@ -3,8 +3,8 @@ import type { DarknessAt } from './darkness.ts';
 import { glowBand, NATURAL_SKY } from './glow.ts';
 
 /**
- * The layout of a region's darkness grid, as darkness.json gives it: the 2015 atlas over the whole map area, and the
- * change since 2014 for each square of `change.side` by `change.side` atlas cells. The bytes are in the file it
+ * The layout of a region's darkness grid, as darkness.json gives it: the 2025 sky glow over the whole map area, on the
+ * atlas's own cells, and its growth since 2014 for each square of `change.side` by `change.side` cells. The bytes are in the file it
  * names. Made by write_grid in pipeline/cosmos_pipeline/darkness.py, which says how they are laid out.
  */
 export type GridLayout = {
@@ -34,7 +34,7 @@ export function readGrid(layout: GridLayout, buffer: ArrayBuffer, years: { fromY
 const significant = (value: number, digits: number) => Number(value.toPrecision(digits));
 
 /**
- * The atlas at a point, as darkness.json gives it for a destination, with the change for the square it falls in.
+ * The sky glow at a point, as darkness.json gives it for a destination, with the growth for the square it falls in.
  * Null outside the grid, or where the atlas has no value. A point on an edge belongs to the cell east or south of
  * it, as the pipeline reads the atlas.
  */

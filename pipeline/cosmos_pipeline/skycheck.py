@@ -3,7 +3,7 @@
 Globe at Night (https://globeatnight.org) collects what people see at night: the faintest of its star charts that
 matches their sky, and sometimes a sky-meter reading. Its data is under CC BY 4.0. This step keeps observations made
 under a clear sky inside the map area, drops the free-text comments, rounds each position to 0.01 degree (about
-1 km) for the file, and adds the 2015 atlas value at the exact position. scripts/darkness-check.mjs then sets them
+1 km) for the file, and adds the 2025 sky glow (skyglow.py) and the 2015 atlas value at the exact position. scripts/darkness-check.mjs then sets them
 against the app's own darkness model, after leaving out those made in twilight or with the Moon up.
 """
 
@@ -14,6 +14,7 @@ import urllib.request
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
+from . import skyglow
 from .darkness import Atlas, darkness_at, fetch_atlas
 from .osm import USER_AGENT
 from .provenance import Ledger, sha256_file, write_json
@@ -119,14 +120,16 @@ def make_skycheck(region: Region, ledger: Ledger) -> None:
     found = unique(found)
     disagree = sum(1 for o in found if not o.pop("fileUtAgrees"))
 
-    atlas = Atlas(fetch_atlas(ledger))
+    atlas, glow = Atlas(fetch_atlas(ledger)), skyglow.open_glow(ledger)
     try:
         for o in found:
-            o["atlas"] = darkness_at(atlas, o["lat"], o["lon"])["brightness"]
+            o["atlas"] = darkness_at(glow, o["lat"], o["lon"])["brightness"]
+            o["atlas2015"] = darkness_at(atlas, o["lat"], o["lon"])["brightness"]
             # The file keeps positions to about 1 km: many observations are made at home.
             o["lat"], o["lon"] = round(o["lat"], 2), round(o["lon"], 2)
     finally:
         atlas.close()
+        glow.close()
 
     together = hashlib.sha256("".join(s["checksum"] for s in sources).encode()).hexdigest()
     ledger.layer("globe-at-night", source="Globe at Night, yearly observation files", url=PAGE, version=f"{min(FILES)} to {max(FILES)}",
@@ -134,13 +137,13 @@ def make_skycheck(region: Region, ledger: Ledger) -> None:
                  note="The checksum is of the yearly files' own checksums, in year order; each is listed in globe-at-night.json")
     path = region.research / "globe-at-night.json"
     write_json(path, {
-        **ledger.header("globe-at-night", "sky-brightness"),
+        **ledger.header("globe-at-night", "sky-brightness", "night-lights"),
         "note": "Observations by Globe at Night participants, not by Cosmos. Research only: never read by the app.",
         "credit": "Globe at Night (globeatnight.org), under CC BY 4.0. Positions rounded to 0.01 degree; comments left out.",
         "method": (f"Rows inside the map area, with positions given to at least {PLACES} decimal places, cloud cover 'clear', a local date and time, and a chart from 0 to 7 or a sky-meter reading "
                    f"from {SQM_RANGE[0]} to {SQM_RANGE[1]}; exact repeats dropped. ut: from the local time, India being 5 h 30 min ahead; "
                    f"the files' own UT disagreed for {disagree} of them, mostly by being 5 h 30 min after local time instead of before. "
-                   f"atlas: the 2015 atlas value in mcd/m² at the exact position."),
+                   f"atlas: the 2025 sky glow in mcd/m² at the exact position, the town light the app's model uses; atlas2015: the 2015 atlas value there."),
         "sources": sources,
         "observations": sorted(found, key=lambda o: (o["ut"], o["lat"], o["lon"])),
     })

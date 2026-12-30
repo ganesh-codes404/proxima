@@ -16,14 +16,14 @@ const official = <T extends string | boolean | string[]>(value: T, sourceUrl: st
 const FOREST = 'https://deccanwoodsandtrails.com';
 const HOTELS = 'https://tourism.telangana.gov.in/all-hotels';
 
-/** Read from the 2015 world atlas with `npm run sky-glow` on 19 December 2026. */
+/** Read from the 2025 sky glow with `npm run sky-glow` on 30 December 2026. */
 const glow = (band: SkyGlow['band']): Calculated<SkyGlow> => ({
-	value: { band, dataYear: 2015 },
+	value: { band, dataYear: 2025 },
 	provenance: {
 		kind: 'calculated',
-		source: 'World Atlas of Artificial Night Sky Brightness, 2015 (Falchi and others)',
+		source: 'The 2025 sky glow: the World Atlas of Artificial Night Sky Brightness, 2015 (Falchi and others), raised by the growth of NASA Black Marble satellite light from 2014 to 2025',
 		url: 'https://doi.org/10.5880/GFZ.1.4.2016.001',
-		asOf: '2026-12-19'
+		asOf: '2026-12-30'
 	}
 });
 /** Asked once, on 19 December 2026, from the middle of Hyderabad, for empty roads. */
@@ -75,7 +75,7 @@ export const hyderabad: Destination[] = [
 		about: official('A night camp in tents every Saturday, run by the state forest corporation.', `${FOREST}/product/nature-camp/`),
 		nightAccess: official('booking-required', `${FOREST}/product/nature-camp/`),
 		stay: official(true, `${FOREST}/product/nature-camp/`),
-		skyGlow: glow(4),
+		skyGlow: glow(5),
 		drive: drive(15, 19)
 	},
 	{
@@ -117,7 +117,7 @@ export const hyderabad: Destination[] = [
 			['Leopards, tigers and wild dogs live in this reserve.', 'A guide is required for every trek and safari.'],
 			`${FOREST}/munnanur-jungle-resort-on-the-tigers-trail/`
 		),
-		skyGlow: glow(2),
+		skyGlow: glow(3),
 		drive: drive(137, 116)
 	},
 	{

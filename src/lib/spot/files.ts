@@ -61,7 +61,7 @@ export function placeFile(file: string): Promise<PlaceEntry[]> {
 	return found;
 }
 
-/** The atlas over one square, or null where the six states' data does not reach. */
+/** The 2025 sky glow over one square, or null where the six states' data does not reach. */
 export async function darknessTile(square: string): Promise<DarknessGrid | null> {
 	const index = await darknessIndex();
 	const layout = index.tiles[square];
