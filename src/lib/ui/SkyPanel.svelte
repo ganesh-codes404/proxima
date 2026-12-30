@@ -691,11 +691,18 @@
 	}
 	.over {
 		display: flex;
+		flex-wrap: wrap;
 		align-items: center;
-		gap: 0.75rem;
+		gap: 0.5rem 0.75rem;
 		padding: calc(0.75rem + env(safe-area-inset-top)) 1.25rem 0;
 		color: var(--quiet);
 		font-size: var(--type-subhead);
+	}
+	/* The hint gets a line of its own under the buttons, rather than a narrow column between them. */
+	.over p {
+		order: 1;
+		flex-basis: 100%;
+		margin: 0;
 	}
 	.rocks path {
 		stroke: #06070a;

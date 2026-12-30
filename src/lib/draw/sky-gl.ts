@@ -1,4 +1,5 @@
 import milkyWay from '#content/art/milky-way.webp';
+import milkyWayFine from '#content/art/milky-way-8k.webp';
 import moonSkin from '#content/art/moon-small.webp';
 import starFile from '#content/art/stars.bin?url';
 import type { Globe } from '../sky/globe.ts';
@@ -73,10 +74,16 @@ void main() {
 	// The Milky Way, from NASA's map of 1.7 billion stars.
 	vec3 e = d * turn; // back to the year-2000 sky
 	vec2 uv = vec2(fract(.5 - atan(e.y, e.x) / (2. * PI)), .5 - asin(clamp(e.z, -1., 1.)) / PI);
-	vec3 soft = textureLod(band, uv, 4.).rgb;
+	// The 4K map or the 8K one: each blur step down halves the size, so the 8K takes one more for the same glow.
+	float shift = log2(max(float(textureSize(band, 0).y), 2048.) / 2048.);
+	vec3 soft = textureLod(band, uv, 4. + shift).rgb;
 	soft *= soft;
-	// Fine detail where the band is bright. Elsewhere the map is mostly speckle, so it is smoothed.
-	vec3 far = mix(textureLod(band, uv, 3.).rgb, textureLod(band, uv, 0.).rgb, smoothstep(.02, .09, dot(soft, vec3(.34))));
+	// Fine detail where the band is bright, as fine as each screen pixel can show. Elsewhere the map is mostly
+	// speckle, so it is smoothed. The steps between pixels skip the seam where the map's two edges meet.
+	vec2 across = dFdx(uv), down = dFdy(uv);
+	across.x -= round(across.x);
+	down.x -= round(down.x);
+	vec3 far = mix(textureLod(band, uv, 3. + shift).rgb, textureGrad(band, uv, across, down).rgb, smoothstep(.02, .09, dot(soft, vec3(.34))));
 	far *= far;
 	float grey = dot(far, vec3(.3, .55, .15));
 	far = mix(vec3(grey), far, 1.38);
@@ -252,6 +259,36 @@ export const towards = ({ altitude, azimuth }: Direction): [number, number, numb
 
 export type SkyDrawing = { draw(scene: SkyScene): void; close(): void };
 
+/** The 4K Milky Way holds this many of its pixels for each radian of sky. */
+const BAND_PIXELS = 2048 / Math.PI;
+/** Where this device's experience of the 8K Milky Way is kept: 'trying' while it goes onto the chip, 'failed' after. */
+export const FINE_BAND_KEY = 'cosmos:sky-detail';
+
+/**
+ * Whether to try the 8K Milky Way here. On the chip it takes 170 MB, against 43 MB for the 4K. The 4K stays where
+ * the chip is too small, where the device says it has little memory or wants to save data, and where a try failed
+ * before, or never finished: the page was most likely closed by the phone for using too much memory.
+ */
+export function mayTryFineBand(gl: WebGL2RenderingContext, device: Navigator & { deviceMemory?: number; connection?: { saveData?: boolean } } = navigator) {
+	if ((gl.getParameter(gl.MAX_TEXTURE_SIZE) as number) < 8192) return false;
+	if (device.deviceMemory !== undefined && device.deviceMemory < 4) return false;
+	if (device.connection?.saveData) return false;
+	try {
+		return localStorage.getItem(FINE_BAND_KEY) === null; // without a place to keep the guard, the 4K stays too
+	} catch {
+		return false;
+	}
+}
+
+function keepFineBand(value: 'trying' | 'failed' | null) {
+	try {
+		if (value) localStorage.setItem(FINE_BAND_KEY, value);
+		else localStorage.removeItem(FINE_BAND_KEY);
+	} catch {
+		// Nothing to keep it in.
+	}
+}
+
 /** Draws the sky on the graphics chip. Returns null if the device cannot. `changed` is called as each picture arrives. */
 export function skyDrawing(canvas: HTMLCanvasElement, changed: () => void): SkyDrawing | null {
 	const gl = open(canvas);
@@ -269,6 +306,9 @@ export function skyDrawing(canvas: HTMLCanvasElement, changed: () => void): SkyD
 	}
 	let closed = false;
 	let bandReady = 0;
+	let band: WebGLTexture | null = null;
+	/** The 8K Milky Way: not wanted yet, not to be tried here, on its way, or drawn. */
+	let fine: 'later' | 'never' | 'coming' | 'here' = 'later';
 	let moonReady = false;
 	let starCount = 0;
 	const nothing = gl.createVertexArray();
@@ -282,13 +322,56 @@ export function skyDrawing(canvas: HTMLCanvasElement, changed: () => void): SkyD
 	gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 32, 0);
 	gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 32, 16);
 
-	const arrived = (done: () => void) => () => {
+	const arrived = <T>(done: (made: T) => void) => (made: T) => {
 		if (closed) return;
-		done();
+		done(made);
 		changed();
 	};
 	const failed = (problem: unknown) => console.warn('Part of the sky did not load', problem);
-	void picture(gl, milkyWay, 0).then(arrived(() => (bandReady = 1)), failed);
+	// Far from the sky's equator the map's pixels crowd together sideways, so they are read at a slant there.
+	void picture(gl, milkyWay, 0, { angles: 4 }).then(
+		arrived(({ texture }) => {
+			band = texture;
+			bandReady = 1;
+		}),
+		failed
+	);
+
+	// The 8K Milky Way replaces the 4K once the view shows more of the sky's detail than the 4K holds: the full
+	// screen or zoomed in on a phone, most screens of twice the usual sharpness.
+	const sharpen = () => {
+		fine = 'coming';
+		let decoding = false;
+		void picture(gl, milkyWayFine, 0, {
+			angles: 4,
+			decoding() {
+				if (closed) throw new Error('The sky was closed');
+				keepFineBand('trying');
+				decoding = true;
+			}
+		}).then(
+			({ texture }) => {
+				if (closed) return;
+				gl.deleteTexture(band);
+				band = texture;
+				fine = 'here';
+				changed();
+				// Long enough to have been drawn with it: a phone that runs out of memory closes the page before.
+				setTimeout(() => !closed && !gl.isContextLost() && keepFineBand(null), 3000);
+			},
+			(problem) => {
+				if (closed) return;
+				if (decoding) keepFineBand('failed'); // a file that did not arrive is tried again another time
+				fine = 'never';
+				gl.activeTexture(gl.TEXTURE0);
+				gl.bindTexture(gl.TEXTURE_2D, band);
+				console.warn('Cosmos is keeping the smaller Milky Way', problem);
+			}
+		);
+	};
+	canvas.addEventListener('webglcontextlost', () => {
+		if (!closed && fine !== 'later' && fine !== 'never') keepFineBand('failed');
+	});
 	void picture(gl, moonSkin, 1).then(arrived(() => (moonReady = true)), failed);
 	void fetch(starFile)
 		.then((response) => response.arrayBuffer())
@@ -317,6 +400,10 @@ export function skyDrawing(canvas: HTMLCanvasElement, changed: () => void): SkyD
 			if (closed || gl.isContextLost() || width < 1 || height < 1) return;
 			const density = Math.min(globalThis.devicePixelRatio || 1, 2);
 			const [w, h] = [Math.round(width * density), Math.round(height * density)];
+			if (fine === 'later' && bandReady && view.scale * density > BAND_PIXELS * 1.25) {
+				if (mayTryFineBand(gl)) sharpen();
+				else fine = 'never';
+			}
 			if (canvas.width !== w || canvas.height !== h) [canvas.width, canvas.height] = [w, h];
 			gl.viewport(0, 0, w, h);
 

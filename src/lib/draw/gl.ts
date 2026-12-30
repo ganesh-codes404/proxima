@@ -40,24 +40,50 @@ export function program(gl: WebGL2RenderingContext, vertex: string, fragment: st
 	};
 }
 
-/** Loads a picture onto the graphics chip. The pixels are decoded off the main thread, so nothing stutters. */
-export async function picture(gl: WebGL2RenderingContext, url: string, unit: number, { wrap = true, levels = true } = {}) {
+type PictureOptions = {
+	wrap?: boolean;
+	levels?: boolean;
+	/** Up to how many samples to read along a slanted footprint, where the chip can. */
+	angles?: number;
+	/** Called once the file has arrived, just before its pixels are decoded. Throwing stops the load. */
+	decoding?: () => void;
+};
+
+/**
+ * Loads a picture onto the graphics chip, bound to `unit`. The pixels are decoded off the main thread, so nothing
+ * stutters. Throws, leaving nothing behind, if the chip cannot hold it.
+ */
+export async function picture(gl: WebGL2RenderingContext, url: string, unit: number, { wrap = true, levels = true, angles = 1, decoding }: PictureOptions = {}) {
 	const response = await fetch(url);
 	if (!response.ok) throw new Error(`${response.status} from ${url}`);
-	const image = await createImageBitmap(await response.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+	const file = await response.blob();
+	decoding?.();
+	const image = await createImageBitmap(file, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+	const { width, height } = image;
 	const largest = gl.getParameter(gl.MAX_TEXTURE_SIZE) as number;
-	if (image.width > largest) throw new Error('This picture is too large for the graphics chip');
+	if (width > largest || height > largest) {
+		image.close();
+		throw new Error('This picture is too large for the graphics chip');
+	}
 	const texture = gl.createTexture();
 	gl.activeTexture(gl.TEXTURE0 + unit);
 	gl.bindTexture(gl.TEXTURE_2D, texture);
 	gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+	gl.getError(); // forget earlier mistakes, so the check below is about this picture
 	gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image);
 	image.close();
 	if (levels) gl.generateMipmap(gl.TEXTURE_2D);
+	if (gl.getError() === gl.OUT_OF_MEMORY) {
+		gl.deleteTexture(texture);
+		throw new Error('The graphics chip has no room for this picture');
+	}
 	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, levels ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR);
 	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
 	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, wrap ? gl.REPEAT : gl.CLAMP_TO_EDGE);
 	gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+	const slanted = angles > 1 && gl.getExtension('EXT_texture_filter_anisotropic');
+	if (slanted) gl.texParameterf(gl.TEXTURE_2D, slanted.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(angles, gl.getParameter(slanted.MAX_TEXTURE_MAX_ANISOTROPY_EXT) as number));
+	return { texture, width, height };
 }
 
 /** A triangle that covers everything, worked out from the corner number alone. */
