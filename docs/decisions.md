@@ -10,7 +10,11 @@ Newest first. Add an entry when a choice would surprise someone reading the code
 
 **The growth is counted once.** The planner no longer widens the darkness range downwards where an area brightened: that growth is now in the value itself. The growth is still recorded for each place, and words say so where town light has grown 1.5 times or more.
 
-**Still not enough, and the app says so.** Satellites miss much of the blue light of white LEDs. Against Globe at Night charts in the six states, skies seen in 2019 to 2025 were 3.22 magnitudes brighter than the 2015 atlas, and 2.75 brighter than the 2025 sky glow. Haze and nearby lights explain much of the rest ([report](reports/darkness-haze.md)). Every caption says the sky may be brighter still. D9 holds: the 2025 sky glow is made from the 2015 atlas, so Cosmos stays non-commercial.
+**Still not enough, and the app says so.** Satellites miss much of the blue light of white LEDs. Globe at Night cannot say how much is missing in the six states. At the 57 places where its charts can be judged (where no map is past the star-count model), observers saw skies about 1.65 magnitudes brighter than the 2025 sky glow and 1.87 brighter than the 2015 atlas, with ranges that overlap, and neither map ranks those places better than chance. A first check quoted 3.22 and 2.75 for 2019 to 2025; it left out the places past the model, which differ from map to map, so it compared different places. Haze and nearby lights explain much of the gap ([report](reports/darkness-haze.md)). Every caption says the sky may be brighter still.
+
+**Hotham's 2026 model, tested the same way** (30 December 2026), did no better: his published map (2023 light, 5 arc-minute cells) and his rule run on Black Marble 2025 light at 30 arc seconds rank the places no better than chance either, and miss by 1.65 and 1.42 magnitudes. His rule is about 3 times brighter than the 2025 sky glow on land, so 50 of the 90 best spots would show a level brighter, but which spots rank best hardly changes (rank agreement 0.94). The sky-meter readings are too few and too doubtful to judge by: 16 at 14 places, 4 of them city centres reading like dark countryside.
+
+D9 holds: the 2025 sky glow is made from the 2015 atlas, so Cosmos stays non-commercial.
 
 ## December 2026, six states, steps 2 to 5: any spot, any night
 
