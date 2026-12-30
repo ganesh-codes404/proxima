@@ -1,9 +1,10 @@
-// Prints, as JSON, the words that must never reach the finished site: the id and name of every destination that is
-// not published, and of every lead not yet in the destination list. The same list scripts/check-build.mjs checks the
-// build against. The pipeline's places step leaves out every place whose name holds one of them (decision D7).
+// Prints, as JSON, what must never reach the finished site: every destination that is not published, and every lead
+// not yet in the destination list, with its id, name, position and map record, and how near a place must lie to be
+// taken for one. The same list scripts/check-build.mjs checks the build against. The pipeline's places step leaves out
+// each map place that is one of them, and the spots step every place that shares a name with one (decision D7).
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { destinations } from '../src/content/destinations/index.ts';
-import { hiddenWords, leadWords } from '../src/lib/destinations/leaks.ts';
+import { hiddenPlaces, SAME_PLACE_KM } from '../src/lib/destinations/leaks.ts';
 
 const research = new URL('../research/generated/', import.meta.url);
 const leads = readdirSync(research, { withFileTypes: true })
@@ -12,4 +13,4 @@ const leads = readdirSync(research, { withFileTypes: true })
 	.filter((url) => existsSync(url))
 	.flatMap((url) => JSON.parse(readFileSync(url, 'utf8')).leads);
 
-console.log(JSON.stringify([...hiddenWords(destinations), ...leadWords(leads, destinations)]));
+console.log(JSON.stringify({ sameKm: SAME_PLACE_KM, hidden: hiddenPlaces(destinations, leads) }));

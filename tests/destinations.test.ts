@@ -3,7 +3,7 @@ import { describe, expect, expectTypeOf, test } from 'vitest';
 import { destinations } from '#content/destinations/index.ts';
 import { regions } from '#content/regions.ts';
 import type { Calculated, Destination, NotConfirmed, PublishedDestination } from '#lib/core/contracts.ts';
-import { hiddenWords, leadWords, leaksIn } from '#lib/destinations/leaks.ts';
+import { hiddenPlaces, hiddenWords, inlinedIn, isHiddenPlace, isPlaceRows, leadWords, leaksIn, placeLeaksIn, type PlaceRow } from '#lib/destinations/leaks.ts';
 import { createDestinationRepository, problems } from '#lib/destinations/repository.ts';
 import { boxContains } from '#lib/map/region.ts';
 import { byDrive, pinsFor, withinDrive } from '#lib/places/near.ts';
@@ -153,6 +153,13 @@ describe('leads never reach the app', () => {
 		expect(leadWords(leads, [example])).toEqual(['invented-lead', 'Invented Lead Camp']);
 	});
 
+	test('a lead folded into the code as base64 is caught too', () => {
+		const code = `const a = "data:application/json;base64,${btoa('["Invented Lead Camp"]')}";`;
+		const files = inlinedIn('build/_app/x.js', code);
+		expect(files).toEqual([{ path: 'build/_app/x.js (inlined application/json #1)', text: '["Invented Lead Camp"]' }]);
+		expect(leaksIn(files, leadWords(leads, []))).toHaveLength(1);
+	});
+
 	test('a lead named in a built page is caught', () => {
 		expect(leaksIn([{ path: 'build/places.html', text: '<p>Invented Lead Camp</p>' }], leadWords(leads, []))).toEqual(['Invented Lead Camp in build/places.html']);
 	});
@@ -168,7 +175,27 @@ describe('leads never reach the app', () => {
 			.filter((path) => /\.(ts|svelte|json|md|html|css)$/.test(path) && !path.endsWith('provenance.json'))
 			.map((path) => ({ path: `src/${path}`, text: readFileSync(new URL(path, source), 'utf8') }));
 		expect(files.length).toBeGreaterThan(50);
-		expect(leaksIn(files, leadWords(real, destinations))).toEqual([]);
+		// The place index is checked the way the build check does it: a map place may share a lead's name, never lie where it lies.
+		const rowsOf = (file: { path: string; text: string }) => (file.path.endsWith('.json') && isPlaceRows(JSON.parse(file.text)) ? (JSON.parse(file.text) as PlaceRow[]) : null);
+		const hidden = hiddenPlaces([], real.filter(({ id }) => !destinations.some((d) => d.id === id)));
+		expect(leaksIn(files.filter((file) => !rowsOf(file)), leadWords(real, destinations))).toEqual([]);
+		expect(files.flatMap((file) => placeLeaksIn(file.path, rowsOf(file) ?? [], hidden))).toEqual([]);
+	});
+
+	test('the place index may hold a map place that only shares a lead’s name, never the lead itself (D7, narrowed)', () => {
+		const hidden = hiddenPlaces([], [{ id: 'invented-lead', name: 'Invented Lead Camp', at: { lat: 13, lon: 77 }, osm: 'node/1' }]);
+		const row = (name: string, lat: number, lon: number): PlaceRow => [name, '', 0, lat, lon, 0, null];
+		// 0.3 km away is the lead itself; 2 km away is another place with the same name.
+		expect(placeLeaksIn('places/il.json', [row('Invented Lead Camp', 13.0027, 77)], hidden)).toHaveLength(1);
+		expect(placeLeaksIn('places/il.json', [row('Invented Lead Camp', 13.018, 77)], hidden)).toEqual([]);
+		expect(isHiddenPlace(['Invented Lead Camp'], { lat: 14, lon: 78 }, 'node/1', hidden)).toBe(true);
+		expect(isHiddenPlace(['Invented Lead Camp'], { lat: 14, lon: 78 }, 'node/2', hidden)).toBe(false);
+		expect(isHiddenPlace(['Another Hill'], { lat: 13, lon: 77 }, null, hidden)).toBe(false);
+		// A lead with no position hides every place that shares its name.
+		const nowhere = hiddenPlaces([], [{ id: 'invented-lead', name: 'Invented Lead Camp' }]);
+		expect(placeLeaksIn('places/il.json', [row('Invented Lead Camp', 20, 80)], nowhere)).toHaveLength(1);
+		expect(isPlaceRows([row('A', 1, 2)])).toBe(true);
+		expect(isPlaceRows([{ name: 'A' }])).toBe(false);
 	});
 });
 

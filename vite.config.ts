@@ -19,7 +19,12 @@ export default defineConfig({
 			}
 		})
 	],
-	build: { chunkSizeWarningLimit: 1200 }, // the map library, loaded only on Discover
+	build: {
+		chunkSizeWarningLimit: 1200, // the map library, loaded only on Discover
+		// The six states' data stays in files of its own, fetched when needed: never folded into a page's code, which would
+		// make every page carry it and hide it from the build's check (scripts/check-build.mjs).
+		assetsInlineLimit: (file) => (file.replaceAll('\\', '/').includes('/src/content/states/') ? false : undefined)
+	},
 	// The weather service runs beside the site during development. See scripts/dev.mjs
 	server: { proxy: { '/api': 'http://localhost:8787' } },
 	test: { include: ['tests/**/*.test.ts'] }

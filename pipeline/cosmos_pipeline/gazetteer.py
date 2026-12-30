@@ -4,15 +4,17 @@ Hills, peaks, viewpoints, forts, lakes, dams, beaches, parks, camp sites, villag
 with every other and local-language name the map gives, the district and state each lies in, and a peak's height.
 Searching happens on the phone: what people type never leaves it.
 
-Names holding the id or name of an unpublished destination or of a lead are left out (decision D7): the app never
-shows a place nobody has checked under the name it was found by. scripts/hidden-words.mjs gives the list, the same
-one scripts/check-build.mjs checks the finished site against.
+An unpublished destination or a lead is never in it under its name (decision D7): a map place sharing a name with one
+is left out when it is that place, by its map record or by lying within sameKm of it. The owner narrowed D7 so in
+December 2026: a place elsewhere that only shares the name, a village under a hill or a park by a dam, stays findable.
+scripts/hidden-words.mjs gives the list, the same one scripts/check-build.mjs checks the finished site against.
 
 Entries are filed under every word of their names worth searching by, as `bucket` says, so a search loads one file.
 src/lib/spot/search.ts files words the same way; a test checks both agree.
 """
 
 import json
+import math
 import re
 import subprocess
 import unicodedata
@@ -117,9 +119,30 @@ def kind_of(tags: dict) -> str | None:
     return next((name for name, test in KINDS if test(tags)), None)
 
 
-def hidden_words() -> list[str]:
+def hidden_places() -> tuple[list[dict], float]:
+    """Unpublished destinations and leads, with id, name, position and map record, and sameKm (decision D7)."""
     out = subprocess.run(["node", "scripts/hidden-words.mjs"], cwd=REPO, capture_output=True, text=True, check=True)
-    return json.loads(out.stdout)
+    data = json.loads(out.stdout)
+    return data["hidden"], data["sameKm"]
+
+
+def shares_name(names: list[str], hidden: dict) -> bool:
+    return any(hidden["id"] in name or hidden["name"] in name for name in names)
+
+
+def km_between(lat1: float, lon1: float, lat2: float, lon2: float) -> float:
+    p1, p2 = math.radians(lat1), math.radians(lat2)
+    a = math.sin((p2 - p1) / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(math.radians(lon2 - lon1) / 2) ** 2
+    return 2 * 6371.0088 * math.asin(math.sqrt(a))
+
+
+def is_hidden_place(names: list[str], lat: float, lon: float, record: str | None, hidden: list[dict], same_km: float) -> bool:
+    """Whether a map place is a hidden place itself: as src/lib/destinations/leaks.ts isHiddenPlace decides."""
+    return any(
+        shares_name(names, h) and (h["at"] is None or (record is not None and record == h["osm"])
+                                   or km_between(lat, lon, h["at"]["lat"], h["at"]["lon"]) <= same_km)
+        for h in hidden
+    )
 
 
 def elevation(tags: dict) -> int | None:
@@ -140,7 +163,7 @@ def make_places(content: Path, ledger: Ledger) -> None:
         shapely.prepare(s)
     table = [[d["properties"]["district"], d["properties"]["state"]] for d in districts]
     table_index = {}
-    hidden = hidden_words()
+    hidden, same_km = hidden_places()
     dropped = 0
 
     entries, seen = [], {}
@@ -151,11 +174,11 @@ def make_places(content: Path, ledger: Ledger) -> None:
             names = names_of(tags)
             if not kind or not names:
                 continue
-            if any(word in name for name in names for word in hidden):
-                dropped += 1
-                continue
             geometry = osm.geometry(feature)
             point = geometry if geometry.geom_type == "Point" else geometry.representative_point() if geometry.geom_type != "LineString" else geometry.interpolate(0.5, normalized=True)
+            if is_hidden_place(names, point.y, point.x, feature.get("osm"), hidden, same_km):
+                dropped += 1
+                continue
             where = None
             for index in tree.query(point):
                 if district_shapes[index].covers(point):
@@ -183,7 +206,7 @@ def make_places(content: Path, ledger: Ledger) -> None:
         label = (name, d["properties"]["state"])
         if label not in table_index:
             table_index[label] = len(table_index)
-        if any(word in name for word in hidden):
+        if any(shares_name([name, *d["properties"].get("others", [])], h) for h in hidden):
             continue
         point = district_shapes[i].representative_point()
         short_name = name.removesuffix(" District").strip()
@@ -220,8 +243,9 @@ def make_places(content: Path, ledger: Ledger) -> None:
         "files": sorted(buckets),
         "count": len(entries),
         "leftOut": dropped,
+        "leftOutWhy": f"Each is an unpublished destination or a lead, by its map record or within {same_km} km of it (decision D7).",
     })
     ledger.output(path)
     ledger.command("places", "uv run python -m cosmos_pipeline.states places",
-                   f"{len(entries)} places; {dropped} left out because a name holds an unpublished destination or lead")
+                   f"{len(entries)} places; {dropped} left out because each is an unpublished destination or lead")
     print(f"{len(entries)} places in {len(buckets)} files; {dropped} left out")

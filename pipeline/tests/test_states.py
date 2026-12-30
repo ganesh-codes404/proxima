@@ -8,7 +8,7 @@ import numpy as np
 import pytest
 
 from cosmos_pipeline.elevation import POOL, SIDE, STEP_M, pooled
-from cosmos_pipeline.gazetteer import COMMON, bucket, buckets_of, elevation, fold, kind_of, names_of
+from cosmos_pipeline.gazetteer import COMMON, bucket, buckets_of, elevation, fold, is_hidden_place, kind_of, names_of
 from cosmos_pipeline.settings import REPO
 from cosmos_pipeline.spots import pack
 
@@ -81,3 +81,15 @@ def test_terrain_files_are_the_size_the_index_says_and_carry_copernicus_terms():
     assert "do not incur any liability" in index["disclaimer"]
     for key in index["tiles"][:10]:
         assert (STATES / "terrain" / f"{key}.bin").stat().st_size == index["cells"] ** 2
+
+
+def test_a_map_place_is_hidden_only_when_it_is_the_hidden_place_itself():
+    """Decision D7, narrowed: the same name elsewhere stays; the place itself, by record or position, goes."""
+    hidden = [{"id": "invented-lead", "name": "Invented Lead Camp", "at": {"lat": 13.0, "lon": 77.0}, "osm": "node/1"}]
+    assert is_hidden_place(["Invented Lead Camp"], 13.0027, 77.0, None, hidden, 0.5)
+    assert not is_hidden_place(["Invented Lead Camp"], 13.018, 77.0, None, hidden, 0.5)
+    assert is_hidden_place(["Invented Lead Camp"], 14.0, 78.0, "node/1", hidden, 0.5)
+    assert not is_hidden_place(["Another Hill"], 13.0, 77.0, "node/1", hidden, 0.5)
+    assert is_hidden_place(["invented-lead park"], 13.0, 77.0, None, hidden, 0.5)
+    nowhere = [{**hidden[0], "at": None}]
+    assert is_hidden_place(["Invented Lead Camp"], 20.0, 80.0, None, nowhere, 0.5)

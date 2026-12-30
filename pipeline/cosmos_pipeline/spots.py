@@ -4,8 +4,9 @@ None of these places has been checked by anyone. The app shows them with that sa
 sky from maps and models, and knows nothing about whether a place is open at night, safe, legal to be at, or how
 the last stretch goes. That was the owner's decision in December 2026 ("the app judges, with a huge asterisk").
 
-1. Candidates: every peak, hill, viewpoint, fort and camp site in the place index (gazetteer.py), names already
-   cleared of unpublished destinations and leads (decision D7).
+1. Candidates: every peak, hill, viewpoint, fort and camp site in the place index (gazetteer.py), leaving out any
+   that shares a name with an unpublished destination or a lead, near or far (decision D7: search may find such a
+   place elsewhere, but Cosmos never suggests one).
 2. Their horizons, from Copernicus 30 m heights (terrain.py, horizon.py): from the highest ground within 150 m of
    the map's point for a peak or hill, where people stand and where the map's point often misses by a little;
    from the point itself for the rest. Every 30 m cell counts within FINE_KM; beyond, 270 m blocks at their
@@ -29,6 +30,7 @@ import shapely
 from shapely.geometry import shape
 
 from . import darkness
+from .gazetteer import hidden_places, shares_name
 from .horizon import Grid, effective_radius, sweep
 from .provenance import Ledger, write_json
 from .settings import CACHE, load
@@ -173,12 +175,14 @@ def candidates(content: Path) -> list[dict]:
     index = json.loads((content / "places" / "index.json").read_text())
     kinds = index["kinds"]
     wanted = {kinds.index(k) for k in KINDS}
+    # Suggestions stay strict (decision D7): none shares a name with an unpublished destination or a lead, near or far.
+    hidden, _ = hidden_places()
     seen, found = set(), []
     for name in index["files"]:
         for entry in json.loads((content / "places" / f"{name}.json").read_text()):
             text, others, kind, lat, lon, district, height = entry
             key = f"{lat:.4f},{lon:.4f}"
-            if kind not in wanted or key in seen:
+            if kind not in wanted or key in seen or any(shares_name([text, *others.split("|")], h) for h in hidden):
                 continue
             seen.add(key)
             district_name, state = index["districts"][district]

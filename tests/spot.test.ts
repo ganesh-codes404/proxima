@@ -8,7 +8,8 @@ import spotsFile from '#content/states/spots.json' with { type: 'json' };
 import terrainIndexFile from '#content/states/terrain/index.json' with { type: 'json' };
 import type { ClearNights } from '#lib/coming-up/clear-nights.ts';
 import type { HourWeather } from '#lib/core/contracts.ts';
-import { hiddenWords, leadWords } from '#lib/destinations/leaks.ts';
+import { hiddenPlaces, isPlaceRows, placeLeaksIn, SAME_PLACE_KM } from '#lib/destinations/leaks.ts';
+import { kmBetween } from '#lib/core/location.ts';
 import type { DarknessAt } from '#lib/map/darkness.ts';
 import { unpackHorizon, type Outline, type TerrainIndex } from '#lib/spot/files.ts';
 import { aboveGround, heightAt, roughHorizon, squaresWithin, SETTING } from '#lib/spot/horizon.ts';
@@ -62,15 +63,32 @@ describe('finding a place by name', () => {
 		expect(await first('Kodagu')).toMatchObject({ kind: 'district', name: 'Coorg' });
 	});
 
-	test('never holds a name that would name an unpublished destination or a lead (decision D7)', () => {
-		const research = new URL('../research/generated/', import.meta.url);
-		const leads = readdirSync(research, { withFileTypes: true })
-			.filter((entry) => entry.isDirectory() && existsSync(new URL(`${entry.name}/leads.json`, research)))
-			.flatMap((entry) => JSON.parse(readFileSync(new URL(`${entry.name}/leads.json`, research), 'utf8')).leads);
-		const words = [...hiddenWords(destinations), ...leadWords(leads, destinations)];
-		const files = readdirSync(new URL('places/', STATES)).map((name) => readFileSync(new URL(`places/${name}`, STATES), 'utf8'));
-		files.push(JSON.stringify(spotsFile));
-		for (const word of words) expect(files.some((text) => text.includes(word)), word).toBe(false);
+	const research = new URL('../research/generated/', import.meta.url);
+	const leads = readdirSync(research, { withFileTypes: true })
+		.filter((entry) => entry.isDirectory() && existsSync(new URL(`${entry.name}/leads.json`, research)))
+		.flatMap((entry) => JSON.parse(readFileSync(new URL(`${entry.name}/leads.json`, research), 'utf8')).leads);
+	const hidden = hiddenPlaces(destinations, leads);
+
+	test('never holds an unpublished destination or a lead where it lies, and suggests none by name (decision D7)', () => {
+		for (const name of readdirSync(new URL('places/', STATES))) {
+			const rows = JSON.parse(readFileSync(new URL(`places/${name}`, STATES), 'utf8'));
+			if (name !== 'index.json') expect(isPlaceRows(rows), name).toBe(true);
+			if (isPlaceRows(rows)) expect(placeLeaksIn(name, rows, hidden)).toEqual([]);
+		}
+		const spots = JSON.stringify(spotsFile);
+		for (const word of hidden.flatMap(({ id, name }) => [id, name])) expect(spots.includes(word), word).toBe(false);
+	});
+
+	test('finds a place that only shares a hidden name, never the hidden place itself', async () => {
+		let elsewhere = 0;
+		for (const h of hidden) {
+			for (const place of await findPlaces(h.name, index, load, 20)) {
+				if (!place.name.includes(h.name) && !(place.alsoCalled ?? '').includes(h.name)) continue;
+				expect(h.at && kmBetween(place.at, h.at), `${h.name} at ${place.at.lat}, ${place.at.lon}`).toBeGreaterThan(SAME_PLACE_KM);
+				elsewhere++;
+			}
+		}
+		expect(elsewhere).toBeGreaterThan(0);
 	});
 
 	test('reads coordinates and map links, and nothing else', () => {
