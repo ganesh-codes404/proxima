@@ -304,6 +304,16 @@ Checked places are still ranked by `plan()`, exactly as above. A second function
 - **A short window scores the same as a long one.** Factors are averaged over the usable hours, so a camp that closes at 10 pm and one open all night can tie. The proposal does not weigh window length. Changing this needs a decision.
 - **On a clear night the window can run until dawn,** because it is the longest stretch. The plan then says "You would be driving home after 1 am".
 
+## 16. A spot anywhere in the six states
+
+The Planner screen's report for one spot and one night (`src/lib/spot/report.ts`). The same models as the rest of this document, so a spot and a checked destination are judged alike, and the same rule: the same spot, night and data give the same report.
+
+- **Samples** every 10 minutes from sunset to sunrise: the Sun's and Moon's positions, the darkness with Moon and haze (section 4) once the Sun is 18° down, the forecast hour's cloud, rain and haze, and the Milky Way's centre against the land.
+- **The best hours:** of the runs that stay within 85% of the night's darkest, clearest moment, and never touch a forecast-poor hour, the one with the most good sky in it. A long run a shade below the top beats a few top minutes cut off by a cloudy spell. Only a forecast shapes them: the usual weather is two numbers a night, too coarse. On a night under way, hours already past are left out. A run shorter than 30 minutes is no best hours at all. The report then says why: the Moon is up for at least 80% of the dark hours, the forecast has cloud, or town light washes out the stars.
+- **The answer:** within 9 days, `judge` from verdict.ts on the forecast, the Home screen's own rules, lowered to "Maybe" when town light or the Moon leaves fewer than 3 in 10 stars at best. Beyond, "Usually clear" (6 in 10 such nights clear or more), "Hit or miss" or "Usually cloudy", from NASA POWER, saying it is the usual weather, not this night's, and when the forecast will reach it. "Moonlit." when the Moon fills the dark hours.
+- **The land:** sunset and sunrise as seen past it (the minute the Sun's top edge meets the land, with the air's bending of light), and things to look for only when 3° clear of it. The Milky Way's heart counts once 10° clear of the land in a fully dark sky. Haze thins with the spot's height above the land within 10 km.
+- **Planets** count once 5° clear of the land: Venus, Jupiter, Saturn and Mars when brighter than magnitude 1.6; Mercury only in twilight.
+
 ## Sources checked on 27 December 2026
 
 - Krisciunas and Schaefer 1991, [A Model of the Brightness of Moonlight](https://cta-redmine.irap.omp.eu/attachments/download/3619/1991PASP__103_1033K.pdf), PASP 103, 1033. Later work found it can underestimate moonlit sky brightness ([SAAO, 2022](https://arxiv.org/pdf/2205.07773)), one more reason it carries a range

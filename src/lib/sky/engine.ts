@@ -60,3 +60,23 @@ export function tonight(at: GeoPoint, now: Date): Night {
 	const isOver = current.sunrise !== null && now >= current.sunrise;
 	return isOver ? night(at, addDays(current.date, 1)) : current;
 }
+
+/** When the Sun reaches 6 and 12 degrees below the horizon, evening and morning, for the night of `date`. */
+export function twilight(at: GeoPoint, date: string): { civilDusk: Date | null; nauticalDusk: Date | null; nauticalDawn: Date | null; civilDawn: Date | null } {
+	const { start, end } = nightSpan(date);
+	const observer = observerAt(at);
+	const reach = (direction: number, altitude: number) => {
+		const found = SearchAltitude(Body.Sun, observer, direction, start, 1, altitude);
+		return found && found.date < end ? found.date : null;
+	};
+	return { civilDusk: reach(SET, -6), nauticalDusk: reach(SET, -12), nauticalDawn: reach(RISE, -12), civilDawn: reach(RISE, -6) };
+}
+
+/** Where the Sun appears, with the air's bending of light near the horizon, as sunset and sunrise times count it. */
+export function apparentSun(at: GeoPoint, time: Date): { altitude: number; azimuth: number } {
+	const when = new AstroTime(time);
+	const observer = observerAt(at);
+	const { ra, dec } = Equator(Body.Sun, when, observer, true, true);
+	const { altitude, azimuth } = Horizon(when, observer, ra, dec, 'normal');
+	return { altitude, azimuth };
+}

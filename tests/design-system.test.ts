@@ -42,12 +42,15 @@ describe('the five screens', () => {
 		for (const { path, text } of components) expect(text, path).not.toMatch(/href="\/(plan|coming-up)["/{#]|href="\/learn"|`\/plan\/|'\/plan'/);
 	});
 
-	test('the Planner screen says plainly what is not built yet, and shows no invented plan', () => {
+	test('the Planner screen says first that nobody has checked the spot, and writes no times of its own', () => {
 		const page = readFileSync(new URL('routes/planner/+page.svelte', src), 'utf8');
 		const words = markupOf(page);
-		expect(words).toContain('It is being built');
-		expect(words).toContain('href="/discover"');
-		expect(words).not.toMatch(/\d{1,2}:\d{2}|\bam\b|\bpm\b|km\b/); // no times or distances: there is nothing to plan yet
+		expect(words).toContain('Nobody has checked this spot');
+		expect(words).toContain('Not confirmed.');
+		expect(words).toContain('Not checked: chosen from maps by Cosmos');
+		// The asterisk comes straight after the answer, before anything about the sky.
+		expect(words.indexOf('Nobody has checked this spot')).toBeLessThan(words.indexOf('The best time to look up'));
+		expect(words).not.toMatch(/\d{1,2}:\d{2}|\d\s?(am|pm)\b/); // every time comes from the night's report
 		for (const word of TECHNICAL) expect(words.toLowerCase(), word).not.toContain(word);
 	});
 });

@@ -59,7 +59,7 @@ A floating glass bar along the bottom of phones, and a glass capsule along the t
 | Home | `/` | Is tonight worth it? | The date and town, "The night is yours.", the answer over tonight's sky, the conditions with the Moon's face, how many stars you could see from your start and in the darkest areas you can reach, what to look for, and the next events | Done (Phase 2) |
 | Explore | `/explore` | What am I looking at? | Learn's five questions. Articles stay at `/learn/…`; close-ups at `/closer/…` light this screen | Phase 3 |
 | Discover | `/discover` | Where should I go? | Where to go, as before (was `/plan`) | Phase 4 |
-| Planner | `/planner` | How will the night go? | Says plainly that it is being built, and points to Discover, where each dark sky has its plan | Phase 5 |
+| Planner | `/planner` | How will the night be? | Any spot in six states, found by name or coordinates, on any night: the answer, then the oversized amber asterisk (nobody has checked the spot), the best hours, a timeline from sunset to sunrise, the land around, what to look for, and unchecked dark spots nearby | Phase 5, built December 2026 |
 | Events | `/events` | What is worth waiting for? | Coming up, as before (was `/coming-up`) | Phase 6 |
 
 The drawings follow the look of Apple's symbols but are Cosmos's own: Apple's symbols may only be used in native apps.

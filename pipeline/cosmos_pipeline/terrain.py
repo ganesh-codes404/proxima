@@ -124,6 +124,10 @@ class Copernicus:
         return path
 
     def download(self, name: str, path: Path) -> None:
+        self.keep(name, self.fetch(name, path))
+
+    def fetch(self, name: str, path: Path) -> dict:
+        """Download one tile and check it arrived whole. Safe to run for several tiles at once; keep() records each."""
         url = f"{BUCKET}/{name}/{name}.tif"
         request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         part = path.with_suffix(".part")
@@ -138,7 +142,10 @@ class Copernicus:
             part.unlink()
             raise RuntimeError(f"{name} did not arrive whole: its size or MD5 differs from the server's")
         part.rename(path)
-        self.records[name] = {"etag": etag.strip('"'), "modified": modified, "size": size, "sha256": sha256_file(path)}
+        return {"etag": etag.strip('"'), "modified": modified, "size": size, "sha256": sha256_file(path)}
+
+    def keep(self, name: str, record: dict) -> None:
+        self.records[name] = record
         self.record_path.write_text(json.dumps(self.records, indent=1, sort_keys=True) + "\n")
 
     def check(self, name: str, path: Path, lat0: int, lon0: int) -> None:
