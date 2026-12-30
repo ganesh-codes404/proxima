@@ -255,7 +255,6 @@
 	);
 
 	const direction = $derived(compass(((view.facing % 360) + 360) % 360));
-	const lookingUp = $derived(lift.target > 12);
 	const description = $derived.by(() => {
 		if (!time) return 'The night sky';
 		const up = [moon!, ...bodies].filter((body) => body.altitude > 3 && body.magnitude < faintest + 2);
@@ -579,43 +578,47 @@
 		<div class="over">
 			<button type="button" class="btn ghost" bind:this={closeButton} onclick={shrink}>Close</button>
 			<p role="status">{aimNote || (aiming ? 'Point the back of your phone at the sky' : 'Drag to look around. Pinch to zoom.')}</p>
+			{#if canAim}
+				<button type="button" class="btn aim" onclick={() => (aiming ? stopAiming() : startAiming())}>{aiming ? 'Stop following' : 'Hold up to the sky'}</button>
+			{/if}
 		</div>
 	{/if}
 
 	<div class="tools" bind:clientHeight={toolsHeight}>
-		<div class="turn">
-			{#if !aiming}
-				<button type="button" class="arrow" aria-label="Turn left" onclick={() => turnTo(facing.target - 40, lift.target)}>
-					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+		{#if !full}
+			<!-- Until it is opened, the sky is a picture with one way in: every control lives in the full view. -->
+			<div class="calm">
+				{#if time}<p>The sky at {clock(time)}</p>{/if}
+				<button type="button" class="btn ghost" bind:this={openButton} onclick={fill}>
+					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>Explore the sky
 				</button>
+			</div>
+		{:else}
+			<div class="turn">
+				{#if !aiming}
+					<button type="button" class="arrow" aria-label="Turn left" onclick={() => turnTo(facing.target - 40, lift.target)}>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg>
+					</button>
+				{/if}
+				<p aria-live="polite"><span class="facing">Facing{' '}</span>{direction}</p>
+				{#if !aiming}
+					<button type="button" class="arrow" aria-label="Turn right" onclick={() => turnTo(facing.target + 40, lift.target)}>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
+					</button>
+				{/if}
+			</div>
+			{#if drawing}
+				<fieldset class="lights">
+					<legend class="unseen">Where you are standing</legend>
+					{#each standings as { id, name } (id)}
+						{#if id !== 'above' || cloudy}
+							<label><input type="radio" name="lights" value={id} checked={standing === id} onchange={() => stand(id)} /><span>{name}</span></label>
+						{/if}
+					{/each}
+				</fieldset>
 			{/if}
-			<p aria-live="polite"><span class="facing">Facing{' '}</span>{direction}</p>
-			{#if !aiming}
-				<button type="button" class="arrow" aria-label="Turn right" onclick={() => turnTo(facing.target + 40, lift.target)}>
-					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg>
-				</button>
-			{/if}
-			<span class="gap"></span>
-			{#if !full}
-				<button type="button" class="tool" onclick={() => turnTo(facing.target, lookingUp ? 0 : 60 - levelTilt)}>{lookingUp ? 'Look lower' : 'Look up'}</button>
-				<button type="button" class="tool expand" bind:this={openButton} onclick={fill}>
-					<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg><span class="unseen">Full screen</span>
-				</button>
-			{:else if canAim}
-				<button type="button" class="btn" onclick={() => (aiming ? stopAiming() : startAiming())}>{aiming ? 'Stop following' : 'Hold up to the sky'}</button>
-			{/if}
-		</div>
-		{#if drawing}
-			<fieldset class="lights">
-				<legend class="unseen">Where you are standing</legend>
-				{#each standings as { id, name } (id)}
-					{#if id !== 'above' || cloudy}
-						<label><input type="radio" name="lights" value={id} checked={standing === id} onchange={() => stand(id)} /><span>{name}</span></label>
-					{/if}
-				{/each}
-			</fieldset>
+			{@render tools?.()}
 		{/if}
-		{@render tools?.()}
 	</div>
 </section>
 
@@ -689,7 +692,7 @@
 	.over {
 		display: flex;
 		align-items: center;
-		gap: 1rem;
+		gap: 0.75rem;
 		padding: calc(0.75rem + env(safe-area-inset-top)) 1.25rem 0;
 		color: var(--quiet);
 		font-size: var(--type-subhead);
@@ -763,6 +766,7 @@
 	.turn {
 		display: flex;
 		align-items: center;
+		justify-content: center;
 		gap: 0.1rem;
 		margin-inline: -0.75rem;
 	}
@@ -773,12 +777,9 @@
 		font: 400 var(--type-footnote) var(--numbers);
 		text-align: center;
 	}
-	.gap {
-		flex: 1;
-	}
-	.turn .btn {
+	.over .aim {
 		flex: none;
-		margin-right: 0.75rem;
+		margin-left: auto;
 		padding-inline: 0.9rem;
 		white-space: nowrap;
 	}
@@ -841,15 +842,27 @@
 		outline: 2px solid var(--accent-ink);
 		outline-offset: 2px;
 	}
-	.expand {
-		display: grid;
-		place-items: center;
-		width: 2.75rem;
-		padding: 0;
+	.calm {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: var(--space-3);
+		padding-block: var(--space-6) var(--space-1); /* room for the compass words under the horizon */
 	}
-	.expand svg {
-		width: 1.25rem;
-		height: 1.25rem;
+	.calm p {
+		color: var(--quiet);
+		font: 400 var(--type-footnote) var(--numbers);
+	}
+	.calm .btn {
+		display: inline-flex;
+		align-items: center;
+		gap: var(--space-2);
+		margin-left: auto;
+		white-space: nowrap;
+	}
+	.calm svg {
+		width: 1.1rem;
+		height: 1.1rem;
 		fill: none;
 		stroke: currentColor;
 		stroke-width: 1.8;
@@ -862,16 +875,8 @@
 		}
 	}
 	@media (max-width: 22rem) {
-		.turn .btn {
-			flex-shrink: 1;
-			margin-right: 1rem;
-			white-space: normal;
-		}
 		.turn {
 			margin-inline: -1rem;
-		}
-		.turn .tool {
-			padding: 0 0.25rem;
 		}
 		.lights label {
 			padding: 0 0.1rem;

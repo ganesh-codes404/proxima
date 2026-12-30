@@ -10,7 +10,7 @@
 	import { byMode } from '#lib/plan/words.ts';
 	import { driveTime } from '#lib/places/words.ts';
 	import { airAt, hourAt } from '#lib/planner/haze.ts';
-	import { monthName, phrases, sentences } from '#lib/planner/words.ts';
+	import { monthName, phrases } from '#lib/planner/words.ts';
 	import type { RegionAreas } from '#lib/regions/areas.ts';
 	import { regionFiles } from '#lib/regions/files.ts';
 	import { homeRegion } from '#lib/regions/regions.ts';
@@ -122,17 +122,11 @@
 	{#if !region}
 		<p>How dark the sky is around {city.name} is not known yet. Cosmos has darkness maps for Bengaluru and Hyderabad so far.</p>
 	{:else}
-		{#if moment}
-			<p class="quiet">
-				At {clock(moment)}, with the Moon where it will be then.{origin ? ` Times are ${byMode[mode]} on clear roads, without evening traffic.` : ''}
-			</p>
-		{/if}
 		<ol>
 			<li class="here">
 				<h3>{here.name}</h3>
 				{#if hereStars}
 					<StarMeter range={hereStars.range} known={hereStars.known} large />
-					<p class="quiet small">In town, nearby lights and eyes not yet used to the dark take some stars too; this counts them.</p>
 				{:else if failed}
 					<p class="quiet">The darkness map did not load. Check your connection and open this screen again.</p>
 				{:else}
@@ -145,7 +139,6 @@
 						<h3>{area.name}</h3>
 						<span class="number">{driveTime(area.minutes)}</span>
 					</div>
-					<p class="quiet">{sentences.darkestWithin(area.within)}</p>
 					<StarMeter range={area.stars.range} known={area.stars.known} large />
 					<p class="trust">{phrases.areaUnchecked}</p>
 					{#each area.cautions as caution (caution)}<p class="must">{caution}</p>{/each}
@@ -170,13 +163,21 @@
 		{#if origin}
 			<p class="go"><a class="btn" href={planLink}>Plan the trip</a></p>
 		{/if}
-		<p class="credit">
-			{hazeNote} Darkness from the 2025 sky glow: the <a href="https://doi.org/10.5880/GFZ.1.4.2016.001">World Atlas of Artificial Night Sky Brightness</a>
-			(<a href="https://doi.org/10.1126/sciadv.1600377">Falchi and others</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>),
-			raised by the growth of NASA's Black Marble satellite light since 2014, and <a href="https://doi.org/10.5281/zenodo.23757708">Hotham's rule</a>
-			(2026, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) on the same light, the two ends of each range; typical haze from NASA's VIIRS Deep Blue maps. Satellites miss some LED
-			light, so some places may show fewer.
-		</p>
+		<details class="fold credit">
+			<summary>Where these numbers come from</summary>
+			<p>
+				{#if moment}Worked out for {clock(moment)}, with the Moon where it will be then.{/if}
+				{origin ? `Times are ${byMode[mode]} on clear roads, without evening traffic.` : ''}
+				In town, nearby lights and eyes not yet used to the dark take some stars too; this counts them.
+			</p>
+			<p>
+				{hazeNote} Darkness from the 2025 sky glow: the <a href="https://doi.org/10.5880/GFZ.1.4.2016.001">World Atlas of Artificial Night Sky Brightness</a>
+				(<a href="https://doi.org/10.1126/sciadv.1600377">Falchi and others</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>),
+				raised by the growth of NASA's Black Marble satellite light since 2014, and <a href="https://doi.org/10.5281/zenodo.23757708">Hotham's rule</a>
+				(2026, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) on the same light, the two ends of each range; typical haze from NASA's VIIRS Deep Blue maps. Satellites miss some LED
+				light, so some places may show fewer.
+			</p>
+		</details>
 	{/if}
 </section>
 
@@ -226,9 +227,6 @@
 	.trust {
 		justify-self: start;
 	}
-	.small {
-		font-size: var(--type-footnote);
-	}
 	.must {
 		color: var(--sodium);
 		font-size: var(--type-subhead);
@@ -245,6 +243,9 @@
 		margin-top: var(--space-4);
 		color: var(--quiet);
 		font-size: var(--type-footnote);
+	}
+	.credit p + p {
+		margin-top: var(--space-2);
 	}
 	@media (min-width: 48rem) {
 		ol {

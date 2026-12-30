@@ -1,20 +1,18 @@
 <script lang="ts">
 	import { onMount, tick, untrack } from 'svelte';
-	import band from '#content/art/milky-way-heart.webp';
 	import type { HourWeather, Result } from '#lib/core/contracts.ts';
 	import { roundPoint } from '#lib/core/location.ts';
 	import { addDays, nightOf } from '#lib/core/night.ts';
 	import { night as nightAt, tonight } from '#lib/sky/engine.ts';
 	import { eveningOf, planetHours, planets, whatToSee, type ThingToSee } from '#lib/tonight/looking.ts';
 	import * as words from '#lib/tonight/words.ts';
-	import { nextMilkyWay, yearAhead, type Entry } from '#lib/coming-up/calendar.ts';
+	import { yearAhead, type Entry } from '#lib/coming-up/calendar.ts';
 	import { loadClearNights, type ClearNights } from '#lib/coming-up/clear-nights.ts';
 	import { dayAndMonth, dayOnly, eventName, ratingWord } from '#lib/coming-up/words.ts';
 	import { isApp } from '#lib/app.ts';
 	import { closerTo, worldFor } from '#lib/closer/worlds.ts';
 	import { litAt } from '#lib/coming-up/calendar.ts';
 	import BigAnswer from '#lib/ui/BigAnswer.svelte';
-	import { fit } from '#lib/ui/fit.ts';
 	import GlobeThumb from '#lib/ui/GlobeThumb.svelte';
 	import Header from '#lib/ui/Header.svelte';
 	import MoonFace from '#lib/ui/MoonFace.svelte';
@@ -117,8 +115,8 @@
 		return () => window.removeEventListener('online', backOnline);
 	});
 	const today = $derived(firstNight?.date);
-	// The next three events worth a look, from the same year of events as the Events screen.
-	const upcoming = $derived<Entry[]>(today && records ? yearAhead(city.at, new Date(), records).filter(({ rating }) => rating !== 'skip').slice(0, 3) : []);
+	// The next two events worth a look, from the same year of events as the Events screen.
+	const upcoming = $derived<Entry[]>(today && records ? yearAhead(city.at, new Date(), records).filter(({ rating }) => rating !== 'skip').slice(0, 2) : []);
 
 	// Playing runs from now, or from sunset, to sunrise in about half a minute.
 	let playing = $state(false);
@@ -144,8 +142,6 @@
 		playFrame = requestAnimationFrame(step);
 	}
 	onMount(() => stop);
-
-	const galaxyNight = $derived(today ? nextMilkyWay(city.at, new Date()) : null);
 
 	let top: HTMLElement;
 	async function findInSky(thing: ThingToSee) {
@@ -180,8 +176,7 @@
 	>
 		<Header />
 		<div class="answer">
-			<p class="dateline">{shown ? `${words.fullDate(shown.date)}, ${city.name}` : city.name}</p>
-			<h1 class="title" {@attach fit(64)}><span>The night is yours.</span></h1>
+			{#if shown}<p class="dateline">{words.fullDate(shown.date)}</p>{/if}
 			{#if !shown}
 				<BigAnswer ask="Is tonight worth it?" answer="Looking…" heading={false}>
 					<p>Working out tonight's sky…</p>
@@ -242,7 +237,7 @@
 			</div>
 		</fieldset>
 
-		<section>
+		<section class="why">
 			{#if weather && !weather.ok}
 				<h2>The cloud forecast is missing</h2>
 				<p>{words.weatherTrouble(weather.reason)}</p>
@@ -261,14 +256,8 @@
 					{/each}
 				</dl>
 				{#each outlook.reasons as reason (reason)}
-					<p>
-						{words.explain(reason, seen, shown.night, best)}
-						{#if reason === 'bright-moon'}<a href="/learn/milky-way">What is the Milky Way?</a>{/if}
-					</p>
+					<p>{words.explain(reason, seen, shown.night, best)}</p>
 				{/each}
-				{#if !outlook.hazeKnown}
-					<p class="quiet">There is no haze forecast for this night yet, so it is not counted.</p>
-				{/if}
 			{:else if weather}
 				<h2>No verdict for this night</h2>
 				<p>
@@ -278,20 +267,41 @@
 				</p>
 			{/if}
 			{#if weather?.ok && evening}
-				<p class="quiet">
-					For {words.clock(evening.from)} to {words.clock(evening.until)}.
-					<a href={weather.provenance.url}>Weather data by Open-Meteo.com</a>, fetched {words.ago(new Date(weather.provenance.asOf), now)}.
-				</p>
-				<p><a href="/learn/good-nights">Why are some nights better?</a></p>
-				<details>
-					<summary>How Cosmos decides</summary>
+				<p class="credit">Forecast by <a href={weather.provenance.url}>Open-Meteo.com</a>, fetched {words.ago(new Date(weather.provenance.asOf), now)}.</p>
+			{/if}
+			<details class="fold">
+				<summary>More about this night</summary>
+				<div class="inside">
+					<p>
+						The Moon is {Math.round(shown.night.moonLit * 100)}% lit {nightWord}.
+						{#if shown.night.darkFrom && shown.night.darkUntil}
+							The sky is fully dark from {words.clock(shown.night.darkFrom)} to {words.clock(shown.night.darkUntil)}.
+						{/if}
+						{#if weather?.ok && evening}
+							The forecast above is for {words.clock(evening.from)} to {words.clock(evening.until)}.
+						{/if}
+					</p>
+					<dl class="times">
+						<div><dt>Moon rises</dt><dd>{clockOr(shown.night.moonrise)}</dd></div>
+						<div><dt>Moon sets</dt><dd>{clockOr(shown.night.moonset)}</dd></div>
+						{#each planetTimes as { planet, up } (planet)}
+							<div><dt>{planet}</dt><dd>{up ? `${words.clock(up.from)} to ${words.clock(up.until)}` : 'Not visible'}</dd></div>
+						{/each}
+					</dl>
+					<p class="quiet">Planet times are when each one is well clear of the horizon in a dark sky.</p>
+					{#if outlook && !outlook.hazeKnown}
+						<p class="quiet">There is no haze forecast for this night yet, so it is not counted.</p>
+					{/if}
+					<h3>How Cosmos decides</h3>
 					<p>
 						<strong>Worth it</strong> means at least two hours in a row, starting before 1 am, with cloud at 30% or less, rain unlikely and the
 						air fairly clean. <strong>Maybe</strong> means patchy cloud, some haze, a small chance of rain, or a sky that only clears late.
 						<strong>Skip</strong> means none of that. These rules are a starting point, and a forecast can be wrong, so look up before you go.
 					</p>
-				</details>
-			{/if}
+					<p><a href="/learn/good-nights">Why are some nights better?</a></p>
+					<p><a href="/learn/moon-phases">Why does the Moon change shape?</a></p>
+				</div>
+			</details>
 		</section>
 
 		<StarsTonight {city} {moment} haze={moment ? (hourAt(hours, moment)?.haze ?? null) : null} />
@@ -307,14 +317,14 @@
 						<li>
 							<div class="picture">
 								{#if worldFor(thing.id)}
-									<a href={closerTo(thing.id)} tabindex="-1" aria-hidden="true"><GlobeThumb world={worldFor(thing.id)!} {city} time={thing.time} size={120} /></a>
+									<a href={closerTo(thing.id)} tabindex="-1" aria-hidden="true"><GlobeThumb world={worldFor(thing.id)!} {city} time={thing.time} size={96} /></a>
 								{:else}
 									<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M22 18l8 20M58 16l-6 24M30 38l11 3 11-1M34 58l7-17 11-1 8 20" /><g>{#each [[22, 18], [58, 16], [30, 38], [41, 41], [52, 40], [34, 58], [60, 60]] as [x, y], i (i)}<circle cx={x} cy={y} r={i > 1 && i < 5 ? 1.8 : 2.6} />{/each}</g></svg>
 								{/if}
 							</div>
 							<h3>{thing.name}</h3>
 							<p class="when">{words.roughly(thing.time)}, {words.whereabouts(thing)}</p>
-							<p class="about">{thing.what} {thing.find}</p>
+							<p class="about">{thing.find}</p>
 							<p class="actions">
 								<button type="button" class="text-button" aria-label="Show {thing.name} in the sky" onclick={() => findInSky(thing)}>
 									Show in the sky
@@ -324,65 +334,36 @@
 						</li>
 					{/each}
 				</ul>
-				<p class="more"><a href="/learn/without-a-telescope">What else can I see without a telescope?</a></p>
 			</section>
 		{/if}
 
-		<section>
-			<h2>Moon, planets and darkness</h2>
-			<p>
-				The Moon is {Math.round(shown.night.moonLit * 100)}% lit {nightWord}.
-				{#if shown.night.darkFrom && shown.night.darkUntil}
-					The sky is fully dark from {words.clock(shown.night.darkFrom)} to {words.clock(shown.night.darkUntil)}.
-				{/if}
-			</p>
-			<details class="times">
-			<summary>Rise and set times</summary>
-			<dl>
-				<div><dt>Moon rises</dt><dd>{clockOr(shown.night.moonrise)}</dd></div>
-				<div><dt>Moon sets</dt><dd>{clockOr(shown.night.moonset)}</dd></div>
-				{#each planetTimes as { planet, up } (planet)}
-					<div><dt>{planet}</dt><dd>{up ? `${words.clock(up.from)} to ${words.clock(up.until)}` : 'Not visible'}</dd></div>
-				{/each}
-			</dl>
-			<p class="quiet">Planet times are when each one is well clear of the horizon in a dark sky.</p>
-			</details>
-			<p><a href="/learn/moon-phases">Why does the Moon change shape?</a></p>
-		</section>
-
-		{#if upcoming.length || galaxyNight}
+		{#if upcoming.length}
 			<section class="coming">
 				<h2>Coming up</h2>
-				{#if upcoming.length}
-					<ol class="events">
-						{#each upcoming as entry (entry.id)}
-							<li class={entry.rating}>
-								<span class="date"><b>{dayAndMonth(entry).day}</b>{dayAndMonth(entry).month}</span>
-								<span class="what"><strong>{eventName(entry.event)}</strong><small>{ratingWord[entry.rating]}, {dayOnly(entry)}</small></span>
-							</li>
-						{/each}
-					</ol>
-				{/if}
-				{#if galaxyNight}
-					<a class="galaxy stays-dark" href="/learn/milky-way">
-						<img src={band} alt="" loading="lazy" />
-						<span class="display">The heart of the galaxy rises {dayOnly(galaxyNight)}</span>
-						<span class="quiet">See the Milky Way as it will look that night</span>
-					</a>
-				{/if}
+				<ol class="events">
+					{#each upcoming as entry (entry.id)}
+						<li class={entry.rating}>
+							<span class="date"><b>{dayAndMonth(entry).day}</b>{dayAndMonth(entry).month}</span>
+							<span class="what"><strong>{eventName(entry.event)}</strong><small>{ratingWord[entry.rating]}, {dayOnly(entry)}</small></span>
+						</li>
+					{/each}
+				</ol>
 				<p><a href="/events">See every event for the next 12 months</a></p>
 			</section>
 		{/if}
 
-		<footer>
-			<p>
-				The sky is worked out on your device for {city.name} on {words.fullDate(shown.date)}. The Moon and planets are drawn larger than they look, and the
-				Milky Way brighter, closer to what a camera sees than what eyes do. The boulders, the shapes of the clouds and the city's lights are only drawings.
-			</p>
-			<p>
-				Milky Way and Moon: <a href="https://svs.gsfc.nasa.gov/4851">NASA's Scientific Visualization Studio</a>, with star data from ESA/Gaia/DPAC. Stars: <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>. Towns: <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-			</p>
-		</footer>
+		<details class="fold sources">
+			<summary>About this sky, and credits</summary>
+			<div class="inside">
+				<p>
+					The sky is worked out on your device for {city.name} on {words.fullDate(shown.date)}. The Moon and planets are drawn larger than they look, and the
+					Milky Way brighter, closer to what a camera sees than what eyes do. The boulders, the shapes of the clouds and the city's lights are only drawings.
+				</p>
+				<p>
+					Milky Way and Moon: <a href="https://svs.gsfc.nasa.gov/4851">NASA's Scientific Visualization Studio</a>, with star data from ESA/Gaia/DPAC. Stars: <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>. Towns: <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+				</p>
+			</div>
+		</details>
 	{/if}
 </main>
 
@@ -407,17 +388,6 @@
 		letter-spacing: 0.02em;
 	}
 	/* The screen's title, edge to edge in its column (fit.ts), and the one heavy word on the page. */
-	.title {
-		margin: var(--space-1) 0 var(--space-3);
-		font-weight: 800;
-		line-height: 1;
-		letter-spacing: -0.01em;
-		text-transform: uppercase;
-		white-space: nowrap;
-	}
-	.title span {
-		display: inline-block;
-	}
 	.answer .for {
 		font-size: var(--type-title-3);
 		line-height: 1.35;
@@ -446,9 +416,6 @@
 	}
 	section > p + p {
 		margin-top: 0.4rem;
-	}
-	footer {
-		color: var(--quiet);
 	}
 	.nights {
 		min-width: 0;
@@ -526,10 +493,7 @@
 		right: var(--space-3);
 		width: 1.6rem;
 	}
-	.times dl {
-		margin: 0.9rem 0;
-	}
-	.times dl div {
+	.times div {
 		display: flex;
 		align-items: baseline;
 		justify-content: space-between;
@@ -544,12 +508,6 @@
 		margin: 0;
 		font-size: var(--type-subhead);
 		text-align: right;
-	}
-	summary {
-		min-height: 2.75rem;
-		padding-top: 0.6rem;
-		color: var(--accent-ink);
-		cursor: pointer;
 	}
 	.things {
 		display: grid;
@@ -577,8 +535,8 @@
 	.picture {
 		display: grid;
 		place-items: center;
-		height: 10rem;
-		margin: 0 -1rem 0.75rem;
+		height: 7.5rem;
+		margin: 0 -1rem 0.5rem;
 		background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 62%);
 	}
 	.picture svg {
@@ -600,9 +558,6 @@
 		flex: 1;
 		font-size: var(--type-subhead);
 	}
-	.more {
-		margin-top: 1rem;
-	}
 	.actions {
 		display: flex;
 		flex-wrap: wrap;
@@ -621,9 +576,6 @@
 			padding-inline: 0;
 			overflow: visible;
 		}
-	}
-	.times summary {
-		margin-top: 0.4rem;
 	}
 	.events {
 		display: grid;
@@ -663,42 +615,23 @@
 		color: var(--quiet);
 		font-size: var(--type-subhead);
 	}
-	.galaxy {
-		position: relative;
-		display: flex;
-		flex-direction: column;
-		justify-content: flex-end;
-		gap: 0.6rem;
-		min-height: 24rem;
-		margin: 0 -1.25rem var(--space-4);
-		padding: 1.25rem;
-		overflow: hidden;
-		isolation: isolate;
-		background: var(--ground); /* the night's own dark, under the picture on a light page too */
-		color: var(--text);
-		text-decoration: none;
-		text-shadow: 0 0 16px #000;
+	/* What most people will not need folds away: a line to open it, its words a tap later. */
+	details .inside {
+		display: grid;
+		gap: var(--space-3);
+		padding: var(--space-2) 0 var(--space-3);
 	}
-	.galaxy img {
-		position: absolute;
-		z-index: -1;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		object-fit: cover;
-		mask-image: linear-gradient(transparent, #000 22%, #000 70%, rgb(0 0 0 / 0.35));
+	details h3 {
+		margin-top: var(--space-2);
 	}
-	.galaxy .display {
-		max-width: 12em;
-		font-size: var(--type-display);
+	.credit {
+		margin-top: var(--space-3);
+		color: var(--quiet);
+		font-size: var(--type-footnote);
 	}
-	footer {
+	.sources {
 		margin-top: 3rem;
-		padding-top: 1.25rem;
-		border-top: 1px solid var(--line);
+		color: var(--quiet);
 		font-size: var(--type-subhead);
-	}
-	footer p + p {
-		margin-top: 0.6rem;
 	}
 </style>

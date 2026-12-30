@@ -11,7 +11,7 @@
 	import { tonight } from '#lib/sky/engine.ts';
 	import { loadSpot, type Spot, type SpotWorld } from '#lib/spot/load.ts';
 	import { FORECAST_DAYS, landToward, momentsWithin, nightReport, stayWindow, type NightReport, type Stay } from '#lib/spot/report.ts';
-	import { growthWords, loadBestSpots, spotLevel, spotsNear, spotWhy, type BestSpot } from '#lib/spot/spots.ts';
+	import { growthWords, loadBestSpots, spotLevel, spotsNear, type BestSpot } from '#lib/spot/spots.ts';
 	import { cautionText } from '#lib/spot/where.ts';
 	import { clock, compass, fullDate, weekday } from '#lib/tonight/words.ts';
 	import BigAnswer from '#lib/ui/BigAnswer.svelte';
@@ -141,7 +141,7 @@
 			if (ask !== asked) return;
 			world = found;
 			if (forecast.ok) weather = { hours: forecast.data, asOf: forecast.provenance.asOf ?? new Date().toISOString() };
-			else weatherNote = forecast.reason === 'offline' ? 'You are offline, so there is no forecast.' : 'The forecast did not load.';
+			else weatherNote = forecast.reason === 'offline' ? 'You are offline, so there is no forecast.' : '';
 		} catch {
 			if (ask === asked) failed = 'This spot’s maps did not load. Check your connection and try again.';
 		} finally {
@@ -236,8 +236,8 @@
 				<span class="mark" aria-hidden="true">✱</span>
 				<div>
 					<h2 id="unchecked">Nobody has checked this spot</h2>
-					<p>Cosmos judges the sky here from maps and models. It does not know whether the place is open at night, safe, legal to be at, or how the last stretch goes. Not confirmed.</p>
-					<p>Many hills and forts close at sunset, and many need a permit. Ask the Forest Department, the owner or local police before you plan to stay after dark.</p>
+					<p>Cosmos judges the sky here from maps. It does not know if the place is open at night, safe or legal to be at, or how to reach it. Not confirmed.</p>
+					<p>Many hills and forts close at sunset or need a permit. Ask the Forest Department, the owner or local police first.</p>
 					{#each world.cautions as caution (caution.kind + caution.name)}<p class="caution">{cautionText(caution)}</p>{/each}
 					{#if outside}<p class="caution">This spot is outside the six states Cosmos maps, so its darkness, land and restricted areas are not known.</p>{/if}
 				</div>
@@ -249,7 +249,6 @@
 					<p class="hours display">{range(report.best.from, report.best.until)}</p>
 					{#if report.best.stars}
 						<StarMeter range={report.best.stars} known large />
-						<p class="quiet small">At the darkest moment, about {clock(report.best.peak)}, with the Moon and the {report.best.stars && report.samples.find((s) => s.time.getTime() === report.best!.peak.getTime())?.air.source === 'forecast' ? 'forecast' : 'usual'} haze.</p>
 					{:else}
 						<p class="quiet">How dark the sky is here is not known, so the stars are not counted.</p>
 					{/if}
@@ -268,86 +267,104 @@
 					<p class="lead">No long dark stretch: the Moon is up for nearly all the dark hours.</p>
 					<p class="quiet">The Moon and the planets are still worth a look. For the faint stars, try a night nearer the new Moon.</p>
 				{/if}
-				{#if report.level}<p class="quiet small">{darknessWord[report.level]} here, by the more cautious of two models of town light{world.darkness ? ` (${levelWords(levelRange(world.darkness))})` : ''}{(world.darkness?.change?.ratio ?? 1) >= 1.5 ? `. Town light here is about ${growthWords(world.darkness!.change!.ratio!)} what it was in 2014, and that is counted` : ''}.</p>{/if}
 			</section>
 
 			<section aria-labelledby="night">
-				<div class="row">
-					<h2 id="night">The night, hour by hour</h2>
-				</div>
+				<h2 id="night">The night, hour by hour</h2>
+				<p class="quiet small">{#if window}Showing {range(window.from, window.until)}.{/if} Will you be there for sunset, or stay for sunrise?</p>
 				<div class="stay" role="group" aria-label="How long you will stay">
 					<button type="button" class="chip" aria-pressed={stay.fromSunset} onclick={() => (stay = { ...stay, fromSunset: !stay.fromSunset })}>From sunset</button>
 					<button type="button" class="chip" aria-pressed={stay.untilSunrise} onclick={() => (stay = { ...stay, untilSunrise: !stay.untilSunrise })}>Until sunrise</button>
 				</div>
-				<p class="quiet small">
-					{#if window}Showing {range(window.from, window.until)}{stay.fromSunset || stay.untilSunrise ? '' : ', the fully dark hours'}. Choose whether you will be there for sunset, and whether you will stay to see the sun rise.{/if}
-				</p>
+				{#if stay.fromSunset || stay.untilSunrise}
+					<div class="suns" role="group" aria-label="Sunset and sunrise">
+						{#if stay.fromSunset && report.sunset}
+							<div class="sun">
+								<h3>Sunset{report.sunset.overLand ? ' from here' : ''}</h3>
+								<p class="sun-time">{clock(report.sunset.overLand ?? report.sunset.time)}</p>
+								<p class="quiet">{sunLine(report, 'sunset')}</p>
+							</div>
+						{/if}
+						{#if stay.untilSunrise && report.sunrise}
+							<div class="sun">
+								<h3>Sunrise{report.sunrise.overLand ? ' from here' : ''}</h3>
+								<p class="sun-time">{clock(report.sunrise.overLand ?? report.sunrise.time)}</p>
+								<p class="quiet">{sunLine(report, 'sunrise')}</p>
+							</div>
+						{/if}
+					</div>
+				{/if}
 				{#if window}<NightTimeline {report} {window} {moments} />{/if}
 			</section>
 
-			{#if stay.fromSunset || stay.untilSunrise}
-				<section class="suns" aria-label="Sunset and sunrise">
-					{#if stay.fromSunset && report.sunset}
-						<div class="sun">
-							<h3>Sunset{report.sunset.overLand ? ' from here' : ''}</h3>
-							<p class="sun-time">{clock(report.sunset.overLand ?? report.sunset.time)}</p>
-							<p class="quiet">{sunLine(report, 'sunset')}</p>
-						</div>
-					{/if}
-					{#if stay.untilSunrise && report.sunrise}
-						<div class="sun">
-							<h3>Sunrise{report.sunrise.overLand ? ' from here' : ''}</h3>
-							<p class="sun-time">{clock(report.sunrise.overLand ?? report.sunrise.time)}</p>
-							<p class="quiet">{sunLine(report, 'sunrise')}</p>
-						</div>
-					{/if}
-				</section>
-			{/if}
-
-			{#if world.horizon}
-				<section aria-labelledby="land">
-					<h2 id="land">The land around</h2>
-					<HorizonStrip horizon={world.horizon} marks={marks(report)} />
-					<ul class="why">
-						{#each horizonWords(report, world) as line (line)}<li>{line}</li>{/each}
-					</ul>
-					<p class="quiet small">
-						{#if world.horizon.rough}
-							A rough horizon, worked out on this device from heights about 460 m apart, each the highest point around it, so hills may look a little higher than they are. Land within about 700 m, and trees and buildings at the spot, are not counted.
+			<div class="folds">
+				<details class="fold">
+					<summary>How dark it is here</summary>
+					<div class="inside">
+						{#if report.level}
+							<p>{darknessWord[report.level]} here, by the more cautious of two models of town light{world.darkness ? ` (${levelWords(levelRange(world.darkness))})` : ''}.</p>
 						{:else}
-							Worked out from heights 30 m apart, from the highest ground near the map’s point. Trees and buildings at the spot are not counted.
+							<p>How dark the sky is here is not known.</p>
 						{/if}
-						Heights {world.heights.notice}.
-					</p>
-				</section>
-			{/if}
-
-			{#if report.core}
-				<section aria-labelledby="core">
-					<h2 id="core">The Milky Way’s heart</h2>
-					<p>Clear of the land from {range(report.core.from, report.core.until)}, highest in the {compass(report.core.toward)}, {report.core.highest.toFixed(0)}° up{landToward(world.horizon, report.core.toward) >= 1 ? `, above land ${landToward(world.horizon, report.core.toward).toFixed(0)}° high` : ''}.</p>
-				</section>
-			{:else if report.nextCore}
-				<section aria-labelledby="core">
-					<h2 id="core">The Milky Way’s heart</h2>
-					<p class="quiet">Its bright centre is not up in the dark hours this night. The next good night for it here is {fullDate(report.nextCore.date)}, from {range(report.nextCore.from, report.nextCore.until)}.</p>
-				</section>
-			{/if}
-
-			{#if report.things.length}
-				<section aria-labelledby="look">
-					<h2 id="look">What to look for</h2>
-					<ul class="things">
-						{#each report.things as thing (thing.id)}
-							<li>
-								<strong>{thing.name}</strong>
-								<span class="quiet">{whereAndWhen(thing)}</span>
-								<p>{thing.what} {thing.find}</p>
-							</li>
-						{/each}
-					</ul>
-				</section>
-			{/if}
+						{#if (world.darkness?.change?.ratio ?? 1) >= 1.5}
+							<p>Town light here is about {growthWords(world.darkness!.change!.ratio!)} what it was in 2014, and that is counted.</p>
+						{/if}
+						{#if report.best?.stars}
+							<p class="quiet">The stars are counted at the darkest moment, about {clock(report.best.peak)}, with the Moon and the {report.samples.find((s) => s.time.getTime() === report.best!.peak.getTime())?.air.source === 'forecast' ? 'forecast' : 'usual'} haze.</p>
+						{/if}
+					</div>
+				</details>
+				{#if world.horizon}
+					<details class="fold">
+						<summary>The land around</summary>
+						<div class="inside">
+							<HorizonStrip horizon={world.horizon} marks={marks(report)} />
+							<ul class="why">
+								{#each horizonWords(report, world) as line (line)}<li>{line}</li>{/each}
+							</ul>
+							<p class="quiet small">
+								{#if world.horizon.rough}
+									A rough horizon, worked out on this device from heights about 460 m apart, each the highest point around it, so hills may look a little higher than they are. Land within about 700 m, and trees and buildings at the spot, are not counted.
+								{:else}
+									Worked out from heights 30 m apart, from the highest ground near the map’s point. Trees and buildings at the spot are not counted.
+								{/if}
+								Heights {world.heights.notice}.
+							</p>
+						</div>
+					</details>
+				{/if}
+				{#if report.core}
+					<details class="fold">
+						<summary>The Milky Way’s heart</summary>
+						<div class="inside">
+							<p>Clear of the land from {range(report.core.from, report.core.until)}, highest in the {compass(report.core.toward)}, {report.core.highest.toFixed(0)}° up{landToward(world.horizon, report.core.toward) >= 1 ? `, above land ${landToward(world.horizon, report.core.toward).toFixed(0)}° high` : ''}.</p>
+						</div>
+					</details>
+				{:else if report.nextCore}
+					<details class="fold">
+						<summary>The Milky Way’s heart</summary>
+						<div class="inside">
+							<p>Its bright centre is not up in the dark hours this night. The next good night for it here is {fullDate(report.nextCore.date)}, from {range(report.nextCore.from, report.nextCore.until)}.</p>
+						</div>
+					</details>
+				{/if}
+				{#if report.things.length}
+					<details class="fold">
+						<summary>What to look for</summary>
+						<div class="inside">
+							<ul class="things">
+								{#each report.things as thing (thing.id)}
+									<li>
+										<strong>{thing.name}</strong>
+										<span class="quiet">{whereAndWhen(thing)}</span>
+										<p>{thing.find}</p>
+									</li>
+								{/each}
+							</ul>
+						</div>
+					</details>
+				{/if}
+			</div>
 
 			{#if nearby.length}
 				<section aria-labelledby="nearby">
@@ -362,8 +379,7 @@
 										choose({ name: shownName(place), alsoCalled: shownName(place) === place.name ? place.others.split('|')[0] || null : place.name, kind: place.kind, at: { lat: place.lat, lon: place.lon }, heightM: place.heightM, district: place.district, state: place.state })}
 								>
 									<strong>{shownName(place)}</strong>
-									<span>{place.km.toFixed(0)} km away in a straight line. {darknessWord[spotLevel(place)]}. {place.district}, {place.state}</span>
-									<span class="quiet">{spotWhy(place).join(' ')}</span>
+									<span class="quiet">{place.km.toFixed(0)} km away, in {place.district}. {darknessWord[spotLevel(place)]}.</span>
 								</button>
 							</li>
 						{/each}
@@ -371,13 +387,16 @@
 				</section>
 			{/if}
 
-			<section class="sources" aria-label="Where this comes from">
-				<p class="quiet small">
-					Places and restricted land from OpenStreetMap (© OpenStreetMap contributors, ODbL). Darkness from two models of town light, the ends of each range: the 2025 sky glow, the World Atlas of Artificial Night Sky Brightness (Falchi and others, CC BY-NC 4.0) modelled from 2014 satellite data and raised by the growth of NASA’s Black Marble satellite light to 2025; and Hotham’s rule (Hotham 2026, CC BY 4.0) run by Cosmos on the same 2025 light. Satellites miss much of the light of white LEDs, so the sky may be brighter still. Typical haze from NASA’s VIIRS Deep Blue maps.
-					{#if report.basis === 'forecast'}Cloud and haze forecast by Open-Meteo.{:else}How often the sky is clear from {CLEAR_NIGHTS_SOURCE.name}, 2021 to 2025: the usual weather, not a forecast.{/if}
-					Heights: {world.heights.disclaimer}.
-				</p>
-			</section>
+			<details class="fold sources">
+				<summary>Where this comes from</summary>
+				<div class="inside">
+					<p class="quiet small">
+						Places and restricted land from OpenStreetMap (© OpenStreetMap contributors, ODbL). Darkness from two models of town light, the ends of each range: the 2025 sky glow, the World Atlas of Artificial Night Sky Brightness (Falchi and others, CC BY-NC 4.0) modelled from 2014 satellite data and raised by the growth of NASA’s Black Marble satellite light to 2025; and Hotham’s rule (Hotham 2026, CC BY 4.0) run by Cosmos on the same 2025 light. Satellites miss much of the light of white LEDs, so the sky may be brighter still. Typical haze from NASA’s VIIRS Deep Blue maps.
+						{#if report.basis === 'forecast'}Cloud and haze forecast by Open-Meteo.{:else}How often the sky is clear from {CLEAR_NIGHTS_SOURCE.name}, 2021 to 2025: the usual weather, not a forecast.{/if}
+						Heights: {world.heights.disclaimer}.
+					</p>
+				</div>
+			</details>
 		{/if}
 
 		<section aria-label="Search again" class="again">
@@ -447,7 +466,8 @@
 	.asterisk {
 		display: grid;
 		grid-template-columns: auto 1fr;
-		gap: var(--space-4);
+		align-items: center;
+		gap: var(--space-2) var(--space-4);
 		padding: var(--space-5);
 		border: 1.5px dashed var(--sodium);
 		border-radius: var(--radius-l);
@@ -457,13 +477,17 @@
 		color: var(--sodium);
 		font: 700 clamp(4.5rem, 3rem + 8vw, 7rem) / 0.8 var(--display);
 	}
+	/* The mark stands beside the heading; the words under it take the card's whole width. */
+	.asterisk > div {
+		display: contents;
+	}
+	.asterisk p {
+		grid-column: 1 / -1;
+	}
 	.asterisk h2 {
-		margin-bottom: var(--space-2);
+		margin: 0;
 		color: var(--sodium);
 		font-size: var(--type-title-2);
-	}
-	.asterisk p + p {
-		margin-top: var(--space-2);
 	}
 	.caution {
 		color: var(--sodium);

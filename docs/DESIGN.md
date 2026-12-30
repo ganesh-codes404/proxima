@@ -32,7 +32,7 @@ Dark is the default and the night's own look. A light look is there for reading 
 | `--accent` | #3c4ed4, with white text on it |
 | `--cyan`, `--highlight`, `--sodium` | #08746f, #7a3cb0, #8f5300: the same teal, lilac and amber, deepened until each reads at 4.5:1 or more on white |
 
-Anything that pictures the night keeps the dark colours in either look, by carrying the class `stays-dark`: the sky panel, the Explore and Home Milky Way pictures, the close-up pages, the maps, the horizon strip, the timeline's bars, and the Learn drawings (on a light page they sit on a dark card). Inside it the tokens take their dark values again. [tests/theme.test.ts](../tests/theme.test.ts) checks that both looks keep every text colour readable and that the early script agrees with the app. In the phone app, the clock and battery at the top follow what lies under them: light over a picture of the sky or a dark page, dark over a light page.
+Anything that pictures the night keeps the dark colours in either look, by carrying the class `stays-dark`: the sky panel, the Explore Milky Way picture, the close-up pages, the maps, the horizon strip, the timeline's bars, and the Learn drawings (on a light page they sit on a dark card). Inside it the tokens take their dark values again. [tests/theme.test.ts](../tests/theme.test.ts) checks that both looks keep every text colour readable and that the early script agrees with the app. In the phone app, the clock and battery at the top follow what lies under them: light over a picture of the sky or a dark page, dark over a light page.
 
 Links inside sentences keep an underline, because indigo is only 2.3:1 against white text and colour alone would not tell them apart.
 
@@ -70,13 +70,17 @@ A floating glass bar along the bottom of phones, and a glass capsule along the t
 
 | Screen | Address | Its question | Now | Rebuilt in |
 | --- | --- | --- | --- | --- |
-| Home | `/` | Is tonight worth it? | The date and town, "The night is yours.", the answer over tonight's sky, the conditions with the Moon's face, how many stars you could see from your start and in the darkest areas you can reach, what to look for, and the next events | Done (Phase 2) |
+| Home | `/` | Is tonight worth it? | The date and the answer over tonight's sky, with one button into the full sky; the week's nights; why, in three readings; how many stars you could see from your start and in the darkest areas you can reach; what to look for; the next two events. Rise and set times, the rules and the credits fold away | Done (Phase 2), made simpler 30 December 2026 |
 | Explore | `/explore` | What am I looking at? | Learn's five questions. Articles stay at `/learn/…`; close-ups at `/closer/…` light this screen | Phase 3 |
-| Discover | `/discover` | Where should I go? | Where to go, as before (was `/plan`) | Phase 4 |
-| Planner | `/planner` | How will the night be? | Any spot in six states, found by name or coordinates, on any night: the answer, then the oversized amber asterisk (nobody has checked the spot), the best hours, a timeline from sunset to sunrise, the land around, what to look for, and unchecked dark spots nearby | Phase 5, built December 2026 |
-| Events | `/events` | What is worth waiting for? | Coming up, as before (was `/coming-up`) | Phase 6 |
+| Discover | `/discover` | Where should I go? | The answer and one question, where you start. Once it is chosen, the trip folds to one line ("From 2nd Block. The next 7 nights, by car, up to 3 hours."), and the darkest areas follow, each with its full plan folded. Your own spot, reading the map and the sources are rows at the end | Phase 4 |
+| Planner | `/planner` | How will the night be? | Any spot in six states, found by name or coordinates, on any night: the answer, then the oversized amber asterisk (nobody has checked the spot), the best hours, and a timeline from sunset to sunrise. How dark it is, the land around, the Milky Way's heart and what to look for are rows that open; unchecked dark spots nearby follow | Phase 5, built December 2026 |
+| Events | `/events` | What is worth waiting for? | The next event over its sky, what is worth a look this year, then the year as one row a month, naming its events; this month is open | Phase 6 |
 
 The drawings follow the look of Apple's symbols but are Cosmos's own: Apple's symbols may only be used in native apps.
+
+## Simple first
+
+Each screen opens with its answer and one thing to do. What most people will not need is still there, one tap away, in a row that opens: `details.fold` in [src/app.css](../src/app.css), a name on the left and a chevron on the right, with an optional second line saying what is inside. The sky is a picture until it is opened: the time it shows and one "Explore the sky" button sit under it, and the turning arrows, where you are standing, holding the phone up and the time slider live in the full view.
 
 ## Rules that do not change with the look
 

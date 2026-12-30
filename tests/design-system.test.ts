@@ -55,6 +55,32 @@ describe('the five screens', () => {
 	});
 });
 
+describe('a simple front', () => {
+	const read = (path: string) => markupOf(readFileSync(new URL(path, src), 'utf8'));
+
+	test('what keeps people safe is never folded away: it comes before anything that opens with a tap', () => {
+		const planner = read('routes/planner/+page.svelte');
+		const firstFold = planner.indexOf('<details');
+		for (const words of ['Nobody has checked this spot', 'Not confirmed.', 'world.cautions', 'need a permit']) expect(planner.indexOf(words), words).toBeLessThan(firstFold);
+		expect(planner.slice(planner.indexOf('Other dark spots nearby'))).toMatch(/^[^<]*<\/h2>\s*<p class="trust">Not checked: chosen from maps by Cosmos/);
+		const card = read('lib/ui/OpenCard.svelte');
+		for (const words of ['{unchecked}', 'mustSay']) expect(card.indexOf(words), words).toBeLessThan(card.indexOf('<details'));
+		const discover = read('lib/ui/PlanScreen.svelte');
+		expect(discover.indexOf('stop only where you are allowed to be at night')).toBeLessThan(discover.indexOf('<details class="fold call-ahead">'));
+	});
+
+	test("the sky opens with one button, and its controls wait in the full view", () => {
+		const sky = read('lib/ui/SkyPanel.svelte');
+		const tools = sky.slice(sky.indexOf('<div class="tools"'));
+		const [everyday, full] = tools.split('{:else}');
+		expect(everyday).toContain('Explore the sky');
+		for (const control of ['Turn left', 'Where you are standing', 'tools?.()']) {
+			expect(everyday, control).not.toContain(control);
+			expect(full, control).toContain(control);
+		}
+	});
+});
+
 describe('the design system', () => {
 	test("the text sizes are Apple's text styles, with 1rem as the 17-point body", () => {
 		const size = (name: string) => css.match(new RegExp(`--type-${name}: ([^;]+);`))?.[1];

@@ -106,17 +106,22 @@
 	</figcaption>
 </figure>
 
-<ol class="moments">
-	{#each moments as moment (`${moment.kind}${moment.time.getTime()}${moment.title}`)}
-		<li class={moment.kind}>
-			<time datetime={moment.time.toISOString()}>{clock(moment.time)}</time>
-			<div>
-				<strong>{moment.title}</strong>
-				<p>{moment.text}</p>
-			</div>
-		</li>
-	{/each}
-</ol>
+<details class="fold steps">
+	<summary>Step by step</summary>
+	<div class="inside">
+		<ol class="moments">
+			{#each moments as moment (`${moment.kind}${moment.time.getTime()}${moment.title}`)}
+				<li class={moment.kind}>
+					<time datetime={moment.time.toISOString()}>{clock(moment.time)}</time>
+					<div>
+						<strong>{moment.title}</strong>
+						<p>{moment.text}</p>
+					</div>
+				</li>
+			{/each}
+		</ol>
+	</div>
+</details>
 
 <style>
 	.timeline {
@@ -253,10 +258,13 @@
 		border-radius: 3px;
 		background: var(--raised);
 	}
+	.steps {
+		margin-top: var(--space-4);
+	}
 	.moments {
 		display: grid;
 		gap: 0;
-		margin: var(--space-5) 0 0;
+		margin: 0;
 		padding: 0;
 		list-style: none;
 	}

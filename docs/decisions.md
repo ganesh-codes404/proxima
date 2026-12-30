@@ -2,6 +2,10 @@
 
 Newest first. Add an entry when a choice would surprise someone reading the code.
 
+## December 2026, a simpler front
+
+**Each screen now shows its answer and one thing to do, and folds the rest** (the owner's request of 30 December 2026: "there is so much info that will scare away the user … it should be simple"). Nothing was taken out of Cosmos: rise and set times, the rating rules, the hour-by-hour steps, the land around, method notes and credits are each one tap away, in a row that opens. What keeps people safe is never folded: "Nobody has checked this spot", "Not confirmed", restricted land, permits, and the "not checked" label on every area stay open, before anything that folds, and a test holds them there. The sky's controls moved into its full view. Home lost three things outright: the title "The night is yours." (a third headline over the answer), the Milky Way picture (Learn and Events still show it) and the third coming event. Credits for the darkness models, the weather and the maps now sit in a "Where this comes from" row on the page that uses them, rather than in open paragraphs.
+
 ## December 2026, a light look
 
 **Cosmos now has a light look as well as the dark one** (the owner's request of 30 December 2026: "add a dark and light mode"). Until a person chooses, Cosmos follows the device's own setting. The menu recommends dark outside at night, because a bright screen undoes the eyes' adjustment to the dark. Light is for planning by day. Pictures of the night stay dark in either look: a white sky would be wrong. The iPhone app no longer forces the dark appearance, so "Same as this phone" works, and it adds one small dependency, Capacitor's own status-bar plugin (MIT), to keep the clock readable over light pages and over the sky. How it is built is in [DESIGN.md](DESIGN.md).

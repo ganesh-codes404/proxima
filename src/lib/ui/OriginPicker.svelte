@@ -105,6 +105,7 @@
 		background: var(--accent);
 	}
 	.choice.none,
+	.choice.none span,
 	.choice.none strong {
 		color: var(--on-accent);
 	}

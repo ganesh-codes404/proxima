@@ -232,6 +232,12 @@
 	});
 	const heroLeave = $derived(hero?.item.itinerary.find(({ kind }) => kind === 'leave')?.text ?? null);
 	const heroTravel = $derived(hero?.item.factors.find(({ name }) => name === 'travel')?.sentence ?? '');
+	/** Every choice in one line, for the folded trip: "From 2nd Block. The next 7 nights, by car, up to 3 hours." */
+	const tripLine = $derived(
+		origin
+			? `From ${origin.name}. ${choices.when === 'dates' && nights ? words.nightsLine(nights) : words.whenWords[choices.when]}, ${words.byMode[choices.mode]}, ${words.longestWords(choices.longest, PLAN_RULES.travel.stayFrom).toLowerCase()}.`
+			: ''
+	);
 	const working = $derived(!!origin && !!nights && (!planned || !open));
 	const spotWaiting = $derived(!!choices.spot && (!spotWeather?.done || (!grid.done && !grid.value)));
 
@@ -321,89 +327,97 @@
 			<BigAnswer ask="Where should I go?" answer="Out of town."><p>{words.OUT_OF_TOWN}</p></BigAnswer>
 		{/if}
 
-		<form class="choices" aria-label="Your choices" onsubmit={(event) => event.preventDefault()}>
-			<OriginPicker {region} {origin} onchoose={chooseStart} />
+		{#if !origin}
+			<form class="choices" aria-label="Where you start" onsubmit={(event) => event.preventDefault()}>
+				<OriginPicker {region} {origin} onchoose={chooseStart} />
+			</form>
+		{:else}
+			<!-- Once there is a start, the choices fold into one line that says them all; a tap opens them. -->
+			<details class="fold trip">
+				<summary><span>Your trip<small>{tripLine}</small></span></summary>
+				<form class="choices inside" aria-label="Your choices" onsubmit={(event) => event.preventDefault()}>
+					<OriginPicker {region} {origin} onchoose={chooseStart} />
+					<fieldset>
+						<legend>When can you go?</legend>
+						<div class="options">
+							{#each Object.entries(words.whenWords) as [value, label] (value)}
+								<label>
+									<input type="radio" name="when" {value} checked={choices.when === value} onchange={() => chooseWhen(value as When)} />
+									<span>{label}</span>
+								</label>
+							{/each}
+						</div>
+						{#if choices.when === 'dates'}
+							<div class="dates">
+								<label>
+									<span>First night</span>
+									<input type="date" bind:value={choices.from} min={tonight} max={addDays(tonight, FURTHEST_DAYS)} />
+								</label>
+								<label>
+									<span>Last night</span>
+									<input type="date" bind:value={choices.to} min={choices.from ?? tonight} max={addDays(choices.from ?? tonight, PLAN_RULES.request.longestNights - 1)} />
+								</label>
+							</div>
+						{/if}
+						<p class="quiet nights">
+							{nights ? words.nightsLine(nights) : `Choose a first and last night, no more than ${PLAN_RULES.request.longestNights} nights in all.`}
+						</p>
+					</fieldset>
 
-			<fieldset>
-				<legend>When can you go?</legend>
-				<div class="options">
-					{#each Object.entries(words.whenWords) as [value, label] (value)}
-						<label>
-							<input type="radio" name="when" {value} checked={choices.when === value} onchange={() => chooseWhen(value as When)} />
-							<span>{label}</span>
-						</label>
-					{/each}
-				</div>
-				{#if choices.when === 'dates'}
-					<div class="dates">
-						<label>
-							<span>First night</span>
-							<input type="date" bind:value={choices.from} min={tonight} max={addDays(tonight, FURTHEST_DAYS)} />
-						</label>
-						<label>
-							<span>Last night</span>
-							<input type="date" bind:value={choices.to} min={choices.from ?? tonight} max={addDays(choices.from ?? tonight, PLAN_RULES.request.longestNights - 1)} />
-						</label>
-					</div>
-				{/if}
-				<p class="quiet nights">
-					{nights ? words.nightsLine(nights) : `Choose a first and last night, no more than ${PLAN_RULES.request.longestNights} nights in all.`}
-				</p>
-			</fieldset>
+					<fieldset>
+						<legend>How will you travel?</legend>
+						<div class="options">
+							{#each region.modes as mode (mode)}
+								<label><input type="radio" name="mode" value={mode} bind:group={choices.mode} /><span>{words.modeWords[mode]}</span></label>
+							{/each}
+						</div>
+					</fieldset>
 
-			<fieldset>
-				<legend>How will you travel?</legend>
-				<div class="options">
-					{#each region.modes as mode (mode)}
-						<label><input type="radio" name="mode" value={mode} bind:group={choices.mode} /><span>{words.modeWords[mode]}</span></label>
-					{/each}
-				</div>
-			</fieldset>
+					<fieldset>
+						<legend>How far will you go?</legend>
+						<div class="options">
+							{#each longestChoices(region) as minutes (minutes)}
+								<label>
+									<input type="radio" name="longest" value={minutes} bind:group={choices.longest} />
+									<span>{words.longestWords(minutes, PLAN_RULES.travel.stayFrom)}</span>
+								</label>
+							{/each}
+						</div>
+					</fieldset>
 
-			<fieldset>
-				<legend>How far will you go?</legend>
-				<div class="options">
-					{#each longestChoices(region) as minutes (minutes)}
-						<label>
-							<input type="radio" name="longest" value={minutes} bind:group={choices.longest} />
-							<span>{words.longestWords(minutes, PLAN_RULES.travel.stayFrom)}</span>
+					<details class="more">
+						<summary>More options</summary>
+						<label class="select">
+							<span>What would you like to see?</span>
+							<select bind:value={choices.goal}>
+								{#each PLAIN_GOALS as goal (goal)}<option value={goal}>{words.goalWords[goal]}</option>{/each}
+								{#each events as event (event.id)}<option value={event.id}>{words.eventGoal(event)}</option>{/each}
+							</select>
 						</label>
-					{/each}
-				</div>
-			</fieldset>
-
-			<details class="more">
-				<summary>More options</summary>
-				<label class="select">
-					<span>What would you like to see?</span>
-					<select bind:value={choices.goal}>
-						{#each PLAIN_GOALS as goal (goal)}<option value={goal}>{words.goalWords[goal]}</option>{/each}
-						{#each events as event (event.id)}<option value={event.id}>{words.eventGoal(event)}</option>{/each}
-					</select>
-				</label>
-				<fieldset>
-					<legend>Staying the night?</legend>
-					<div class="options">
-						{#each Object.entries(words.overnightWords) as [value, label] (value)}
-							<label><input type="radio" name="stay" {value} bind:group={choices.overnight} /><span>{label}</span></label>
-						{/each}
-					</div>
-				</fieldset>
-				<fieldset>
-					<legend>What matters most?</legend>
-					<div class="options">
-						{#each Object.entries(words.priorityWords) as [value, label] (value)}
-							<label><input type="radio" name="matters" {value} bind:group={choices.priority} /><span>{label}</span></label>
-						{/each}
-					</div>
-				</fieldset>
+						<fieldset>
+							<legend>Staying the night?</legend>
+							<div class="options">
+								{#each Object.entries(words.overnightWords) as [value, label] (value)}
+									<label><input type="radio" name="stay" {value} bind:group={choices.overnight} /><span>{label}</span></label>
+								{/each}
+							</div>
+						</fieldset>
+						<fieldset>
+							<legend>What matters most?</legend>
+							<div class="options">
+								{#each Object.entries(words.priorityWords) as [value, label] (value)}
+									<label><input type="radio" name="matters" {value} bind:group={choices.priority} /><span>{label}</span></label>
+								{/each}
+							</div>
+						</fieldset>
+					</details>
+				</form>
 			</details>
-		</form>
+		{/if}
 
+		{#if origin}
 		<section class="results" aria-label="Suggestions">
-			{#if !origin}
-				<p class="hint">Choose where you start, and Cosmos will plan the best nights and where to go.</p>
-			{:else if failedTravel === origin.group && !travelFile}
+			{#if failedTravel === origin.group && !travelFile}
 				<p role="alert">The travel times for {origin.name} did not load. Check your connection, then choose the starting point again.</p>
 			{:else if !nights}
 				<p class="hint">Choose the nights you could go.</p>
@@ -419,18 +433,14 @@
 					<p class="summary" role="status">{summary}</p>
 					{#if missingLine}<p class="note">{missingLine}</p>{/if}
 					<PlanResults plan={planned} linkTo={(id) => placeLink(id, hash)} longest={choices.longest} {chosen} onchoose={(id) => (chosen = chosen === id ? null : id)} />
-				{:else}
-					<p class="none-yet">
-						<strong>No checked places near {region.name} yet.</strong> Cosmos suggests a place only once someone has confirmed that you can be there
-						at night. Until then, here are the darkest areas you can reach, and the best nights to go.
-					</p>
 				{/if}
 
 				<section class="areas" aria-labelledby="areas-heading">
 					<h2 id="areas-heading">Dark skies you can reach</h2>
 					<p class="quiet">
-						Areas, not places to stop: nobody has checked a spot in them. Stop only where you are allowed to be at night, such as a stay you have
-						booked. They stay under 3 hours away, because a longer trip needs a confirmed place to stay.
+						{#if !published.length}<strong>No checked places near {region.name} yet.</strong>{/if}
+						Nobody has checked a spot in these areas, so stop only where you are allowed to be at night, such as a stay you have booked.
+						{#if choices.longest > PLAN_RULES.travel.stayFrom}They stay within 3 hours, because a longer trip needs a confirmed place to stay.{/if}
 					</p>
 					{#if missingAreas}<p class="note">{missingAreas}</p>{/if}
 					{#if areaSites.length}
@@ -454,79 +464,18 @@
 					{:else}
 						<p class="empty">{areasFile.value ? `No dark area is worked out for ${origin.name} yet.` : 'The dark areas did not load.'}</p>
 					{/if}
-					<details class="call-ahead">
+					<details class="fold call-ahead">
 						<summary>Before you stop somewhere, call ahead and ask</summary>
-						<ul>
+						<ul class="inside">
 							<li>Can visitors be there after 9 pm, or only overnight guests?</li>
 							<li>Is there an open area to look at the sky, and can lights near it be turned off?</li>
 							<li>Is someone on site all night?</li>
 							<li>What is the road like after dark, and is there phone signal?</li>
 						</ul>
 					</details>
-					<p class="quiet">Your own terrace is a fine start too. <a href="/learn/without-a-telescope">See what you can spot without a telescope</a></p>
 				</section>
 			{/if}
 		</section>
-
-		{#if origin}
-			<section class="own" aria-labelledby="spot-heading">
-				<h2 id="spot-heading">Your own spot</h2>
-				<p>Plan for somewhere you already know you can be at night, such as a farm or a stay you have booked. Cosmos has not checked it.</p>
-				{#if choices.spot}
-					{#if !open || !nights}
-						<p class="quiet">Choose the nights you could go, and Cosmos will plan your spot.</p>
-					{:else if spotWaiting}
-						<p role="status">Working out your spot…</p>
-					{:else if !open.spotTrip}
-						<p class="note">Your spot is more than 3 hours from {origin.name} {words.byMode[choices.mode]}, or no road reaches it, so Cosmos cannot plan the trip.</p>
-					{:else}
-						<ol class="cards">
-							<OpenCard
-								id={SPOT_ID}
-								kind="spot"
-								cautions={[]}
-								name="Your spot"
-								label={null}
-								item={openItem(SPOT_ID)}
-								reasons={openReasons(SPOT_ID)}
-								chosen={chosen === SPOT_ID}
-								onchoose={(id) => (chosen = chosen === id ? null : id)}
-								mode={choices.mode}
-								{onApple}
-							/>
-						</ol>
-					{/if}
-					<p class="spot-actions">
-						<button type="button" class="text-button" aria-pressed={picking} onclick={() => (picking = !picking)}>
-							{picking ? 'Tap the map where your spot is' : 'Move it on the map'}
-						</button>
-						<button type="button" class="text-button" onclick={() => placeSpot(null)}>Forget this spot</button>
-					</p>
-				{:else}
-					<p class="spot-actions">
-						<button type="button" class="btn" aria-pressed={picking} onclick={() => (picking = !picking)}>
-							{picking ? 'Now tap the map where your spot is' : 'Choose it on the map'}
-						</button>
-					</p>
-				{/if}
-				{#if picking}<p class="quiet" role="status">Tap the map where your spot is, or choose the button again to stop.</p>{/if}
-				<details class="type-spot" open={!!spotProblem}>
-				<summary>Or type its position</summary>
-				<form class="spot-form" onsubmit={typeSpot}>
-					<label>
-						<span>As a maps app copies it</span>
-						<input type="text" inputmode="decimal" autocomplete="off" placeholder="17.385, 78.487" bind:value={spotText} aria-describedby={spotProblem ? 'spot-problem' : undefined} />
-					</label>
-					<button type="submit" class="text-button">Use this position</button>
-				</form>
-				{#if spotProblem}<p id="spot-problem" class="note" role="alert">{spotProblem}</p>{/if}
-				<p class="quiet small">
-					To get its weather, Cosmos asks for the forecast of the 10 km square around it, as Tonight does for your location. Its travel time comes
-					from the lines on the map, so it is only as close as 15 minutes.
-				</p>
-				</details>
-				<p class="quiet small">Your spot stays on this device.</p>
-			</section>
 		{/if}
 
 		{#if drafts.length}
@@ -538,39 +487,108 @@
 			</section>
 		{/if}
 
-		<section class="about">
-			<h2>Reading the map</h2>
-			{#if origin && shown.length}
-				<p>
-					Lines show how far you can get from {origin.name} {words.byMode[choices.mode]} on clear roads, in {words.zoneLegend(shown)}. The shorter the
-					trip, the brighter the line. The ring marks the middle of {origin.name}.
-				</p>
+		<div class="folds">
+			{#if origin}
+				<details class="fold own" open={!!choices.spot}>
+					<summary>Plan your own spot</summary>
+					<div class="inside">
+						<p>Plan for somewhere you already know you can be at night, such as a farm or a stay you have booked. Cosmos has not checked it.</p>
+						{#if choices.spot}
+							{#if !open || !nights}
+								<p class="quiet">Choose the nights you could go, and Cosmos will plan your spot.</p>
+							{:else if spotWaiting}
+								<p role="status">Working out your spot…</p>
+							{:else if !open.spotTrip}
+								<p class="note">Your spot is more than 3 hours from {origin.name} {words.byMode[choices.mode]}, or no road reaches it, so Cosmos cannot plan the trip.</p>
+							{:else}
+								<ol class="cards">
+									<OpenCard
+										id={SPOT_ID}
+										kind="spot"
+										cautions={[]}
+										name="Your spot"
+										label={null}
+										item={openItem(SPOT_ID)}
+										reasons={openReasons(SPOT_ID)}
+										chosen={chosen === SPOT_ID}
+										onchoose={(id) => (chosen = chosen === id ? null : id)}
+										mode={choices.mode}
+										{onApple}
+									/>
+								</ol>
+							{/if}
+							<p class="spot-actions">
+								<button type="button" class="text-button" aria-pressed={picking} onclick={() => (picking = !picking)}>
+									{picking ? 'Tap the map where your spot is' : 'Move it on the map'}
+								</button>
+								<button type="button" class="text-button" onclick={() => placeSpot(null)}>Forget this spot</button>
+							</p>
+						{:else}
+							<p class="spot-actions">
+								<button type="button" class="btn" aria-pressed={picking} onclick={() => (picking = !picking)}>
+									{picking ? 'Now tap the map where your spot is' : 'Choose it on the map'}
+								</button>
+							</p>
+						{/if}
+						{#if picking}<p class="quiet" role="status">Tap the map where your spot is, or choose the button again to stop.</p>{/if}
+						<details class="type-spot" open={!!spotProblem}>
+						<summary>Or type its position</summary>
+						<form class="spot-form" onsubmit={typeSpot}>
+							<label>
+								<span>As a maps app copies it</span>
+								<input type="text" inputmode="decimal" autocomplete="off" placeholder="17.385, 78.487" bind:value={spotText} aria-describedby={spotProblem ? 'spot-problem' : undefined} />
+							</label>
+							<button type="submit" class="text-button">Use this position</button>
+						</form>
+						{#if spotProblem}<p id="spot-problem" class="note" role="alert">{spotProblem}</p>{/if}
+						<p class="quiet small">
+							To get its weather, Cosmos asks for the forecast of the 10 km square around it, as Tonight does for your location. Its travel time comes
+							from the lines on the map, so it is only as close as 15 minutes.
+						</p>
+						</details>
+						<p class="quiet small">Your spot stays on this device.</p>
+					</div>
+				</details>
 			{/if}
-			{#if darkness.value}<GlowCaption dataYear={darkness.value.overlay.dataYear} />{/if}
-			<details class="sources">
-			<summary>Where the information comes from</summary>
-			<p class="quiet">
-				Travel times are for clear roads, never a traffic prediction, worked out with <a href="https://valhalla.github.io/valhalla/">Valhalla</a> from
-				<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> data, © OpenStreetMap contributors, under the
-				<a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>. Traffic adds to them, so check live traffic before you leave.
-			</p>
-			<p class="quiet">
-				Starting neighbourhoods are named places in OpenStreetMap, inside the city as the European Commission's
-				<a href="https://doi.org/10.2905/A0DF7A6F-49DE-46EA-9BDE-563437A6E2BA">Global Human Settlement Layer</a> draws it for 2020, under
-				<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-			</p>
-			<p class="quiet">
-				<a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Beyond 9 days,
-				Cosmos uses how often nights are clear in that month, from <a href="https://power.larc.nasa.gov/">NASA POWER</a>, and says so.
-			</p>
-			{#if horizon.value}
-				<p class="quiet">
-					Hills around each place are {horizon.value.notice}. The organisations in charge of the Copernicus programme by law or by delegation do not incur
-					any liability for any use of the Copernicus WorldDEM-30.
-				</p>
-			{/if}
+
+			<details class="fold about">
+				<summary>Reading the map</summary>
+				<div class="inside">
+					{#if origin && shown.length}
+						<p>
+							Lines show how far you can get from {origin.name} {words.byMode[choices.mode]} on clear roads, in {words.zoneLegend(shown)}. The shorter the
+							trip, the brighter the line. The ring marks the middle of {origin.name}.
+						</p>
+					{/if}
+					{#if darkness.value}<GlowCaption dataYear={darkness.value.overlay.dataYear} />{/if}
+				</div>
 			</details>
-		</section>
+			<details class="fold sources">
+				<summary>Where the information comes from</summary>
+				<div class="inside">
+					<p class="quiet">
+						Travel times are for clear roads, never a traffic prediction, worked out with <a href="https://valhalla.github.io/valhalla/">Valhalla</a> from
+						<a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> data, © OpenStreetMap contributors, under the
+						<a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License</a>. Traffic adds to them, so check live traffic before you leave.
+					</p>
+					<p class="quiet">
+						Starting neighbourhoods are named places in OpenStreetMap, inside the city as the European Commission's
+						<a href="https://doi.org/10.2905/A0DF7A6F-49DE-46EA-9BDE-563437A6E2BA">Global Human Settlement Layer</a> draws it for 2020, under
+						<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
+					</p>
+					<p class="quiet">
+						<a href="https://open-meteo.com/">Weather data by Open-Meteo.com</a>, under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Beyond 9 days,
+						Cosmos uses how often nights are clear in that month, from <a href="https://power.larc.nasa.gov/">NASA POWER</a>, and says so.
+					</p>
+					{#if horizon.value}
+						<p class="quiet">
+							Hills around each place are {horizon.value.notice}. The organisations in charge of the Copernicus programme by law or by delegation do not incur
+							any liability for any use of the Copernicus WorldDEM-30.
+						</p>
+					{/if}
+				</div>
+			</details>
+		</div>
 	</div>
 	<div class="map">
 		{#if darkness.value}
@@ -640,6 +658,16 @@
 		display: grid;
 		gap: 1.25rem;
 		margin-top: 1.5rem;
+	}
+	/* The trip's choices, folded to one line once there is a start. */
+	.trip {
+		margin-top: var(--space-5);
+	}
+	.trip .choices {
+		margin-top: 0;
+	}
+	.folds {
+		margin-top: 2.5rem;
 	}
 	fieldset {
 		margin: 0;
@@ -763,8 +791,7 @@
 	.summary {
 		font-weight: 500;
 	}
-	.areas,
-	.own {
+	.areas {
 		margin-top: 2.25rem;
 	}
 	.cards {
@@ -779,23 +806,13 @@
 		border-bottom: 1px solid var(--line);
 		color: var(--quiet);
 	}
-	.none-yet {
-		padding: 0.9rem 1rem;
-		border: 1px solid var(--line);
-		border-radius: var(--radius-m);
-		background: var(--raised);
-	}
-	.call-ahead,
-	.sources {
+	.call-ahead {
 		margin-top: 1rem;
-		border-top: 1px solid var(--line);
 	}
 	.type-spot {
 		margin-top: 0.75rem;
 		border-top: 1px solid var(--line);
 	}
-	.call-ahead > summary,
-	.sources > summary,
 	.type-spot > summary {
 		display: flex;
 		align-items: center;
@@ -850,10 +867,6 @@
 	section {
 		margin-top: 2.5rem;
 	}
-	.about h2 {
-		margin-bottom: 0.7rem;
-		font-size: var(--type-large-title);
-	}
 	.sources p {
 		margin-bottom: 0.75rem;
 	}
@@ -865,9 +878,6 @@
 			margin-top: 0;
 			border-top: 0;
 		}
-	}
-	.about p + p {
-		margin-top: 0.75rem;
 	}
 	@media (min-width: 60rem) {
 		.split {

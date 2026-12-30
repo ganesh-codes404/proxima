@@ -34,6 +34,8 @@
 	/** Said in full on the card: cautions, and that a spot's route is not checked for night closures. */
 	const mustSay = $derived(item ? [...cautions, ...item.limitations.filter((line) => line === phrases.spotRoute)] : []);
 	const more = $derived(item ? item.limitations.filter((line) => line !== unchecked && !mustSay.includes(line)) : []);
+	/** The night in a word stands big on the card; the line under it gives the date, unless the word was "Tonight". */
+	const dateOf = (night: string) => nightName(night).split(', ').slice(1).join(', ');
 	/** Nights with the same reason are told once. */
 	const told = $derived.by(() => {
 		const unique = new Set(reasons.map(({ reason }) => reason));
@@ -49,7 +51,7 @@
 	<p class="trust">{unchecked}</p>
 	{#if item}
 		<p class="night" aria-hidden="true">{nightName(item.night).split(',')[0]}</p>
-		<p class="when">{nightName(item.night)}. {bestFrom(item)}.</p>
+		<p class="when">{dateOf(item.night) ? `${dateOf(item.night)}. ` : ''}{bestFrom(item)}.</p>
 		<p class="travel">{travel}</p>
 		{#if darkness}<StarMeter range={darkness.range} known={darkness.known !== 'unknown'} />{/if}
 		{#if mustSay.length}
@@ -58,27 +60,32 @@
 			</ul>
 		{/if}
 		{#if item.reasons.length}<p class="reasons">{item.reasons.join('. ')}.</p>{/if}
-		{#if more.length}
-			<details class="more">
-				<summary>{more.length === 1 ? 'One more thing to know' : `${more.length} more things to know`}<span class="unseen">, {name}</span></summary>
-				<ul aria-label="What could make it worse">
-					{#each more as line (line)}<li>{line}</li>{/each}
-				</ul>
-			</details>
-		{/if}
-		<details class="plan">
-			<summary>The plan for {nightName(item.night)}<span class="unseen">, {name}</span></summary>
-			<TripPlan recommendation={item} {mode} {onApple} horizonNotice={null} />
+		<button type="button" class="text-button" aria-pressed={chosen} onclick={() => onchoose(id)}>
+			Show on the map<span class="unseen">: {name}</span>
+		</button>
+		<!-- What a person needs to go stays on the card; the full plan, and anything that could make it worse, fold into one row. -->
+		<details class="plan fold">
+			<summary>
+				<span>The full plan<span class="unseen">, {name}</span>{#if more.length}<small>And {more.length === 1 ? 'one more thing' : `${more.length} more things`} to know</small>{/if}</span>
+			</summary>
+			<div class="inside">
+				{#if more.length}
+					<ul class="more" aria-label="What could make it worse">
+						{#each more as line (line)}<li>{line}</li>{/each}
+					</ul>
+				{/if}
+				<TripPlan recommendation={item} {mode} {onApple} horizonNotice={null} />
+			</div>
 		</details>
 	{:else}
 		<p class="night none">No night</p>
 		<ul class="must">
 			{#each told as line (line)}<li>{line}</li>{/each}
 		</ul>
+		<button type="button" class="text-button" aria-pressed={chosen} onclick={() => onchoose(id)}>
+			Show on the map<span class="unseen">: {name}</span>
+		</button>
 	{/if}
-	<button type="button" class="text-button" aria-pressed={chosen} onclick={() => onchoose(id)}>
-		Show on the map<span class="unseen">: {name}</span>
-	</button>
 </li>
 
 <style>
@@ -132,22 +139,15 @@
 		padding-left: 1.1rem;
 		color: var(--sodium);
 	}
-	details {
+	/* The card's own line closes it, so the folded plan needs no second one under it. */
+	.card > .plan {
 		justify-self: stretch;
-		border-top: 1px solid var(--line);
+		border-bottom: 0;
 	}
-	details ul {
-		margin: 0 0 0.75rem;
+	.more {
+		margin: 0;
 		padding-left: 1.1rem;
 		color: var(--quiet);
-	}
-	summary {
-		display: flex;
-		align-items: center;
-		min-height: 2.75rem;
-		color: var(--accent-ink);
-		font-weight: 500;
-		cursor: pointer;
 	}
 	button[aria-pressed='true'] {
 		color: var(--text);

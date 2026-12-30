@@ -205,6 +205,44 @@ summary::before {
 details[open] > summary::before {
 	rotate: 45deg;
 }
+/* A part most people can skip: one row with its name, opened with a tap, its chevron on the right. Rows stack
+   into a list divided by fine lines. */
+details.fold {
+	border-top: 1px solid var(--line);
+}
+details.fold:last-child {
+	border-bottom: 1px solid var(--line);
+}
+details.fold > summary {
+	display: flex;
+	align-items: center;
+	gap: var(--space-3);
+	min-height: 3.5rem;
+	padding: var(--space-2) 0;
+	color: var(--text);
+	font: 600 var(--type-headline) / 1.3 var(--body);
+}
+details.fold > summary::before {
+	order: 2;
+	margin: 0 0.3em 0 auto;
+	rotate: 45deg;
+	translate: 0 -0.15em;
+}
+details.fold[open] > summary::before {
+	rotate: 225deg;
+	translate: 0 0.1em;
+}
+details.fold > summary small {
+	display: block;
+	margin-top: 0.15rem;
+	color: var(--quiet);
+	font: 400 var(--type-subhead) / 1.3 var(--body);
+}
+details.fold > .inside {
+	display: grid;
+	gap: var(--space-3);
+	padding: 0 0 var(--space-5);
+}
 .text-button {
 	min-height: 2.75rem;
 	padding: 0;

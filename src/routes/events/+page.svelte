@@ -38,6 +38,13 @@
 	/** Every event worth a look this year, for the short list above the calendar. */
 	const marked = $derived(entries ? entries.filter(({ rating }) => rating !== 'skip').map((entry) => ({ entry, date: words.dayAndMonth(entry) })) : []);
 	const capital = (text: string) => text[0]!.toUpperCase() + text.slice(1);
+	/** Each month folds to one row naming its events; the link to a month opens it on the way. */
+	const monthEvents = (month: NonNullable<typeof calendar>[number]) =>
+		month.entries.length ? month.entries.map((entry) => words.eventName(entry.event)).join(', ') : 'Only the Moon';
+	const openMonth = (id: string) => {
+		const fold = document.getElementById(id);
+		if (fold instanceof HTMLDetailsElement) fold.open = true;
+	};
 </script>
 
 <svelte:head>
@@ -66,10 +73,7 @@
 			<noscript><p>Cosmos works out the sky in your browser, so it needs JavaScript.</p></noscript>
 		{:else}
 			{#if best}
-				<p class="quiet">
-					{best.rating === 'worth-it' ? `It is the next event worth planning for from ${town}.` : `No shower or eclipse in the next 12 months is a sure thing from ${town}. This is the next that might be worth it.`}
-					{#if shower}The sky above is right for that night. The meteors are drawn, and come far more often than real ones.{/if}
-				</p>
+				{#if best.rating !== 'worth-it'}<p class="quiet">No shower or eclipse in the next 12 months is a sure thing from {town}. This is the next that might be worth it.</p>{/if}
 			{:else}
 				<h1>A quiet year ahead.</h1>
 				<p class="lead">No shower or eclipse in the next 12 months is worth planning for from {town}. The Moon and planets still are.</p>
@@ -81,7 +85,7 @@
 					<ol class="marked">
 						{#each marked as { entry, date } (entry.id)}
 							<li class={entry.rating}>
-								<a href="#m{indiaDate(entry.from).slice(0, 7)}">
+								<a href="#m{indiaDate(entry.from).slice(0, 7)}" onclick={() => openMonth(`m${indiaDate(entry.from).slice(0, 7)}`)}>
 									<span class="date"><b>{date.day}</b>{date.month}</span>
 									<span class="name">{words.eventName(entry.event)}</span>
 									<span class="rating">{words.ratingWord[entry.rating]}</span>
@@ -96,25 +100,25 @@
 			<p class="key">
 				Each night is shown as the Moon that evening. The dark gaps are the best times for faint stars.
 			</p>
-			<p class="asks">
-				<a href="/learn/moon-phases">Why does the Moon change shape?</a>
-				<a href="/learn/meteor-showers">What is a meteor shower?</a>
-			</p>
 
-			{#each calendar as month (month.id)}
-				<section aria-labelledby="m{month.id}">
-					<h2 id="m{month.id}">{words.monthName(month.id)}</h2>
-					<MoonStrip {month} />
-					{#if month.phases.length}<p class="quiet phases">{words.phaseSentence(month.phases)}</p>{/if}
+			<div class="months">
+				{#each calendar as month, i (month.id)}
+					<details class="fold month" id="m{month.id}" open={i === 0}>
+						<summary><span>{words.monthName(month.id)}<small>{monthEvents(month)}</small></span></summary>
+						<div class="inside">
+							<MoonStrip {month} />
+							{#if month.phases.length}<p class="quiet phases">{words.phaseSentence(month.phases)}</p>{/if}
+							{#each month.entries as entry (entry.id)}
+								<EventRow {entry} {town} />
+							{/each}
+						</div>
+					</details>
+				{/each}
+			</div>
 
-					{#each month.entries as entry (entry.id)}
-						<EventRow {entry} {town} />
-					{/each}
-				</section>
-			{/each}
-
-			<section>
-				<h2>How these are rated</h2>
+			<details class="fold rules">
+				<summary>How these are rated</summary>
+				<div class="inside">
 				<p>
 					A meteor shower is <strong>worth planning for</strong> if it could show 30 or more an hour from {town} under a perfect sky, after allowing
 					for how high it climbs here, moonlight, and how close its peak falls to your night. Under a bright Moon it is <strong>maybe</strong> at best. Where fewer than 3 in 10
@@ -132,7 +136,11 @@
 					Dates and times are worked out on your device for {town}. Shower details come from the International Meteor Organization.
 					How fast showers fade comes from a 1994 study by Peter Jenniskens.
 				</p>
-			</section>
+				{#if shower}<p class="quiet">The sky at the top is right for that night. The meteors in it are drawn, and come far more often than real ones.</p>{/if}
+				<p><a href="/learn/meteor-showers">What is a meteor shower?</a></p>
+				<p><a href="/learn/moon-phases">Why does the Moon change shape?</a></p>
+				</div>
+			</details>
 		{/if}
 	</main>
 </div>
@@ -205,19 +213,15 @@
 		margin-top: 0.6rem;
 		font-size: var(--type-title-3);
 	}
-	.asks {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 1.5rem;
+	.key {
 		margin-top: 0.5rem;
 	}
-	.asks a {
-		display: inline-flex;
-		align-items: center;
-		min-height: 2.75rem;
+	/* The year as one row a month, and the rules as one more after a gap. */
+	.months {
+		margin-top: var(--space-4);
 	}
-	.key {
-		margin-top: 1.5rem;
+	.rules {
+		margin-top: 2.5rem;
 	}
 	section {
 		margin-top: 2.75rem;
@@ -226,8 +230,5 @@
 	}
 	h2 {
 		margin-bottom: 0.9rem;
-	}
-	section > p + p {
-		margin-top: 0.6rem;
 	}
 </style>

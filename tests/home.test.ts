@@ -110,8 +110,9 @@ describe('the Home screen', () => {
 	const page = read('src/routes/+page.svelte');
 	const stars = read('src/lib/ui/StarsTonight.svelte');
 
-	test("opens with the date, the town and the brief's title, and keeps the one big answer", () => {
-		expect(page).toContain('The night is yours.');
+	test('opens with the date and the one big answer, and nothing else over the sky', () => {
+		// The town is in the header. The old title, a third headline over the answer, went in the simpler design.
+		expect(page).not.toContain('The night is yours.');
 		expect(page).toMatch(/class="dateline"/);
 		expect(page).toContain('ask="Is tonight worth it?"');
 		expect(page).toMatch(/<StarsTonight \{city\} \{moment\} haze=\{/);
