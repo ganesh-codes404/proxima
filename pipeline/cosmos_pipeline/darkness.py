@@ -64,6 +64,8 @@ SIDE = 6  # atlas cells along a side of a change square: 0.05°, about 5.5 km. a
 LOG_FROM, LOG_TO = -4.0, 3.0  # mcd/m², as powers of ten: brightness is kept from 0.0001 to 1000
 CODES = 65533  # brightness codes 1 to 65534, evenly spaced in log brightness. 0 means no value
 VERDICTS = ("may-have-brightened", "no-clear-rise", "unclear")  # codes 1 to 3. 0 means not worked out
+RATIO_FROM, RATIO_TO = -1.0, 3.0  # the second model against the sky glow, as powers of ten: 0.1 to 1000 times
+RATIO_CODES = 254  # ratio codes 1 to 254, evenly spaced in log ratio, steps of 3.7%. 0 means no value
 
 
 def encode_brightness(values: np.ndarray) -> np.ndarray:
@@ -77,6 +79,19 @@ def encode_brightness(values: np.ndarray) -> np.ndarray:
 
 def decode_brightness(code: int) -> float | None:
     return None if code == 0 else 10 ** (LOG_FROM + (code - 1) * (LOG_TO - LOG_FROM) / (CODES - 1))
+
+
+def encode_ratio(second: np.ndarray, values: np.ndarray) -> np.ndarray:
+    """The second model as a ratio to the sky glow, one byte a cell. 0 where the sky glow has no value."""
+    codes = np.zeros(values.shape, dtype="u1")
+    good = values >= 0
+    logs = np.log10(np.clip(np.maximum(second[good], 0) / np.maximum(values[good], 10 ** LOG_FROM), 10 ** RATIO_FROM, 10 ** RATIO_TO))
+    codes[good] = 1 + np.rint((logs - RATIO_FROM) / (RATIO_TO - RATIO_FROM) * (RATIO_CODES - 1)).astype(np.int64)
+    return codes
+
+
+def decode_ratio(code: int) -> float | None:
+    return None if code == 0 else 10 ** (RATIO_FROM + (code - 1) * (RATIO_TO - RATIO_FROM) / (RATIO_CODES - 1))
 
 
 def grid_layout(atlas: "Atlas", box: dict) -> dict:
@@ -103,14 +118,15 @@ def change_squares(layout: dict) -> dict[str, tuple[float, float]]:
             for i in range(layout["rows"] // SIDE) for j in range(layout["columns"] // SIDE)}
 
 
-def write_grid(atlas: "Atlas", layout: dict, change: dict[str, dict | None], path: Path) -> dict:
+def write_grid(atlas: "Atlas", layout: dict, change: dict[str, dict | None], path: Path, second: "Atlas | None" = None) -> dict:
     """The darkness grid, and its layout for darkness.json.
 
-    Four parts, one after another, each row by row from the north-west corner, little-endian: the brightness code
-    of every atlas cell (2 bytes), then for every change square the ratio × 100 (2 bytes, 0 when there is none), the
-    coverage × 1000 (2 bytes) and the verdict code (1 byte).
+    Parts one after another, each row by row from the north-west corner, little-endian: the brightness code of every
+    atlas cell (2 bytes), then for every change square the ratio × 100 (2 bytes, 0 when there is none), the coverage
+    × 1000 (2 bytes) and the verdict code (1 byte); then, with a second model, its ratio code for every cell (1 byte).
     """
     values = atlas_window(atlas, layout)
+    extra = b"" if second is None else encode_ratio(atlas_window(second, layout), values).tobytes()
     rows, columns = layout["rows"] // SIDE, layout["columns"] // SIDE
     ratio = np.zeros((rows, columns), dtype="<u2")
     coverage = np.zeros((rows, columns), dtype="<u2")
@@ -124,8 +140,8 @@ def write_grid(atlas: "Atlas", layout: dict, change: dict[str, dict | None], pat
         ratio[i, j] = 0 if found["ratio"] is None else round(found["ratio"] * 100)
         coverage[i, j] = round(found["coverage"] * 1000)
         verdict[i, j] = 1 + VERDICTS.index(found["verdict"])
-    path.write_bytes(encode_brightness(values).tobytes() + ratio.tobytes() + coverage.tobytes() + verdict.tobytes())
-    return {
+    path.write_bytes(encode_brightness(values).tobytes() + ratio.tobytes() + coverage.tobytes() + verdict.tobytes() + extra)
+    found = {
         "file": path.name,
         "west": layout["west"],
         "north": layout["north"],
@@ -137,6 +153,11 @@ def write_grid(atlas: "Atlas", layout: dict, change: dict[str, dict | None], pat
         "change": {"side": SIDE, "columns": columns, "rows": rows, "verdicts": list(VERDICTS), "worked": any(change.values()),
                    "note": "The change since the atlas, worked out at the middle of each square as for a destination. Verdict 0 is not worked out."},
     }
+    if second is not None:
+        found["second"] = {"logFrom": RATIO_FROM, "logTo": RATIO_TO, "codes": RATIO_CODES,
+                           "note": "The second model at each cell, as a ratio to its brightness: code c from 1 is 10 to the power "
+                                   "(logFrom + (c - 1) × (logTo - logFrom) / (codes - 1)). 0 is no value."}
+    return found
 
 
 def read_change(path: Path, grid: dict) -> dict[tuple[int, int], dict | None]:
@@ -148,7 +169,7 @@ def read_change(path: Path, grid: dict) -> dict[tuple[int, int], dict | None]:
     ratio = np.frombuffer(data, dtype="<u2", count=squares, offset=start)
     coverage = np.frombuffer(data, dtype="<u2", count=squares, offset=start + squares * 2)
     verdict = np.frombuffer(data, dtype="u1", count=squares, offset=start + squares * 4)
-    if len(data) != start + squares * 5:
+    if len(data) != start + squares * 5 + (cells if grid.get("second") else 0):
         raise ValueError(f"{path.name} is not the size its layout says")
     found = {}
     for index in range(squares):
@@ -235,13 +256,14 @@ class Atlas:
         self.file.close()
 
 
-def darkness_at_value(brightness: float) -> dict:
-    """A sky glow value as the app's DarknessAt, without its change record."""
-    return {"brightness": significant(brightness), "timesNatural": significant(brightness / NATURAL_SKY, 3), "band": band(brightness)}
+def darkness_at_value(brightness: float, second: float | None = None) -> dict:
+    """A sky glow value as the app's DarknessAt, without its change record, with the second model's when given."""
+    found = {"brightness": significant(brightness), "timesNatural": significant(brightness / NATURAL_SKY, 3), "band": band(brightness)}
+    return found if second is None else {**found, "second": significant(max(second, 0))}
 
 
-def darkness_at(atlas: Atlas, lat: float, lon: float) -> dict:
-    return darkness_at_value(atlas.at(lat, lon))
+def darkness_at(atlas: Atlas, lat: float, lon: float, second: Atlas | None = None) -> dict:
+    return darkness_at_value(atlas.at(lat, lon), None if second is None else second.at(lat, lon))
 
 
 # The step
@@ -254,6 +276,7 @@ def make_darkness(region: Region, pbf: Path, ledger: Ledger) -> None:
     region_data = json.loads((region.content / "region.json").read_text())
     box = region_data["mapBox"]
     glow = skyglow.open_glow(ledger)
+    second = skyglow.open_second(ledger)
     growth = skyglow.Growth(ledger)
     try:
         leads = lead_positions(region, pbf)
@@ -261,25 +284,27 @@ def make_darkness(region: Region, pbf: Path, ledger: Ledger) -> None:
         places = {**leads, **destinations}
         layout = grid_layout(glow, box)
         squares = change_squares(layout)
-        darkness = {key: {**darkness_at(glow, *at), "change": growth.change_at(*at)} for key, at in places.items()}
+        darkness = {key: {**darkness_at(glow, *at, second), "change": growth.change_at(*at)} for key, at in places.items()}
 
         pmtiles = region.content / "darkness.pmtiles"
         overlay.build(glow, box, region, pmtiles, ledger)
         grid_path = region.content / GRID_FILE
-        grid = write_grid(glow, layout, {key: growth.change_at(*at) for key, at in squares.items()}, grid_path)
+        grid = write_grid(glow, layout, {key: growth.change_at(*at) for key, at in squares.items()}, grid_path, second)
         ledger.output(grid_path)
     finally:
         glow.close()
+        second.close()
         growth.close()
 
-    layers = ["sky-brightness", "night-lights"]
+    layers = ["sky-brightness", "night-lights", "second-model"]
     rules = growth.pooled["rules"]
     method = {
         "darkness": f"The {skyglow.YEAR} sky glow in the cell each place falls in: artificial sky brightness overhead, in mcd/m², compared with a "
                     f"natural sky of {NATURAL_SKY}. band is the atlas authors' level, 1 to 5 (src/lib/map/glow.ts).",
         "change": skyglow.method(rules),
-        "grid": f"The sky glow's cells over the whole map area, and the growth since {rules.from_year} at the middle of each square of "
-                f"{SIDE} by {SIDE} of them, for a spot the person chooses.",
+        "second": skyglow.second_method(),
+        "grid": f"The sky glow's cells over the whole map area, the second model's at each as a ratio to it, and the growth since "
+                f"{rules.from_year} at the middle of each square of {SIDE} by {SIDE} of them, for a spot the person chooses.",
     }
     app = {
         **ledger.header(*layers),
@@ -323,11 +348,12 @@ def update_destinations(region: Region, ledger: Ledger) -> None:
     places = published(region.id)
     darkness = {}
     if places:
-        glow, growth = skyglow.open_glow(ledger), skyglow.Growth(ledger)
+        glow, second, growth = skyglow.open_glow(ledger), skyglow.open_second(ledger), skyglow.Growth(ledger)
         try:
-            darkness = {key: {**darkness_at(glow, *at), "change": growth.change_at(*at)} for key, at in places.items()}
+            darkness = {key: {**darkness_at(glow, *at, second), "change": growth.change_at(*at)} for key, at in places.items()}
         finally:
             glow.close()
+            second.close()
             growth.close()
     layers = list(data["layers"])
     write_json(path, {**data, **ledger.header(*layers), "destinations": darkness})

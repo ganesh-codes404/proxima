@@ -217,6 +217,21 @@ def _read_tile(path: Path, h: int, v: int) -> tuple[np.ndarray, np.ndarray]:
     return np.where(usable, radiance, 0).astype(np.float64), usable
 
 
+def read_land(path: Path) -> np.ndarray:
+    """Which patches of a tile are land: everything but sea water (code 3 of Land_Water_Mask, user guide table 11)."""
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", NotGeoreferencedWarning)
+        with rasterio.open(path) as container:
+            found = [name for name in container.subdatasets if name.endswith("/Land_Water_Mask")]
+        if len(found) != 1:
+            raise RuntimeError(f"{path.name} has no Land_Water_Mask")
+        with rasterio.open(found[0]) as file:
+            mask = file.read(1)
+    if mask.shape != (CELLS, CELLS):
+        raise RuntimeError(f"{path.name}: expected a {CELLS} by {CELLS} land mask, found {mask.shape}")
+    return mask != 3
+
+
 def change_for(region: Region, places: dict[str, tuple[float, float]], ledger: Ledger) -> tuple[dict[str, dict], str]:
     """The change at every place, or none and the reason."""
     change = region.change

@@ -1,13 +1,13 @@
 import starCounts from '#content/star-counts.json' with { type: 'json' };
 import type { BodyPosition } from '../core/contracts.ts';
-import type { DarknessAt } from '../map/darkness.ts';
+import { townRange, type DarknessAt } from '../map/darkness.ts';
 import { glowBand } from '../map/glow.ts';
 import type { Air } from './haze.ts';
 import { PLAN_RULES } from './rules.ts';
 
 // How dark the sky is at a place and moment, from published models (docs/PLANNING_ENGINE.md, section 4):
-// town light from the 2025 sky glow (the 2015 atlas raised by the growth of satellite light since 2014), the
-// natural sky, and moonlight from Krisciunas and Schaefer (1991, PASP 103, 1033). Then the faintest star a person
+// town light by two models, the 2025 sky glow (the 2015 atlas raised by the growth of satellite light since 2014) and
+// Hotham's rule on 2025 satellite light, which give the two ends of the range; the natural sky, and moonlight from Krisciunas and Schaefer (1991, PASP 103, 1033). Then the faintest star a person
 // can see, from Crumey (2014, MNRAS 442, 2600), and how many stars that leaves, from the d3-celestial catalogue.
 // The sky is judged overhead, where the atlas measures town light.
 // For a night, haze then dims the stars themselves (docs/reports/darkness-haze.md): forecast, or typical for the
@@ -111,11 +111,11 @@ export function moonlightOverhead({ altitude, lit }: Pick<BodyPosition, 'altitud
 
 export type Range = { low: number; high: number };
 export type DarknessMoment = {
-	/** With the Moon, its error, and any brightening since 2014. */
+	/** With the Moon and its error, between the two models of town light. */
 	withMoon: Range;
 	/** Town light alone, for the words, which describe the place rather than the night. */
 	moonless: Range;
-	/** The model's middle estimate, for "Moonlight may interfere". */
+	/** The middle estimate, town light halfway between the models on a log scale, for "Moonlight may interfere". */
 	middle: { withMoon: number; moonless: number };
 	/** The sky's brightness at the middle estimate, mcd per square metre, for "Details". */
 	sky: number;
@@ -129,8 +129,10 @@ export type DarknessMoment = {
  */
 export function darknessMoment(atlas: DarknessAt | null, moon: Pick<BodyPosition, 'altitude' | 'lit'> | null, air: Air | null = null): DarknessMoment {
 	const natural = RULES.naturalSky;
-	// The growth of town light since 2014 is already in the sky glow: atlas.change only says how much, for words.
-	const town = atlas ? Math.max(0, atlas.brightness) : null;
+	// Two models of town light, neither better than the other against what people saw: the brighter gives the low
+	// end of the range, the darker the high end. The growth since 2014 is already in both: atlas.change is for words.
+	const [lowTown, highTown] = atlas ? townRange({ brightness: Math.max(0, atlas.brightness), second: atlas.second == null ? null : Math.max(0, atlas.second) }) : [null, null];
+	const town = lowTown === null || highTown === null ? null : Math.sqrt(lowTown * highTown);
 	const k = air ? extinctionOf(air) : RULES.extinction;
 	const dimming = air ? k + (air.start && town !== null ? townPenalty(town) : 0) : undefined;
 	const light = moon ? moonlightOverhead(moon, k) : 0;
@@ -141,15 +143,14 @@ export function darknessMoment(atlas: DarknessAt | null, moon: Pick<BodyPosition
 		low: lowSky === null ? 0 : (starShare(lowSky, dim) ?? 0),
 		high: starShare(highSky, dim) ?? starShare(BRIGHTEST, dim)!
 	});
-	const lowTown = town;
 	const middleSky = natural + (town ?? 0) + light;
 	return {
 		withMoon: range(
 			lowTown === null ? null : natural + lowTown + light * (1 + RULES.moonlightError) * opposition,
-			natural + (town ?? 0) + light * (1 - RULES.moonlightError),
+			natural + (highTown ?? 0) + light * (1 - RULES.moonlightError),
 			dimming
 		),
-		moonless: range(lowTown === null ? null : natural + lowTown, natural + (town ?? 0)),
+		moonless: range(lowTown === null ? null : natural + lowTown, natural + (highTown ?? 0)),
 		middle: { withMoon: starShare(middleSky, dimming) ?? 0, moonless: starShare(natural + (town ?? 0)) ?? 0 },
 		sky: middleSky,
 		air: air && dimming !== undefined ? { ...air, dimming } : null

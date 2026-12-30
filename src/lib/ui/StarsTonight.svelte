@@ -173,7 +173,8 @@
 		<p class="credit">
 			{hazeNote} Darkness from the 2025 sky glow: the <a href="https://doi.org/10.5880/GFZ.1.4.2016.001">World Atlas of Artificial Night Sky Brightness</a>
 			(<a href="https://doi.org/10.1126/sciadv.1600377">Falchi and others</a>, <a href="https://creativecommons.org/licenses/by-nc/4.0/">CC BY-NC 4.0</a>),
-			raised by the growth of NASA's Black Marble satellite light since 2014; typical haze from NASA's VIIRS Deep Blue maps. Satellites miss some LED
+			raised by the growth of NASA's Black Marble satellite light since 2014, and <a href="https://doi.org/10.5281/zenodo.23757708">Hotham's rule</a>
+			(2026, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>) on the same light, the two ends of each range; typical haze from NASA's VIIRS Deep Blue maps. Satellites miss some LED
 			light, so some places may show fewer.
 		</p>
 	{/if}

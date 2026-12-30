@@ -17,6 +17,8 @@ export type GridLayout = {
 	columns: number;
 	rows: number;
 	brightness: { logFrom: number; logTo: number; codes: number };
+	/** The second model at every cell, one byte as a ratio to the brightness, after the change squares. */
+	second?: { logFrom: number; logTo: number; codes: number };
 	change: { side: number; columns: number; rows: number; verdicts: NonNullable<DarknessAt['change']>['verdict'][]; worked: boolean };
 };
 
@@ -25,7 +27,7 @@ export type DarknessGrid = { layout: GridLayout; bytes: DataView; fromYear: numb
 /** The grid read from its file. Throws when the file is not the size its layout says. */
 export function readGrid(layout: GridLayout, buffer: ArrayBuffer, years: { fromYear: number; toYear: number }): DarknessGrid {
 	const squares = layout.change.rows * layout.change.columns;
-	const size = layout.rows * layout.columns * 2 + squares * 5;
+	const size = layout.rows * layout.columns * (layout.second ? 3 : 2) + squares * 5;
 	if (buffer.byteLength !== size) throw new Error(`The darkness grid is ${buffer.byteLength} bytes, not ${size}`);
 	return { layout, bytes: new DataView(buffer), ...years };
 }
@@ -34,7 +36,8 @@ export function readGrid(layout: GridLayout, buffer: ArrayBuffer, years: { fromY
 const significant = (value: number, digits: number) => Number(value.toPrecision(digits));
 
 /**
- * The sky glow at a point, as darkness.json gives it for a destination, with the growth for the square it falls in.
+ * The sky glow at a point, as darkness.json gives it for a destination, with the second model's value there and the
+ * growth for the square it falls in.
  * Null outside the grid, or where the atlas has no value. A point on an edge belongs to the cell east or south of
  * it, as the pipeline reads the atlas.
  */
@@ -63,5 +66,11 @@ export function darknessAtPoint({ layout, bytes, fromYear, toYear }: DarknessGri
 					coverage: bytes.getUint16(start + squares * 2 + square * 2, true) / 1000,
 					verdict: verdicts[verdict - 1]!
 				};
-	return { brightness: significant(brightness, 4), timesNatural: significant(brightness / NATURAL_SKY, 3), band: glowBand(brightness), change };
+	let second: number | null = null;
+	if (layout.second) {
+		const code = bytes.getUint8(start + squares * 5 + row * layout.columns + column);
+		const { logFrom: from, logTo: to, codes: count } = layout.second;
+		if (code > 0) second = significant(brightness * 10 ** (from + ((code - 1) * (to - from)) / (count - 1)), 4);
+	}
+	return { brightness: significant(brightness, 4), timesNatural: significant(brightness / NATURAL_SKY, 3), band: glowBand(brightness), second, change };
 }

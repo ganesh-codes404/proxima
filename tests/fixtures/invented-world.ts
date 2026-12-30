@@ -69,10 +69,11 @@ type Routed = Trip & { km: number; cityKm: number };
 export const trip = (minutes: number, change: Partial<Routed> = {}): Routed => ({ minutes, km: minutes, cityKm: 10, warnings: [], closures: [], ...change });
 
 /** The atlas's reading, in mcd per square metre of town light. */
-export const atlas = (brightness: number, change: DarknessAt['change'] = null): DarknessAt => ({
+export const atlas = (brightness: number, change: DarknessAt['change'] = null, second: number | null = null): DarknessAt => ({
 	brightness,
 	timesNatural: brightness / NATURAL_SKY,
 	band: glowBand(brightness),
+	second,
 	change
 });
 

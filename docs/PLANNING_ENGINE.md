@@ -68,7 +68,7 @@ type Exclusion = { destinationId: string; night?: string; reason: string }; // s
 
 Darkness is a calculation, worked out for each hour at the destination.
 
-1. **Town light:** the 2025 sky glow at the destination, in mcd/m²: the 2015 atlas raised by the growth of satellite light since 2014 ([CITY_INTELLIGENCE.md](CITY_INTELLIGENCE.md), layer A).
+1. **Town light:** two models at the destination, in mcd/m², the two ends of the range: the 2025 sky glow, the 2015 atlas raised by the growth of satellite light since 2014, and Hotham's rule on the same 2025 light ([CITY_INTELLIGENCE.md](CITY_INTELLIGENCE.md), layer A). The brighter gives the low end. The middle estimate takes town light halfway between them on a log scale.
 2. **Natural sky:** 0.174 mcd/m², which is 22.0 mag/arcsec², the atlas's own value.
 3. **Moonlight:** Krisciunas and Schaefer (1991, PASP 103, 1033). The inputs are the Moon's phase and height and the height of the part of the sky being judged, all from astronomy-engine. The model also needs a value for how much the air dims light, and that choice is written down. The model's stated error is up to about 23%, and the range carries that error.
 4. **Twilight:** only astronomical darkness counts. Today's night times already supply it.
@@ -76,7 +76,7 @@ Darkness is a calculation, worked out for each hour at the destination.
 6. **Stars visible:** count the stars brighter than that limit in the catalogue. d3-celestial's `stars.8.json` reaches magnitude 8.
 7. **The darkness factor:** stars visible, divided by the stars the same place would show under a natural sky with no Moon. It runs from 0 to 1 and reads as "about a third of the stars a truly dark sky shows".
 
-**Growth since 2014.** The town light already counts it (since 30 December 2026), so the range does not widen for it again. Before, the low end of the range used the 2015 atlas scaled up by the rise. Satellites see little of the blue light of white LEDs, so where towns nearby have grown 1.5 times or more, the limitation says the sky may be brighter still.
+**Growth since 2014.** Both models already count it (since 30 December 2026), so the range does not widen for it again. Before, the low end of the range used the 2015 atlas scaled up by the rise. Satellites see little of the blue light of white LEDs, so where towns nearby have grown 1.5 times or more, the limitation says the sky may be brighter still.
 
 **Goals.** For "moon-and-planets", darkness carries little weight and moonlight is not held against a destination. This keeps the spirit of Tonight's rule. For "milky-way" and "meteors", darkness carries the most weight.
 

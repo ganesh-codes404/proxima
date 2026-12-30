@@ -399,7 +399,8 @@ class TestAreas:
     def test_the_darkness_grid_is_the_size_its_layout_says(self, out):
         grid = json.loads((out.content / "darkness.json").read_text())["grid"]
         squares = grid["change"]["rows"] * grid["change"]["columns"]
-        assert (out.content / grid["file"]).stat().st_size == grid["rows"] * grid["columns"] * 2 + squares * 5
+        assert (out.content / grid["file"]).stat().st_size == grid["rows"] * grid["columns"] * (3 if grid.get("second") else 2) + squares * 5
+        assert grid["second"]["codes"] == 254  # the second model, one byte a cell
         assert grid["rows"] == grid["change"]["rows"] * grid["change"]["side"]
         box = out.data["mapBox"]
         cell = grid["cell"]

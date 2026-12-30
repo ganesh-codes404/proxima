@@ -141,6 +141,7 @@ def make_darkness_tiles(content: Path, ledger: Ledger) -> None:
         old.unlink()
     ledger.forget_outputs_under(folder)
     glow = skyglow.open_glow(ledger)
+    second = skyglow.open_second(ledger)
     growth = skyglow.Growth(ledger)
     tiles = {}
     try:
@@ -148,21 +149,23 @@ def make_darkness_tiles(content: Path, ledger: Ledger) -> None:
             layout = darkness.grid_layout(glow, {"north": lat + 1, "south": lat, "west": lon, "east": lon + 1})
             change = {key: growth.change_at(*at) for key, at in darkness.change_squares(layout).items()}
             path = folder / f"{tile_key(lat, lon)}.bin"
-            grid = darkness.write_grid(glow, layout, change, path)
-            tiles[tile_key(lat, lon)] = {k: v for k, v in grid.items() if k not in ("brightness",)} | {"brightness": {k: v for k, v in grid["brightness"].items() if k != "note"}}
+            grid = darkness.write_grid(glow, layout, change, path, second)
+            tiles[tile_key(lat, lon)] = {k: v for k, v in grid.items() if k not in ("brightness", "second")} | {
+                key: {k: v for k, v in grid[key].items() if k != "note"} for key in ("brightness", "second")}
             ledger.output(path)
     finally:
         glow.close()
+        second.close()
         growth.close()
     rules = growth.pooled["rules"]
     path = folder / "index.json"
     write_json(path, {
-        **ledger.header("sky-brightness", "night-lights", "openstreetmap-states"),
-        "note": f"The {skyglow.YEAR} sky glow over the six states, one darkness grid for each whole-degree square, keyed by its south-west corner. "
-                "Each reads like a region's darkness-grid.bin.",
+        **ledger.header("sky-brightness", "night-lights", "second-model", "openstreetmap-states"),
+        "note": f"The {skyglow.YEAR} sky glow over the six states, with the second model's as a ratio to it, one darkness grid for each "
+                "whole-degree square, keyed by its south-west corner. Each reads like a region's darkness-grid.bin.",
         "dataYear": skyglow.YEAR, "atlasYear": darkness.ATLAS_YEAR,
         "fromYear": rules.from_year, "toYear": rules.to_year,
-        "method": __doc__.split("\n\n")[2].replace("\n", " ") + " " + skyglow.method(rules),
+        "method": __doc__.split("\n\n")[2].replace("\n", " ") + " " + skyglow.method(rules) + " " + skyglow.second_method(),
         "tiles": tiles,
     })
     ledger.output(path)

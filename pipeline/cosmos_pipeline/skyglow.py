@@ -20,6 +20,7 @@ read the atlas (darkness.Atlas). It is made once into the cache and made again o
 import hashlib
 import json
 import math
+import re
 from pathlib import Path
 
 import numpy as np
@@ -224,6 +225,150 @@ class Growth:
 
     def close(self) -> None:
         self.file.close()
+
+
+# The second model: Hotham's rule, run on the same 2025 satellite light.
+#
+# Hotham (2026, Darkest Skies, https://doi.org/10.5281/zenodo.23757708) spreads each patch of ground's light with
+# (d² + d0²)^(-alpha/2) out to a reach, and fits one scale to 5,775 Globe at Night sky-meter readings of 2019 to 2025.
+# Cosmos uses his published rule and constants (results.json, "model"), not his map, and runs them on NASA Black Marble
+# 2025 light over land, on the atlas's own cells. Against Globe at Night in the six states neither model ranks places
+# better than the other (docs/decisions.md), and his comes out about 3 times brighter on land, so the app shows the two
+# as the ends of a range. Satellites see little of the blue light of white LEDs, in both.
+
+SECOND_FILE = "Sky_Glow_2025_Hotham_Rule_South_India.tif"
+HOTHAM_RECORD = "https://doi.org/10.5281/zenodo.23757708"
+# results.json in that record, where the constants were read (Zenodo gives its md5 as f5ce900fc6767d632fdd1db7ff3a7ebd)
+HOTHAM_RESULTS = "sha256:fe211cd00252a136ae6e964ebef7e15fd7338ebe8637b7af8b1c45498134052a"
+HOTHAM_K = 20.458955071638044  # micro cd/m² from nW·cm⁻²·sr⁻¹ times km² of ground, through the kernel
+HOTHAM_ALPHA = 2.3
+HOTHAM_D0_KM = 1.0
+HOTHAM_REACH_KM = 250.0
+HOTHAM_KM_PER_DEGREE = 111.195  # his
+SECOND_VERSION = 1  # change it whenever the method below changes
+
+
+def hotham_kernel(latitude: float, cell: float, sub: int = 3) -> np.ndarray:
+    """Hotham's kernel between cells `cell` degrees wide at this latitude: (d² + d0²)^(-alpha/2) averaged over sub by
+    sub points of each of the two cells, as his own 30 arc-second runs do, and nothing beyond the reach."""
+    dy = cell * HOTHAM_KM_PER_DEGREE
+    dx = dy * math.cos(math.radians(latitude))
+    ny, nx = math.ceil(HOTHAM_REACH_KM / dy), math.ceil(HOTHAM_REACH_KM / dx)
+    iy, ix = np.arange(-ny, ny + 1)[:, None], np.arange(-nx, nx + 1)[None, :]
+    points = (np.arange(sub) + 0.5) / sub - 0.5
+    gaps, counts = np.unique(np.round((points[:, None] - points[None, :]).ravel(), 9), return_counts=True)
+    weights = counts / counts.sum()
+    kernel = np.zeros((2 * ny + 1, 2 * nx + 1))
+    for a, wa in zip(gaps, weights):
+        for b, wb in zip(gaps, weights):
+            d = np.hypot((iy + a) * dy, (ix + b) * dx)
+            kernel += wa * wb * (d * d + HOTHAM_D0_KM**2) ** (-HOTHAM_ALPHA / 2)
+    kernel[np.hypot(iy * dy, ix * dx) > HOTHAM_REACH_KM + max(dx, dy)] = 0
+    return kernel
+
+
+def hotham_values(layout: dict, emission: np.ndarray, margin: tuple[int, int]) -> np.ndarray:
+    """Artificial brightness overhead by Hotham's rule, mcd/m², on the layout's cells. `emission` is each cell's
+    radiance times km² of ground, on the same cells with `margin` (rows, columns) more on every side."""
+    rows, columns, cell = layout["rows"], layout["columns"], layout["cell"]
+    margin_rows, margin_columns = margin
+    out = np.zeros((rows, columns))
+    band = max(1, round(2.0 / cell))  # two degrees of latitude, each with the kernel of its middle
+    for first in range(0, rows, band):
+        last = min(first + band, rows)
+        kernel = hotham_kernel(layout["north"] - (first + last) / 2 * cell, cell)
+        ky, kx = kernel.shape[0] // 2, kernel.shape[1] // 2
+        if ky > margin_rows or kx > margin_columns:
+            raise ValueError("The margin is narrower than Hotham's reach")
+        block = emission[first + margin_rows - ky:last + margin_rows + ky]
+        shape = (block.shape[0] + kernel.shape[0] - 1, block.shape[1] + kernel.shape[1] - 1)
+        full = np.fft.irfft2(np.fft.rfft2(block, shape) * np.fft.rfft2(kernel, shape), shape)
+        out[first:last] = full[2 * ky:2 * ky + last - first, kx + margin_columns:kx + margin_columns + columns]
+    return np.maximum(out, 0) * HOTHAM_K / 1000
+
+
+def _emission_2025(layout: dict, lights: list[str]) -> tuple[np.ndarray, tuple[int, int]]:
+    """2025 satellite light over land, radiance times km², summed onto the atlas's cells over the layout and a margin
+    as wide as Hotham's reach. The atlas's cells are 2 by 2 of the satellite's, to within 1% of a cell."""
+    n, cell = nightlights.CELLS, layout["cell"]
+    radiance = np.zeros((3 * n, 2 * n), dtype=np.float32)
+    for line in lights:
+        name = line.split()[0]
+        if f".A{YEAR}001." not in name:
+            continue
+        found = re.search(r"\.h(\d\d)v(\d\d)\.", name)
+        h, v = int(found[1]), int(found[2])
+        path = nightlights.FOLDER / name
+        light, usable = nightlights.read_tile(path, h, v)
+        land = nightlights.read_land(path)
+        radiance[(v - 6) * n:(v - 5) * n, (h - 25) * n:(h - 24) * n] = np.where(usable & land, light, 0)
+    north0, west0 = nightlights.tile_bounds(25, 6)["north"], nightlights.tile_bounds(25, 6)["west"]
+    latitudes = north0 - (np.arange(3 * n) + 0.5) * nightlights.CELL
+    radiance *= ((nightlights.CELL * HOTHAM_KM_PER_DEGREE) ** 2 * np.cos(np.radians(latitudes)))[:, None].astype(np.float32)
+    margin_rows = math.ceil(HOTHAM_REACH_KM / (cell * HOTHAM_KM_PER_DEGREE))
+    farthest = max(abs(layout["north"] + margin_rows * cell), abs(layout["north"] - (layout["rows"] + margin_rows) * cell))
+    margin_columns = math.ceil(HOTHAM_REACH_KM / (cell * HOTHAM_KM_PER_DEGREE * math.cos(math.radians(farthest))))
+    north, west = layout["north"] + margin_rows * cell, layout["west"] - margin_columns * cell
+    rows, columns = layout["rows"] + 2 * margin_rows, layout["columns"] + 2 * margin_columns
+    first_row, first_column = (north0 - north) / nightlights.CELL, (west - west0) / nightlights.CELL
+    r0, c0 = round(first_row), round(first_column)
+    if abs(first_row - r0) > 0.05 or abs(first_column - c0) > 0.05 or abs(2 * nightlights.CELL - cell) > 1e-6:
+        raise ValueError("The atlas's cells are not 2 by 2 of the satellite's here")
+    patches = np.zeros((2 * rows, 2 * columns), dtype=np.float32)
+    top, bottom = max(r0, 0), min(r0 + 2 * rows, 3 * n)
+    left, right = max(c0, 0), min(c0 + 2 * columns, 2 * n)
+    patches[top - r0:bottom - r0, left - c0:right - c0] = radiance[top:bottom, left:right]
+    return patches.reshape(rows, 2, columns, 2).sum(axis=(1, 3), dtype=np.float64), (margin_rows, margin_columns)
+
+
+def make_second(ledger: Ledger) -> Path:
+    """Hotham's rule on 2025 light, laid out exactly like the sky glow, made into the cache if missing or out of date."""
+    glow_path, _ = make(ledger)
+    pooled = pooled_change(ledger)[0]
+    lights = [line for line in pooled["files"] if f".A{YEAR}001." in line]
+    path, stamp = FOLDER / SECOND_FILE, FOLDER / "second.json"
+    fingerprint = "sha256:" + hashlib.sha256(json.dumps({
+        "glow": json.loads((FOLDER / "made.json").read_text())["fingerprint"], "lights": lights, "version": SECOND_VERSION,
+        "hotham": [HOTHAM_K, HOTHAM_ALPHA, HOTHAM_D0_KM, HOTHAM_REACH_KM, HOTHAM_KM_PER_DEGREE]}, sort_keys=True).encode()).hexdigest()
+    made = json.loads(stamp.read_text()) if stamp.exists() else {}
+    if not (path.exists() and made.get("fingerprint") == fingerprint):
+        glow = darkness.Atlas(glow_path)
+        try:
+            layout = darkness.grid_layout(glow, BOX)
+            values = darkness.atlas_window(glow, layout)
+            profile = {**glow.file.profile}
+        finally:
+            glow.close()
+        emission, margin = _emission_2025(layout, lights)
+        second = np.where(values >= 0, hotham_values(layout, emission, margin), values).astype(np.float32)
+        with rasterio.open(path, "w", **profile) as out:
+            out.write(second, 1)
+        land = values >= 0
+        ratio = second[land] / np.maximum(values[land], 1e-6)
+        stamp.write_text(json.dumps({"fingerprint": fingerprint, "file": SECOND_FILE, "ratioToGlow": {
+            "median": round(float(np.median(ratio)), 3), "below1": round(float((ratio < 1).mean()), 4)}}, indent=1) + "\n")
+        print(f"Made Hotham's rule on {YEAR} light: median {np.median(ratio):.2f} times the sky glow, below it at {(ratio < 1).mean():.1%} of cells")
+    ledger.layer("second-model", source="Hotham 2026, Darkest Skies: his sky glow rule and its constants fitted to Globe at Night sky-meter readings, "
+                                         f"run by Cosmos on NASA Black Marble {YEAR} light over land",
+                 url=HOTHAM_RECORD, version=f"v1 of 28 October 2026: k {HOTHAM_K:.4g}, alpha {HOTHAM_ALPHA:g}, d0 {HOTHAM_D0_KM:g} km, reach {HOTHAM_REACH_KM:g} km",
+                 licence="CC BY 4.0 (text and derived data; code MIT). Credit: Hotham, T. (2026) Darkest skies: where you can still see the Milky Way. Zenodo",
+                 checksum=HOTHAM_RESULTS,
+                 note="Only the published rule and constants are used, not his map. Checksum: the record's results.json, where the constants were read.")
+    ledger.command("second-model", "made by any step that reads the sky glow (pipeline/cosmos_pipeline/skyglow.py)",
+                   f"{SECOND_FILE}, Hotham's rule on {YEAR} satellite light; fingerprint {fingerprint}")
+    return path
+
+
+def open_second(ledger: Ledger) -> "darkness.Atlas":
+    """Hotham's rule on 2025 light, read like the atlas."""
+    return darkness.Atlas(make_second(ledger))
+
+
+def second_method() -> str:
+    return (f"second: the same place by a second model, Hotham's rule (Hotham 2026, {HOTHAM_RECORD}, CC BY 4.0) run on NASA Black Marble "
+            f"{YEAR} light over land: the light of every cell within {HOTHAM_REACH_KM:g} km times (d² + {HOTHAM_D0_KM:g} km²)^-{HOTHAM_ALPHA / 2:g}, "
+            f"scaled by his fit to Globe at Night sky-meter readings. Neither model ranks places better than the other against what observers saw "
+            f"in the six states, so the app shows the two as the ends of a range.")
 
 
 def method(rules) -> str:

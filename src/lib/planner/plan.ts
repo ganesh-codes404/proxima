@@ -1,5 +1,5 @@
 import type { BodyPosition, GeoPoint } from '../core/contracts.ts';
-import type { DarknessAt } from '../map/darkness.ts';
+import { levelRange, levelWords, timesWords, type DarknessAt } from '../map/darkness.ts';
 import type { HorizonAt } from '../regions/horizon.ts';
 import { night as skyNight, position } from '../sky/engine.ts';
 import { leftAwayFromPeak } from '../sky/events.ts';
@@ -129,7 +129,7 @@ function planDetails(context: Context): string[] {
 	return [
 			`Weights: darkness ${weights.darkness.toFixed(2)}, weather ${weights.weather.toFixed(2)}, travel ${weights.travel.toFixed(2)}, horizon ${weights.horizon.toFixed(2)}${weights.event ? `, event ${weights.event.toFixed(2)}` : ''}.`,
 			'Ranked by the low end of each range, then the high end, then the shorter trip.',
-			`Darkness overhead: 2025 sky glow (the 2015 atlas raised by satellite light's growth since 2014), natural sky ${darkness.naturalSky} mcd/m² (${darkness.naturalSkyMagnitude} mag/arcsec²), moonlight from Krisciunas and Schaefer 1991 with ±${darkness.moonlightError * 100}%, faintest star from Crumey 2014 equation 53 with field factor F = ${darkness.fieldFactor}.`,
+			`Darkness overhead: town light by two models, the ends of each range: the 2025 sky glow (the 2015 atlas raised by satellite light's growth since 2014) and Hotham's 2026 rule on NASA Black Marble 2025 light; natural sky ${darkness.naturalSky} mcd/m² (${darkness.naturalSkyMagnitude} mag/arcsec²), moonlight from Krisciunas and Schaefer 1991 with ±${darkness.moonlightError * 100}%, faintest star from Crumey 2014 equation 53 with field factor F = ${darkness.fieldFactor}.`,
 			`Haze: each night's stars are dimmed by k = ${darkness.cleanAirExtinction} + ${darkness.hazeExtinction} × aerosol optical depth magnitudes, the same k scattering moonlight: from the forecast, or the typical haze for the month (NASA VIIRS Deep Blue, 2012 to 2025). On a moonless night, a place's own darkness is given without haze.`
 	];
 }
@@ -291,7 +291,7 @@ function darknessFactor(atlas: DarknessAt | null, hours: Hour[], countMoon: bool
 	const moonless: [number, number] = [mean(hours.map(({ darkness }) => darkness.moonless.low)), mean(hours.map(({ darkness }) => darkness.moonless.high))];
 	const middle = { withMoon: mean(hours.map(({ darkness }) => darkness.middle.withMoon)), moonless: mean(hours.map(({ darkness }) => darkness.middle.moonless)) };
 	const sky = mean(hours.map(({ darkness }) => darkness.sky));
-	const source = '2025 sky glow: the world atlas of artificial night sky brightness (2015) raised by NASA Black Marble satellite light, 2014 to 2025; Krisciunas and Schaefer 1991; Crumey 2014; d3-celestial star catalogue';
+	const source = "Town light by two models: the 2025 sky glow, the world atlas of artificial night sky brightness (2015) raised by NASA Black Marble satellite light, 2014 to 2025, and Hotham's 2026 rule on the same 2025 light (CC BY 4.0); Krisciunas and Schaefer 1991; Crumey 2014; d3-celestial star catalogue";
 	if (!atlas) return { name: 'darkness', range: [low, high], known: 'unknown', source, sentence: sentences.darknessUnknown, details: [] };
 
 	const moonMatters = countMoon && middle.withMoon <= middle.moonless * PLAN_RULES.darkness.moonInterferes;
@@ -308,7 +308,9 @@ function darknessFactor(atlas: DarknessAt | null, hours: Hour[], countMoon: bool
 		source,
 		sentence: sentence.join(' '),
 		details: [
-			`Town light in 2025 ${atlas.brightness} mcd/m², ${Number(atlas.timesNatural.toPrecision(3))} times the natural sky, level ${atlas.band}.`,
+			atlas.second == null
+				? `Town light in 2025 ${atlas.brightness} mcd/m², ${Number(atlas.timesNatural.toPrecision(3))} times the natural sky, level ${atlas.band}.`
+				: `Town light in 2025 by two models: ${atlas.brightness} mcd/m² by the 2025 sky glow and ${atlas.second} by Hotham's rule, ${timesWords(atlas)} the natural sky, ${levelWords(levelRange(atlas))}. The brighter gives the low end of the range.`,
 			...(atlas.change?.ratio ? [`Satellite light grew ${atlas.change.ratio} times from ${atlas.change.fromYear} to ${atlas.change.toYear}; the town light above counts it.`] : []),
 			`Average sky overhead about ${skyMagnitude(sky).toFixed(2)} mag/arcsec², faintest star about magnitude ${faintestStar(sky * 1e-3, PLAN_RULES.darkness.fieldFactor).toFixed(2)}.`
 		]

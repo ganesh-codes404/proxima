@@ -388,6 +388,42 @@ class TestTheSkyGlowOf2025:
         lons = np.array([west + 0.025, west + 0.05, west + 0.075])
         assert np.exp(skyglow.smooth(logs, west, north, square, lats, lons))[0].tolist() == pytest.approx([1, 2, 4])
 
+    def test_hotham_kernel_is_his_rule_and_stops_at_his_reach(self):
+        cell = 1 / 120
+        kernel = skyglow.hotham_kernel(15.0, cell)
+        ky, kx = kernel.shape[0] // 2, kernel.shape[1] // 2
+        dy = cell * skyglow.HOTHAM_KM_PER_DEGREE
+        far = kernel[ky + 100, kx]  # 100 cells north, about 93 km
+        assert far == pytest.approx(((100 * dy) ** 2 + 1) ** (-skyglow.HOTHAM_ALPHA / 2), rel=1e-3)
+        assert 0 < kernel[ky, kx] < 1 and kernel[ky, kx] == kernel.max()
+        assert kernel[0, 0] == 0 and kernel[-1, -1] == 0  # the corners of the box lie past 250 km
+        assert kernel[ky - 260, kx] > 0  # 241 km
+
+    def test_hotham_rule_spreads_one_lit_cell_as_his_formula_says(self):
+        cell = 1 / 120
+        layout = {"rows": 240, "columns": 240, "north": 16.0, "west": 77.0, "cell": cell}
+        margin = (270, 290)
+        emission = np.zeros((240 + 2 * 270, 240 + 2 * 290))
+        emission[270 + 120, 290 + 120] = 1000.0  # radiance times km², at the middle cell
+        out = skyglow.hotham_values(layout, emission, margin)
+        d = 60 * cell * skyglow.HOTHAM_KM_PER_DEGREE  # 60 cells due north
+        expected = skyglow.HOTHAM_K / 1000 * 1000.0 * (d * d + 1) ** (-skyglow.HOTHAM_ALPHA / 2)
+        assert out[60, 120] == pytest.approx(expected, rel=2e-3)
+        assert out.argmax() == 120 * 240 + 120
+
+    @glow_needed
+    def test_the_real_second_model_lies_on_the_glows_cells_and_is_mostly_brighter(self):
+        second_file = skyglow.FOLDER / skyglow.SECOND_FILE
+        if not second_file.exists():
+            pytest.skip("the second model is not in pipeline/cache: any darkness step makes it")
+        second, glow = Atlas(second_file), Atlas(GLOW_FILE)
+        assert second.transform == glow.transform
+        made = json.loads((skyglow.FOLDER / "second.json").read_text())
+        assert 2 < made["ratioToGlow"]["median"] < 5 and made["ratioToGlow"]["below1"] < 0.2
+        assert second.at(12.97194, 77.59369) > glow.at(12.97194, 77.59369)  # the middle of Bengaluru
+        second.close()
+        glow.close()
+
     @glow_needed
     @atlas_needed
     def test_the_real_glow_is_the_atlas_times_its_growth_and_never_darker(self):

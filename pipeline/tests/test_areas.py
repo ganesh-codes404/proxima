@@ -40,6 +40,26 @@ class TestDarknessGrid:
         found = darkness.read_change(path, grid)
         assert found[(0, 0)] == change["grid 0 0"] and found[(0, 1)] == change["grid 0 1"]
 
+    def test_the_second_model_follows_as_one_byte_a_cell_a_ratio_to_the_sky_glow(self, tmp_path):
+        class File:
+            def __init__(self, value):
+                self.value = value
+
+            def read(self, band, window: Window):
+                return np.full((6, 12), self.value, dtype=np.float32)
+
+        class Atlas:
+            def __init__(self, value):
+                self.file = File(value)
+
+        layout = {"row": 10, "column": 20, "rows": 6, "columns": 12, "north": 17.6, "west": 78.1, "cell": darkness.ATLAS_CELL}
+        path = tmp_path / "grid.bin"
+        grid = darkness.write_grid(Atlas(0.05), layout, {}, path, Atlas(0.2))
+        assert path.stat().st_size == 6 * 12 * 3 + 2 * 5 and grid["second"]["codes"] == darkness.RATIO_CODES
+        assert darkness.read_change(path, grid)[(0, 0)] is None
+        code = path.read_bytes()[6 * 12 * 2 + 2 * 5]
+        assert darkness.decode_ratio(code) == pytest.approx(4, rel=0.02)
+
     def test_squares_are_six_atlas_cells_a_side_from_the_grid_corner(self):
         layout = {"row": 0, "column": 0, "rows": 12, "columns": 6, "north": 17.6, "west": 78.1, "cell": darkness.ATLAS_CELL}
         assert list(darkness.change_squares(layout)) == ["grid 0 0", "grid 1 0"]
@@ -57,6 +77,14 @@ class TestSquares:
         found = areas.squares(values, self.LAYOUT)
         assert [s["brightness"] for s in found] == [17.5, 0.5]
         assert found[0]["id"] == "area-1755-7810" and found[1]["box"]["west"] == pytest.approx(78.15)
+
+    def test_with_a_second_model_a_square_is_chosen_by_the_middle_of_the_two(self):
+        values = np.full((6, 12), 0.1, dtype=np.float32)
+        second = np.full((6, 12), 0.4, dtype=np.float32)
+        second[:, 6:] = 0.1
+        found = areas.squares(values, self.LAYOUT, second)
+        assert [s["second"] for s in found] == pytest.approx([0.4, 0.1])
+        assert [s["middle"] for s in found] == pytest.approx([0.2, 0.1])
 
     def test_a_square_with_a_cell_without_a_value_is_left_out(self):
         values = np.full((6, 12), 0.2, dtype=np.float32)

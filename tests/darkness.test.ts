@@ -128,6 +128,23 @@ describe('the darkness factor', () => {
 		expect(grown.withMoon).toEqual(plain.withMoon);
 		expect(grown.moonless).toEqual(plain.moonless);
 	});
+	test('two models of town light are the two ends of the range, whichever is the brighter', () => {
+		const one = darknessMoment(atlas(0.05), null).moonless;
+		const two = darknessMoment(atlas(0.05, null, 0.4), null).moonless;
+		const swapped = darknessMoment(atlas(0.4, null, 0.05), null).moonless;
+		expect(one.low).toBe(one.high);
+		expect(two).toEqual(swapped);
+		expect(two.high).toBeCloseTo(one.high, 12);
+		expect(two.low).toBeCloseTo(darknessMoment(atlas(0.4), null).moonless.low, 12);
+		expect(two.low).toBeLessThan(two.high);
+	});
+	test("the words follow the more cautious model, so a second model can only make them plainer", () => {
+		const level = (town: number, second: number | null) => darknessLevel(darknessMoment(atlas(town, null, second), null).moonless.low);
+		expect(level(0.05, null)).toBe('excellent');
+		expect(level(0.05, 0.3)).toBe('good');
+		expect(level(0.05, 1.5)).toBe('some-glow');
+		expect(level(0.05, 0.01)).toBe('excellent');
+	});
 	test('past the brightest sky the model covers, the low end is nothing', () => {
 		expect(darknessMoment(atlas(10), null).withMoon.low).toBe(0);
 	});

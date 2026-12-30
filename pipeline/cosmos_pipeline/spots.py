@@ -12,7 +12,7 @@ the last stretch goes. That was the owner's decision in December 2026 ("the app 
    from the point itself for the rest. Every 30 m cell counts within FINE_KM; beyond, 270 m blocks at their
    highest point out to FAR_KM. Squares more than half a degree beyond the six states are not loaded.
 3. The best: left out if inside restricted land, or within about 100 m of it, or more than MOST_ROAD_KM from any road or track the map shows;
-   the rest ranked by darkness (the 2025 sky glow, skyglow.py), open land (the south most), the way in, clear nights and haze, and the best of
+   the rest ranked by darkness (the middle of the 2025 sky glow and Hotham's rule, skyglow.py), open land (the south most), the way in, clear nights and haze, and the best of
    each state kept, at least SPACING_KM apart. The ranking orders; it is never shown as a score.
 """
 
@@ -191,12 +191,13 @@ def candidates(content: Path) -> list[dict]:
     return sorted(found, key=lambda c: (round(c["lat"]), round(c["lon"]), c["lat"], c["lon"]))
 
 
-def atlas_at(content: Path, lat: float, lon: float) -> tuple[float | None, float]:
-    """The 2025 sky glow at a point from the six states' darkness tiles, and how much it grew since 2014 (1 when none found)."""
+def atlas_at(content: Path, lat: float, lon: float) -> tuple[float | None, float | None, float]:
+    """The 2025 sky glow at a point from the six states' darkness tiles, the second model's there, and how much the glow
+    grew since 2014 (1 when none found)."""
     index = json.loads((content / "darkness" / "index.json").read_text())
     layout = index["tiles"].get(tile_key(math.floor(lat), math.floor(lon)))
     if not layout:
-        return None, 1.0
+        return None, None, 1.0
     data = (content / "darkness" / layout["file"]).read_bytes()
     row = math.floor((layout["north"] - lat) / layout["cell"])
     column = math.floor((lon - layout["west"]) / layout["cell"])
@@ -205,7 +206,13 @@ def atlas_at(content: Path, lat: float, lon: float) -> tuple[float | None, float
     change = darkness.read_change(content / "darkness" / layout["file"], layout)
     square = change.get((row // layout["change"]["side"], column // layout["change"]["side"]))
     growth = square["ratio"] if square and square["ratio"] and square["ratio"] > 1 else 1.0
-    return brightness, growth
+    second = None
+    if brightness is not None and layout.get("second"):
+        cells = layout["rows"] * layout["columns"]
+        squares = layout["change"]["rows"] * layout["change"]["columns"]
+        ratio = darkness.decode_ratio(data[cells * 2 + squares * 5 + row * layout["columns"] + column])
+        second = None if ratio is None else brightness * ratio
+    return brightness, second, growth
 
 
 def make_spots(content: Path, ledger: Ledger) -> None:
@@ -273,20 +280,23 @@ def make_spots(content: Path, ledger: Ledger) -> None:
     for i, p in enumerate(places):
         if inside[i] or any_road[i] > MOST_ROAD_KM or not shapely.contains_xy(area, p["lon"], p["lat"]):
             continue
-        brightness, growth = atlas_at(content, p["lat"], p["lon"])
+        brightness, second, growth = atlas_at(content, p["lat"], p["lon"])
         if brightness is None:
             continue
         h = horizons[p["key"]]["degrees"]
         mean_up = sum(max(0.0, d) for d in h) / 360
         south = max(h[120:241])
-        dark = NATURAL_SKY / (NATURAL_SKY + brightness)  # the growth since 2014 is already in the sky glow
+        # The middle of the range the two models give, on a log scale. The growth since 2014 is already in both.
+        middle = brightness if second is None else math.sqrt(brightness * max(second, 1e-6))
+        dark = NATURAL_SKY / (NATURAL_SKY + middle)
         opened = 0.5 * min(1, max(0, 1 - mean_up / 8)) + 0.5 * min(1, max(0, 1 - south / 15))
         way_in = 1.0 if any_road[i] <= 0.3 else max(0.4, 1 - 0.15 * (any_road[i] - 0.3))
         sky = clear_pct(p["lat"], p["lon"])
         air = typical_haze(p["lat"], p["lon"])
         rank = dark * (0.6 + 0.4 * opened) * way_in * (0.5 + 0.5 * (sky if sky is not None else 50) / 100) * min(1, max(0.5, 1.1 - (air or 0.3)))
         ranked.append({**{k: p[k] for k in ("name", "others", "kind", "lat", "lon", "district", "state", "heightM")},
-                       "glow": darkness.significant(brightness), "growth": round(growth, 2), "landMean": round(mean_up, 1), "southMost": round(south, 1),
+                       "glow": darkness.significant(brightness), "second": None if second is None else darkness.significant(second),
+                       "growth": round(growth, 2), "landMean": round(mean_up, 1), "southMost": round(south, 1),
                        "roadKm": round(float(any_road[i]), 1), "pavedKm": None if math.isinf(paved[i]) else round(float(paved[i]), 1),
                        "clearPct": None if sky is None else round(sky), "haze": None if air is None else round(air, 2), "rank": rank})
     chosen = []
@@ -302,13 +312,13 @@ def make_spots(content: Path, ledger: Ledger) -> None:
         p.pop("rank")
     path = content / "spots.json"
     write_json(path, {
-        **ledger.header("openstreetmap-states", "elevation", "viirs-deep-blue-aerosol", "sky-brightness", "night-lights"),
+        **ledger.header("openstreetmap-states", "elevation", "viirs-deep-blue-aerosol", "sky-brightness", "night-lights", "second-model"),
         "notChecked": "Nobody has checked any of these places. Cosmos chose them from maps and models: it does not know whether they are open "
                       "at night, safe, legal to be at, or how the last stretch goes.",
         "method": f"Peaks, hills, viewpoints, forts and camp sites the map names, left out if inside restricted land the map marks, or within "
                   f"about 100 m of its edge, or more than "
-                  f"{MOST_ROAD_KM:g} km from any road or track it shows. The rest ranked by darkness (the 2025 sky glow: the 2015 atlas raised by the "
-                  f"growth of satellite light since 2014), open land (the average height of the land all round, and the highest toward the south, from 30 m heights), the way in "
+                  f"{MOST_ROAD_KM:g} km from any road or track it shows. The rest ranked by darkness (the middle, on a log scale, of the 2025 sky glow, the 2015 atlas raised by the "
+                  f"growth of satellite light since 2014, and the second model, Hotham's rule on 2025 light), open land (the average height of the land all round, and the highest toward the south, from 30 m heights), the way in "
                   f"(distance to the nearest road or track), clear nights from October to April (NASA POWER) and winter haze (VIIRS Deep Blue). "
                   f"The best {PER_STATE} of each state, at least {SPACING_KM} km apart. The ranking orders; it is not a score.",
         "spots": chosen,

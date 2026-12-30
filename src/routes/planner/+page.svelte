@@ -6,6 +6,7 @@
 	import type { HourWeather } from '#lib/core/contracts.ts';
 	import { roundPoint } from '#lib/core/location.ts';
 	import { addDays, nightOf } from '#lib/core/night.ts';
+	import { levelRange, levelWords } from '#lib/map/darkness.ts';
 	import { darknessWord } from '#lib/planner/words.ts';
 	import { tonight } from '#lib/sky/engine.ts';
 	import { loadSpot, type Spot, type SpotWorld } from '#lib/spot/load.ts';
@@ -267,7 +268,7 @@
 					<p class="lead">No long dark stretch: the Moon is up for nearly all the dark hours.</p>
 					<p class="quiet">The Moon and the planets are still worth a look. For the faint stars, try a night nearer the new Moon.</p>
 				{/if}
-				{#if report.level}<p class="quiet small">{darknessWord[report.level]} here, by the 2025 sky glow{(world.darkness?.change?.ratio ?? 1) >= 1.5 ? `: town light here is about ${growthWords(world.darkness!.change!.ratio!)} what it was in 2014, and that is counted` : ''}.</p>{/if}
+				{#if report.level}<p class="quiet small">{darknessWord[report.level]} here, by the more cautious of two models of town light{world.darkness ? ` (${levelWords(levelRange(world.darkness))})` : ''}{(world.darkness?.change?.ratio ?? 1) >= 1.5 ? `. Town light here is about ${growthWords(world.darkness!.change!.ratio!)} what it was in 2014, and that is counted` : ''}.</p>{/if}
 			</section>
 
 			<section aria-labelledby="night">
@@ -372,7 +373,7 @@
 
 			<section class="sources" aria-label="Where this comes from">
 				<p class="quiet small">
-					Places and restricted land from OpenStreetMap (© OpenStreetMap contributors, ODbL). Darkness from the 2025 sky glow: the World Atlas of Artificial Night Sky Brightness (Falchi and others, CC BY-NC 4.0), modelled from 2014 satellite data, raised by the growth of NASA’s Black Marble satellite light to 2025. Satellites miss much of the light of white LEDs, so the sky may be brighter still. Typical haze from NASA’s VIIRS Deep Blue maps.
+					Places and restricted land from OpenStreetMap (© OpenStreetMap contributors, ODbL). Darkness from two models of town light, the ends of each range: the 2025 sky glow, the World Atlas of Artificial Night Sky Brightness (Falchi and others, CC BY-NC 4.0) modelled from 2014 satellite data and raised by the growth of NASA’s Black Marble satellite light to 2025; and Hotham’s rule (Hotham 2026, CC BY 4.0) run by Cosmos on the same 2025 light. Satellites miss much of the light of white LEDs, so the sky may be brighter still. Typical haze from NASA’s VIIRS Deep Blue maps.
 					{#if report.basis === 'forecast'}Cloud and haze forecast by Open-Meteo.{:else}How often the sky is clear from {CLEAR_NIGHTS_SOURCE.name}, 2021 to 2025: the usual weather, not a forecast.{/if}
 					Heights: {world.heights.disclaimer}.
 				</p>

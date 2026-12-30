@@ -314,8 +314,11 @@ describe('the best spots', () => {
 		const near = spotsNear(file.spots, KALAWARA, 150, 4);
 		expect(near.map((s) => s.km)).toEqual(near.map((s) => s.km).toSorted((a, b) => a - b));
 		expect(near.length).toBeLessThanOrEqual(4);
-		expect(spotLevel({ glow: 0.002 })).toBe('excellent');
-		expect(spotLevel({ glow: 20 })).toBe('bright');
+		expect(spotLevel({ glow: 0.002, second: null })).toBe('excellent');
+		expect(spotLevel({ glow: 20, second: null })).toBe('bright');
+		// With two models, the words follow the brighter.
+		expect(spotLevel({ glow: 0.05, second: 0.3 })).toBe('good');
+		expect(file.spots.every((spot) => spot.second !== null && spot.second > 0)).toBe(true);
 		// The growth since 2014 is in the glow already: words for it never change the level.
 		expect(spotWhy({ ...file.spots[0]!, growth: 3 })).toContain('Town light here is about 3 times what it was in 2014, by satellite. That is counted.');
 		expect(spotWhy({ ...file.spots[0]!, growth: 1.2 }).some((line) => line.includes('2014'))).toBe(false);

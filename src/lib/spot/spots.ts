@@ -19,6 +19,8 @@ export type BestSpot = {
 	/** The 2025 sky glow, mcd per square metre, and how much it grew since 2014 (already counted in glow; 1 for none). */
 	glow: number;
 	growth: number;
+	/** The second model, Hotham's rule on 2025 light, mcd per square metre: with glow, the two ends of a range. */
+	second: number | null;
 	/** The land's average height all round, and its highest toward the south, in degrees. */
 	landMean: number;
 	southMost: number;
@@ -33,8 +35,9 @@ export type SpotsFile = { notChecked: string; method: string; spots: BestSpot[] 
 export const loadBestSpots = async () => (await import('#content/states/spots.json')).default as unknown as SpotsFile;
 
 /** The darkness words for a best spot, from the low end of its moonless range, as for any place. */
-export function spotLevel({ glow }: Pick<BestSpot, 'glow'>): DarknessLevel {
-	return darknessLevel(darknessMoment({ brightness: glow, timesNatural: glow / NATURAL_SKY, band: glowBand(glow), change: null }, null).moonless.low);
+export function spotLevel({ glow, second }: Pick<BestSpot, 'glow' | 'second'>): DarknessLevel {
+	const atlas = { brightness: glow, timesNatural: glow / NATURAL_SKY, band: glowBand(glow), second, change: null };
+	return darknessLevel(darknessMoment(atlas, null).moonless.low);
 }
 
 /** Best spots within `km` of a point, nearest first, each with its distance in a straight line. */

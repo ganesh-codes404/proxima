@@ -79,10 +79,13 @@ describe('the darkness grid', () => {
 				brightness: number;
 				timesNatural: number;
 				band: number;
+				second: number;
 			}[];
 			expect(leads.length).toBeGreaterThan(5);
 			for (const lead of leads) {
 				const found = darknessAtPoint(grid, lead.at)!;
+				// The second model is kept as a ratio in one byte: steps of 3.7%.
+				expect(Math.abs(found.second! / lead.second - 1), lead.id).toBeLessThan(0.02 + 0.5e-3 / lead.second);
 				expect(Math.abs(found.brightness / lead.brightness - 1), lead.id).toBeLessThan(0.0003 + 0.5e-3 / lead.brightness);
 				expect(Math.abs(found.timesNatural / lead.timesNatural - 1), lead.id).toBeLessThan(0.006);
 				expect(found.band, lead.id).toBe(lead.band);

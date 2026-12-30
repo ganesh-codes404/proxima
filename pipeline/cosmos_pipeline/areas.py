@@ -14,6 +14,7 @@ See docs/PLANNING_ENGINE.md section 15 and the decision of 29 December 2026 in d
 """
 
 import json
+import math
 from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 from pathlib import Path
@@ -52,13 +53,21 @@ def square_id(south: float, west: float) -> str:
     return f"area-{round(south * 100)}-{round(west * 100)}"
 
 
-def squares(values: np.ndarray, layout: dict) -> list[dict]:
-    """Every square of the darkness grid with an atlas value in each of its cells, and the median of those values."""
+def darkness_of(square: dict) -> float:
+    """What areas are chosen by: the middle of the two models, or the sky glow alone without a second."""
+    return square.get("middle", square["brightness"])
+
+
+def squares(values: np.ndarray, layout: dict, second: np.ndarray | None = None) -> list[dict]:
+    """Every square of the darkness grid with an atlas value in each of its cells, and the median of those values. With
+    the second model's values, its median too, and the middle of the two on a log scale, by which areas are chosen."""
     rows, columns = values.shape[0] // SIDE, values.shape[1] // SIDE
     if (rows * SIDE, columns * SIDE) != values.shape:
         raise ValueError("The darkness grid is not a whole number of squares")
     size = SIDE * layout["cell"]
-    blocks = values.reshape(rows, SIDE, columns, SIDE).swapaxes(1, 2).reshape(rows, columns, SIDE * SIDE)
+    to_blocks = lambda a: a.reshape(rows, SIDE, columns, SIDE).swapaxes(1, 2).reshape(rows, columns, SIDE * SIDE)  # noqa: E731
+    blocks = to_blocks(values)
+    second_blocks = None if second is None else to_blocks(second)
     found = []
     for i in range(rows):
         for j in range(columns):
@@ -70,6 +79,9 @@ def squares(values: np.ndarray, layout: dict) -> list[dict]:
             found.append({"id": square_id(south, west), "row": i, "column": j, "at": (round(north - size / 2, 6), round(west + size / 2, 6)),
                           "box": {key: round(value, 6) for key, value in (("west", west), ("south", south), ("east", east), ("north", north))},
                           "brightness": float(np.median(block))})
+            if second_blocks is not None:
+                found[-1]["second"] = float(np.median(second_blocks[i, j]))
+            found[-1]["middle"] = math.sqrt(found[-1]["brightness"] * max(found[-1].get("second", found[-1]["brightness"]), 1e-9))
     return found
 
 
@@ -177,7 +189,7 @@ def choose(region: Region, origins: list[dict], reach: dict, usable: list[dict],
                 area = reach[origin["id"]][name][region.minutes.index(limit)]
                 inside = tree.query(area, predicate="contains")
                 order[(origin["id"], name, limit)] = sorted(
-                    (int(i) for i in inside), key=lambda i: (usable[i]["brightness"], km_between(start, usable[i]["at"]), usable[i]["id"]))
+                    (int(i) for i in inside), key=lambda i: (darkness_of(usable[i]), km_between(start, usable[i]["at"]), usable[i]["id"]))
 
     starts = {o["id"]: (o["at"]["lat"], o["at"]["lon"]) for o in origins}
     trips: dict[tuple[str, str, int], dict | None] = {}
@@ -206,9 +218,9 @@ def choose(region: Region, origins: list[dict], reach: dict, usable: list[dict],
     for key in sorted(valid):
         if not valid[key]:
             continue
-        darkest = usable[valid[key][0]]["brightness"]
-        alike = [i for i in valid[key] if usable[i]["brightness"] <= darkest * (1 + ALIKE)]
-        pick = min(alike, key=lambda i: (-used.get(i, 0), usable[i]["brightness"], usable[i]["id"]))
+        darkest = darkness_of(usable[valid[key][0]])
+        alike = [i for i in valid[key] if darkness_of(usable[i]) <= darkest * (1 + ALIKE)]
+        pick = min(alike, key=lambda i: (-used.get(i, 0), darkness_of(usable[i]), usable[i]["id"]))
         origin, name, limit = key
         chosen.setdefault(origin, {}).setdefault(name, {})[limit] = (usable[pick]["id"], trips[(origin, name, pick)])
     return chosen
@@ -221,14 +233,15 @@ def make_areas(region: Region, pbf: Path, client: Client, ledger: Ledger) -> Non
     region_data = json.loads((region.content / "region.json").read_text())
     origins, box = region_data["origins"], region_data["mapBox"]
     grid = json.loads((region.content / "darkness.json").read_text()).get("grid")
-    atlas = skyglow.open_glow(ledger)
+    atlas, second = skyglow.open_glow(ledger), skyglow.open_second(ledger)
     try:
         layout = darkness.grid_layout(atlas, box)
         if not grid or (grid["west"], grid["north"], grid["rows"], grid["columns"]) != (layout["west"], layout["north"], layout["rows"], layout["columns"]):
             raise RuntimeError("The darkness grid is missing or for another map area: run the darkness step first")
-        every = squares(darkness.atlas_window(atlas, layout), layout)
+        every = squares(darkness.atlas_window(atlas, layout), layout, darkness.atlas_window(second, layout))
     finally:
         atlas.close()
+        second.close()
     change = darkness.read_change(region.content / grid["file"], grid)
     fence = screen.Screen([area for area in screen.load_areas(pbf) if area.restricts], NEARBY_KM)
     usable = [s for s in every if not restricted_at(fence, s["at"], region.screen.near_km)]
@@ -276,22 +289,22 @@ def make_areas(region: Region, pbf: Path, client: Client, ledger: Ledger) -> Non
             "at": {"lat": s["at"][0], "lon": s["at"][1]},
             "road": {"lat": road[0], "lon": road[1]},
             "box": s["box"],
-            "darkness": {**darkness.darkness_at_value(s["brightness"]),
+            "darkness": {**darkness.darkness_at_value(s["brightness"], s.get("second")),
                          "change": None if found_change is None else {"fromYear": region.change.from_year, "toYear": region.change.to_year, **found_change}},
             "cautions": sorted(cautions.values(), key=lambda c: (c["km"], c["name"] or "")),
         }
 
-    layers = ["sky-brightness", *(["night-lights"] if grid["change"]["worked"] else []), "roads", "routing", "speed-limits", "settlement"]
+    layers = ["sky-brightness", *(["night-lights"] if grid["change"]["worked"] else []), "second-model", "roads", "routing", "speed-limits", "settlement"]
     method = {
         "areas": f"For each starting point, way of travelling and longest trip of {', '.join(str(m) for m in LIMITS)} minutes, the darkest square of the darkness grid "
                  f"(6 by 6 atlas cells, about 5.5 km a side) whose middle a trip of that length reaches on clear roads, always under {STAY_FROM} minutes, "
-                 f"by the median of its 36 cells of the 2025 sky glow. A square other choices also use is taken instead when it is at most {ALIKE:.0%} brighter, "
+                 f"by the middle, on a log scale, of the median of its 36 cells by each model: the 2025 sky glow and Hotham's rule on 2025 light. A square other choices also use is taken instead when it is at most {ALIKE:.0%} brighter, "
                  f"so fewer areas need a forecast. Left out: squares whose middle, or the road the trip ends on, is inside land OpenStreetMap marks "
                  f"as protected, military or reserved forest, or within {region.screen.near_km:g} km of its edge (pipeline/cosmos_pipeline/screen.py), "
                  f"and squares with no road within {SNAP_KM:g} km of their middle. An area is not a place to stop: nothing in it has been checked.",
         "near": "The nearest place OpenStreetMap tags town or village to the middle of the square, and how far it is in km.",
         "road": "Where the trips end: the road nearest the middle of the square that Valhalla routes to.",
-        "darkness": "The median 2025 sky glow of the square, as darkness.json gives a destination's, with its growth since 2014 at the middle of the square.",
+        "darkness": "The median 2025 sky glow of the square, as darkness.json gives a destination's, with the second model's median and the growth since 2014 at the middle of the square.",
         "cautions": f"Restricted land OpenStreetMap marks within {NEARBY_KM:g} km of the middle or the road: kind as in screen.py, km to its edge. "
                     "Map boundaries are approximate, and some areas are missing.",
     }

@@ -1,6 +1,11 @@
 {
 	"about": "Made by scripts/build-weather-points.mjs from the published destinations and the dark areas. Do not edit by hand.",
 	"points": {
+		"area-1200-7585": {
+			"region": "bengaluru",
+			"lat": 12,
+			"lon": 75.9
+		},
 		"area-1225-7760": {
 			"region": "bengaluru",
 			"lat": 12.3,
@@ -15,6 +20,11 @@
 			"region": "bengaluru",
 			"lat": 12.6,
 			"lon": 77.4
+		},
+		"area-1255-7765": {
+			"region": "bengaluru",
+			"lat": 12.6,
+			"lon": 77.7
 		},
 		"area-1255-7785": {
 			"region": "bengaluru",
@@ -31,20 +41,15 @@
 			"lat": 12.6,
 			"lon": 77.5
 		},
-		"area-1265-7745": {
+		"area-1265-7750": {
 			"region": "bengaluru",
 			"lat": 12.7,
 			"lon": 77.5
 		},
-		"area-1265-7795": {
+		"area-1275-7720": {
 			"region": "bengaluru",
-			"lat": 12.7,
-			"lon": 78
-		},
-		"area-1265-7800": {
-			"region": "bengaluru",
-			"lat": 12.7,
-			"lon": 78
+			"lat": 12.8,
+			"lon": 77.2
 		},
 		"area-1275-7790": {
 			"region": "bengaluru",
@@ -61,15 +66,20 @@
 			"lat": 12.9,
 			"lon": 77.1
 		},
-		"area-1285-7715": {
+		"area-1290-7700": {
 			"region": "bengaluru",
 			"lat": 12.9,
-			"lon": 77.2
+			"lon": 77
 		},
 		"area-1290-7715": {
 			"region": "bengaluru",
 			"lat": 12.9,
 			"lon": 77.2
+		},
+		"area-1290-7795": {
+			"region": "bengaluru",
+			"lat": 12.9,
+			"lon": 78
 		},
 		"area-1290-7800": {
 			"region": "bengaluru",
@@ -86,10 +96,15 @@
 			"lat": 13,
 			"lon": 77.3
 		},
-		"area-1300-7695": {
+		"area-1295-7800": {
 			"region": "bengaluru",
 			"lat": 13,
-			"lon": 77
+			"lon": 78
+		},
+		"area-1300-7675": {
+			"region": "bengaluru",
+			"lat": 13,
+			"lon": 76.8
 		},
 		"area-1300-7710": {
 			"region": "bengaluru",
@@ -106,6 +121,11 @@
 			"lat": 13,
 			"lon": 77.3
 		},
+		"area-1305-7700": {
+			"region": "bengaluru",
+			"lat": 13.1,
+			"lon": 77
+		},
 		"area-1305-7720": {
 			"region": "bengaluru",
 			"lat": 13.1,
@@ -116,20 +136,20 @@
 			"lat": 13.1,
 			"lon": 77.3
 		},
-		"area-1315-7790": {
+		"area-1320-7790": {
 			"region": "bengaluru",
 			"lat": 13.2,
 			"lon": 77.9
-		},
-		"area-1325-7780": {
-			"region": "bengaluru",
-			"lat": 13.3,
-			"lon": 77.8
 		},
 		"area-1325-7790": {
 			"region": "bengaluru",
 			"lat": 13.3,
 			"lon": 77.9
+		},
+		"area-1325-7795": {
+			"region": "bengaluru",
+			"lat": 13.3,
+			"lon": 78
 		},
 		"area-1330-7745": {
 			"region": "bengaluru",
@@ -141,14 +161,14 @@
 			"lat": 13.3,
 			"lon": 77.8
 		},
-		"area-1330-7790": {
+		"area-1330-7785": {
 			"region": "bengaluru",
 			"lat": 13.3,
 			"lon": 77.9
 		},
-		"area-1335-7785": {
+		"area-1330-7790": {
 			"region": "bengaluru",
-			"lat": 13.4,
+			"lat": 13.3,
 			"lon": 77.9
 		},
 		"area-1340-7745": {
@@ -156,7 +176,22 @@
 			"lat": 13.4,
 			"lon": 77.5
 		},
+		"area-1345-7675": {
+			"region": "bengaluru",
+			"lat": 13.5,
+			"lon": 76.8
+		},
+		"area-1345-7685": {
+			"region": "bengaluru",
+			"lat": 13.5,
+			"lon": 76.9
+		},
 		"area-1345-7735": {
+			"region": "bengaluru",
+			"lat": 13.5,
+			"lon": 77.4
+		},
+		"area-1345-7740": {
 			"region": "bengaluru",
 			"lat": 13.5,
 			"lon": 77.4
@@ -191,24 +226,39 @@
 			"lat": 13.6,
 			"lon": 76.8
 		},
+		"area-1355-7685": {
+			"region": "bengaluru",
+			"lat": 13.6,
+			"lon": 76.9
+		},
+		"area-1355-7690": {
+			"region": "bengaluru",
+			"lat": 13.6,
+			"lon": 76.9
+		},
+		"area-1355-7805": {
+			"region": "bengaluru",
+			"lat": 13.6,
+			"lon": 78.1
+		},
 		"area-1355-7820": {
 			"region": "bengaluru",
 			"lat": 13.6,
 			"lon": 78.2
 		},
-		"area-1360-7760": {
+		"area-1360-7795": {
 			"region": "bengaluru",
 			"lat": 13.6,
-			"lon": 77.6
+			"lon": 78
 		},
 		"area-1365-7710": {
 			"region": "bengaluru",
 			"lat": 13.7,
 			"lon": 77.1
 		},
-		"area-1375-7725": {
+		"area-1365-7725": {
 			"region": "bengaluru",
-			"lat": 13.8,
+			"lat": 13.7,
 			"lon": 77.3
 		},
 		"area-1375-7795": {
@@ -216,30 +266,15 @@
 			"lat": 13.8,
 			"lon": 78
 		},
-		"area-1380-7720": {
+		"area-1380-7780": {
 			"region": "bengaluru",
 			"lat": 13.8,
-			"lon": 77.2
-		},
-		"area-1380-7725": {
-			"region": "bengaluru",
-			"lat": 13.8,
-			"lon": 77.3
-		},
-		"area-1380-7730": {
-			"region": "bengaluru",
-			"lat": 13.8,
-			"lon": 77.3
+			"lon": 77.8
 		},
 		"area-1380-7785": {
 			"region": "bengaluru",
 			"lat": 13.8,
 			"lon": 77.9
-		},
-		"area-1385-7720": {
-			"region": "bengaluru",
-			"lat": 13.9,
-			"lon": 77.2
 		},
 		"area-1385-7795": {
 			"region": "bengaluru",
@@ -256,20 +291,25 @@
 			"lat": 13.9,
 			"lon": 77.4
 		},
-		"area-1390-7825": {
-			"region": "bengaluru",
-			"lat": 13.9,
-			"lon": 78.3
-		},
-		"area-1400-7735": {
+		"area-1395-7740": {
 			"region": "bengaluru",
 			"lat": 14,
 			"lon": 77.4
+		},
+		"area-1395-7830": {
+			"region": "bengaluru",
+			"lat": 14,
+			"lon": 78.3
 		},
 		"area-1400-7740": {
 			"region": "bengaluru",
 			"lat": 14,
 			"lon": 77.4
+		},
+		"area-1400-7775": {
+			"region": "bengaluru",
+			"lat": 14,
+			"lon": 77.8
 		},
 		"area-1400-7830": {
 			"region": "bengaluru",
@@ -280,6 +320,11 @@
 			"region": "bengaluru",
 			"lat": 14.1,
 			"lon": 79
+		},
+		"area-1430-7785": {
+			"region": "bengaluru",
+			"lat": 14.3,
+			"lon": 77.9
 		},
 		"area-1440-7720": {
 			"region": "bengaluru",
@@ -296,6 +341,11 @@
 			"lat": 14.4,
 			"lon": 77.3
 		},
+		"area-1440-7805": {
+			"region": "bengaluru",
+			"lat": 14.4,
+			"lon": 78.1
+		},
 		"area-1620-7935": {
 			"region": "hyderabad",
 			"lat": 16.2,
@@ -310,11 +360,6 @@
 			"region": "hyderabad",
 			"lat": 16.3,
 			"lon": 79.4
-		},
-		"area-1630-7925": {
-			"region": "hyderabad",
-			"lat": 16.3,
-			"lon": 79.3
 		},
 		"area-1630-7940": {
 			"region": "hyderabad",
@@ -351,7 +396,7 @@
 			"lat": 16.7,
 			"lon": 78.8
 		},
-		"area-1670-7880": {
+		"area-1670-7875": {
 			"region": "hyderabad",
 			"lat": 16.7,
 			"lon": 78.8
@@ -391,10 +436,10 @@
 			"lat": 17,
 			"lon": 78.8
 		},
-		"area-1705-7835": {
+		"area-1705-7860": {
 			"region": "hyderabad",
 			"lat": 17.1,
-			"lon": 78.4
+			"lon": 78.6
 		},
 		"area-1705-7870": {
 			"region": "hyderabad",
@@ -416,20 +461,15 @@
 			"lat": 17.3,
 			"lon": 78
 		},
-		"area-1730-7795": {
+		"area-1725-7810": {
 			"region": "hyderabad",
 			"lat": 17.3,
-			"lon": 78
+			"lon": 78.1
 		},
 		"area-1730-7805": {
 			"region": "hyderabad",
 			"lat": 17.3,
 			"lon": 78.1
-		},
-		"area-1730-7915": {
-			"region": "hyderabad",
-			"lat": 17.3,
-			"lon": 79.2
 		},
 		"area-1730-7925": {
 			"region": "hyderabad",
@@ -456,11 +496,6 @@
 			"lat": 17.4,
 			"lon": 77.7
 		},
-		"area-1740-7800": {
-			"region": "hyderabad",
-			"lat": 17.4,
-			"lon": 78
-		},
 		"area-1740-7810": {
 			"region": "hyderabad",
 			"lat": 17.4,
@@ -471,10 +506,10 @@
 			"lat": 17.5,
 			"lon": 78
 		},
-		"area-1745-7805": {
+		"area-1745-7800": {
 			"region": "hyderabad",
 			"lat": 17.5,
-			"lon": 78.1
+			"lon": 78
 		},
 		"area-1750-7895": {
 			"region": "hyderabad",
@@ -496,15 +531,20 @@
 			"lat": 17.6,
 			"lon": 78.8
 		},
-		"area-1765-7795": {
-			"region": "hyderabad",
-			"lat": 17.7,
-			"lon": 78
-		},
 		"area-1770-7815": {
 			"region": "hyderabad",
 			"lat": 17.7,
 			"lon": 78.2
+		},
+		"area-1770-7820": {
+			"region": "hyderabad",
+			"lat": 17.7,
+			"lon": 78.2
+		},
+		"area-1770-7830": {
+			"region": "hyderabad",
+			"lat": 17.7,
+			"lon": 78.3
 		},
 		"area-1770-7835": {
 			"region": "hyderabad",
@@ -521,15 +561,15 @@
 			"lat": 17.8,
 			"lon": 78
 		},
+		"area-1775-7805": {
+			"region": "hyderabad",
+			"lat": 17.8,
+			"lon": 78.1
+		},
 		"area-1775-7820": {
 			"region": "hyderabad",
 			"lat": 17.8,
 			"lon": 78.2
-		},
-		"area-1775-7875": {
-			"region": "hyderabad",
-			"lat": 17.8,
-			"lon": 78.8
 		},
 		"area-1780-7790": {
 			"region": "hyderabad",
@@ -556,11 +596,6 @@
 			"lat": 17.8,
 			"lon": 78.3
 		},
-		"area-1780-7845": {
-			"region": "hyderabad",
-			"lat": 17.8,
-			"lon": 78.5
-		},
 		"area-1785-7805": {
 			"region": "hyderabad",
 			"lat": 17.9,
@@ -581,10 +616,10 @@
 			"lat": 17.9,
 			"lon": 78.2
 		},
-		"area-1800-7810": {
+		"area-1805-7795": {
 			"region": "hyderabad",
-			"lat": 18,
-			"lon": 78.1
+			"lat": 18.1,
+			"lon": 78
 		},
 		"area-1810-7810": {
 			"region": "hyderabad",
