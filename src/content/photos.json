@@ -1,0 +1,1352 @@
+{
+	"about": "Photographs taken near each place and shared on Wikimedia Commons under open licences. Each keeps its author, licence and how far from the place it was taken. Made by scripts/build-place-photos.mjs.",
+	"asOf": "2026-12-30",
+	"places": {
+		"aganashini-1451-7437": {
+			"name": "Aganashini",
+			"card": "/photos/aganashini-1451-7437-card.webp",
+			"photos": [
+				{
+					"file": "/photos/aganashini-1451-7437.webp",
+					"title": "File:PXL 20260103 044311250.MP River Crossing at Aghanashini Jetty Aghnashini Rd, Aghanashini, Karnataka 581326 02.jpg",
+					"width": 1280,
+					"height": 720,
+					"page": "https://commons.wikimedia.org/wiki/File:PXL_20260103_044311250.MP_River_Crossing_at_Aghanashini_Jetty_Aghnashini_Rd,_Aghanashini,_Karnataka_581326_02.jpg",
+					"author": "Sourabh.biswas003",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 6,
+					"year": 2026
+				}
+			]
+		},
+		"area-1255-7740": {
+			"name": "near Tigalarahalli",
+			"card": "/photos/area-1255-7740-card.webp",
+			"photos": [
+				{
+					"file": "/photos/area-1255-7740.webp",
+					"title": "File:Starry Night (154163789).jpeg",
+					"width": 1280,
+					"height": 854,
+					"page": "https://commons.wikimedia.org/wiki/File:Starry_Night_(154163789).jpeg",
+					"author": "Arpan Guha",
+					"licence": "CC BY 3.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+					"km": 3.7,
+					"year": 2016
+				},
+				{
+					"file": "/photos/area-1255-7740-1.webp",
+					"title": "File:Bangalore Fort 3.jpg",
+					"width": 1280,
+					"height": 837,
+					"page": "https://commons.wikimedia.org/wiki/File:Bangalore_Fort_3.jpg",
+					"author": "Indrajit Roy",
+					"licence": "CC BY-SA 3.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+					"km": 4.9,
+					"year": 2013
+				}
+			]
+		},
+		"area-1340-7745": {
+			"name": "near Ojenahalli",
+			"card": "/photos/area-1340-7745-card.webp",
+			"photos": [
+				{
+					"file": "/photos/area-1340-7745.webp",
+					"title": "File:Trail to Makalidurg Fort.jpg",
+					"width": 1280,
+					"height": 719,
+					"page": "https://commons.wikimedia.org/wiki/File:Trail_to_Makalidurg_Fort.jpg",
+					"author": "Shreekanth Ramasamy",
+					"licence": "CC0",
+					"licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+					"km": 2.8,
+					"year": 2018
+				},
+				{
+					"file": "/photos/area-1340-7745-1.webp",
+					"title": "File:Panoramic view of Gundamagere Lake.jpg",
+					"width": 1280,
+					"height": 720,
+					"page": "https://commons.wikimedia.org/wiki/File:Panoramic_view_of_Gundamagere_Lake.jpg",
+					"author": "Shreekanth Ramasamy",
+					"licence": "CC0",
+					"licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+					"km": 2.9,
+					"year": 2018
+				},
+				{
+					"file": "/photos/area-1340-7745-2.webp",
+					"title": "File:Hills and Clouds near Doddaballapura.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Hills_and_Clouds_near_Doddaballapura.jpg",
+					"author": "IM3847",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 5,
+					"year": 2017
+				}
+			]
+		},
+		"area-1345-7750": {
+			"name": "near Basavapura",
+			"card": "/photos/area-1345-7750-card.webp",
+			"photos": [
+				{
+					"file": "/photos/area-1345-7750.webp",
+					"title": "File:Panoramic view of Gundamagere Lake.jpg",
+					"width": 1280,
+					"height": 720,
+					"page": "https://commons.wikimedia.org/wiki/File:Panoramic_view_of_Gundamagere_Lake.jpg",
+					"author": "Shreekanth Ramasamy",
+					"licence": "CC0",
+					"licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+					"km": 5.8,
+					"year": 2018
+				}
+			]
+		},
+		"area-1400-7775": {
+			"name": "near Medireddipalli",
+			"card": "/photos/area-1400-7775-card.webp",
+			"photos": [
+				{
+					"file": "/photos/area-1400-7775.webp",
+					"title": "File:FAR MOUNTAINS,GORANTLA AP - panoramio.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:FAR_MOUNTAINS,GORANTLA_AP_-_panoramio.jpg",
+					"author": "rajaraman sundaram",
+					"licence": "CC BY 3.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+					"km": 6,
+					"year": 2013
+				},
+				{
+					"file": "/photos/area-1400-7775-1.webp",
+					"title": "File:Far away mountains^gorantla AP - panoramio.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Far_away_mountains%5Egorantla_AP_-_panoramio.jpg",
+					"author": "rajaraman sundaram",
+					"licence": "CC BY 3.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+					"km": 6,
+					"year": 2013
+				},
+				{
+					"file": "/photos/area-1400-7775-2.webp",
+					"title": "File:Puttaparthy (277058859).jpg",
+					"width": 1280,
+					"height": 720,
+					"page": "https://commons.wikimedia.org/wiki/File:Puttaparthy_(277058859).jpg",
+					"author": "Herry Lawford from Stockbridge, UK",
+					"licence": "CC BY 2.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by/2.0",
+					"km": 6,
+					"year": 2006
+				}
+			]
+		},
+		"area-1400-7830": {
+			"name": "near Tammamma Marrimanu",
+			"card": "/photos/area-1400-7830-card.webp",
+			"photos": [
+				{
+					"file": "/photos/area-1400-7830.webp",
+					"title": "File:On the way to Thimmamma Marrimanu Anantapur dt Andhra JEG9091.JPG",
+					"width": 1280,
+					"height": 848,
+					"page": "https://commons.wikimedia.org/wiki/File:On_the_way_to_Thimmamma_Marrimanu_Anantapur_dt_Andhra_JEG9091.JPG",
+					"author": "PJeganathan",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 0.1,
+					"year": 2013
+				}
+			]
+		},
+		"area-1650-7925": {
+			"name": "near Chintala Thanda",
+			"card": "/photos/area-1650-7925-card.webp",
+			"photos": [
+				{
+					"file": "/photos/area-1650-7925.webp",
+					"title": "File:Country Boats at Nagarjuna Sagar Lake - panoramio.jpg",
+					"width": 1280,
+					"height": 724,
+					"page": "https://commons.wikimedia.org/wiki/File:Country_Boats_at_Nagarjuna_Sagar_Lake_-_panoramio.jpg",
+					"author": "Rajib Ghosh",
+					"licence": "CC BY-SA 3.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+					"km": 5.1,
+					"year": 2014
+				}
+			]
+		},
+		"area-1810-7820": {
+			"name": "near Gajireddipalle",
+			"card": "/photos/area-1810-7820-card.webp",
+			"photos": [
+				{
+					"file": "/photos/area-1810-7820.webp",
+					"title": "File:Pocharam Dam, Medak.jpeg",
+					"width": 1280,
+					"height": 720,
+					"page": "https://commons.wikimedia.org/wiki/File:Pocharam_Dam,_Medak.jpeg",
+					"author": "Guguly18",
+					"licence": "CC BY-SA 3.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+					"km": 4.6,
+					"year": null
+				}
+			]
+		},
+		"banasura-peak-1169-7591": {
+			"name": "Banasura Peak",
+			"card": "/photos/banasura-peak-1169-7591-card.webp",
+			"photos": [
+				{
+					"file": "/photos/banasura-peak-1169-7591.webp",
+					"title": "File:DR0071DSC 9245.jpg",
+					"width": 1280,
+					"height": 848,
+					"page": "https://commons.wikimedia.org/wiki/File:DR0071DSC_9245.jpg",
+					"author": "Dil Shad Roshan",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 6,
+					"year": 2016
+				},
+				{
+					"file": "/photos/banasura-peak-1169-7591-1.webp",
+					"title": "File:Banasura sagar dam 24.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Banasura_sagar_dam_24.jpg",
+					"author": "Athulvis",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 6,
+					"year": 2026
+				},
+				{
+					"file": "/photos/banasura-peak-1169-7591-2.webp",
+					"title": "File:Banasura Dam1.jpg",
+					"width": 1280,
+					"height": 956,
+					"page": "https://commons.wikimedia.org/wiki/File:Banasura_Dam1.jpg",
+					"author": "Samadolfo",
+					"licence": "CC BY-SA 3.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+					"km": 5.4,
+					"year": 2011
+				}
+			]
+		},
+		"bankot-1797-7304": {
+			"name": "Bankot",
+			"card": "/photos/bankot-1797-7304-card.webp",
+			"photos": [
+				{
+					"file": "/photos/bankot-1797-7304.webp",
+					"title": "File:Harihareshwar,raigad - panoramio.jpg",
+					"width": 1280,
+					"height": 869,
+					"page": "https://commons.wikimedia.org/wiki/File:Harihareshwar,raigad_-_panoramio.jpg",
+					"author": "Siddhesh Mangela",
+					"licence": "CC BY-SA 3.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+					"km": 3.1,
+					"year": 2011
+				},
+				{
+					"file": "/photos/bankot-1797-7304-1.webp",
+					"title": "File:Harihareshwar,raigad - panoramio (1).jpg",
+					"width": 1280,
+					"height": 739,
+					"page": "https://commons.wikimedia.org/wiki/File:Harihareshwar,raigad_-_panoramio_(1).jpg",
+					"author": "Siddhesh Mangela",
+					"licence": "CC BY-SA 3.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+					"km": 3.1,
+					"year": 2011
+				}
+			]
+		},
+		"bekal-fort-1239-7503": {
+			"name": "Bekal Fort",
+			"card": "/photos/bekal-fort-1239-7503-card.webp",
+			"photos": [
+				{
+					"file": "/photos/bekal-fort-1239-7503.webp",
+					"title": "File:Bekal Fort View From Western Sea Side.jpg",
+					"width": 1280,
+					"height": 525,
+					"page": "https://commons.wikimedia.org/wiki/File:Bekal_Fort_View_From_Western_Sea_Side.jpg",
+					"author": "Vaikoovery",
+					"licence": "CC BY 3.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+					"km": 0,
+					"year": 2011
+				},
+				{
+					"file": "/photos/bekal-fort-1239-7503-1.webp",
+					"title": "File:Bekal Fort - Kasargod.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Bekal_Fort_-_Kasargod.jpg",
+					"author": "Vimal Joseph",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 0,
+					"year": 2007
+				},
+				{
+					"file": "/photos/bekal-fort-1239-7503-2.webp",
+					"title": "File:BAKEL FORT (40839).jpg",
+					"width": 1280,
+					"height": 853,
+					"page": "https://commons.wikimedia.org/wiki/File:BAKEL_FORT_(40839).jpg",
+					"author": "CookBooc",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 6,
+					"year": 2024
+				}
+			]
+		},
+		"bhongir-fort-viewpoint-1752-7889": {
+			"name": "Bhongir Fort Viewpoint",
+			"card": "/photos/bhongir-fort-viewpoint-1752-7889-card.webp",
+			"photos": [
+				{
+					"file": "/photos/bhongir-fort-viewpoint-1752-7889.webp",
+					"title": "File:Bhuvanagiri Fort overview.jpg",
+					"width": 1280,
+					"height": 964,
+					"page": "https://commons.wikimedia.org/wiki/File:Bhuvanagiri_Fort_overview.jpg",
+					"author": "Kasyap",
+					"licence": "CC0",
+					"licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+					"km": 0.1,
+					"year": 2024
+				},
+				{
+					"file": "/photos/bhongir-fort-viewpoint-1752-7889-1.webp",
+					"title": "File:Bhongir Fort - Entrance view.JPG",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Bhongir_Fort_-_Entrance_view.JPG",
+					"author": "Adithyavr",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 0.1,
+					"year": 2014
+				},
+				{
+					"file": "/photos/bhongir-fort-viewpoint-1752-7889-2.webp",
+					"title": "File:Bhuvanagiri Fort, Bhongir.JPG",
+					"width": 1280,
+					"height": 686,
+					"page": "https://commons.wikimedia.org/wiki/File:Bhuvanagiri_Fort,_Bhongir.JPG",
+					"author": "Johncampos",
+					"licence": "CC BY-SA 3.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+					"km": 0.1,
+					"year": 2013
+				}
+			]
+		},
+		"bodu-gutta-1761-8130": {
+			"name": "Bodu Gutta",
+			"card": "/photos/bodu-gutta-1761-8130-card.webp",
+			"photos": [
+				{
+					"file": "/photos/bodu-gutta-1761-8130.webp",
+					"title": "File:Paddy Fields near Kunavaram.jpg",
+					"width": 1280,
+					"height": 853,
+					"page": "https://commons.wikimedia.org/wiki/File:Paddy_Fields_near_Kunavaram.jpg",
+					"author": "Mahesh Pitani",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 5.8,
+					"year": 2019
+				}
+			]
+		},
+		"chakkillliyan-kombu-1023-7735": {
+			"name": "Chakkillliyan Kombu",
+			"card": "/photos/chakkillliyan-kombu-1023-7735-card.webp",
+			"photos": [
+				{
+					"file": "/photos/chakkillliyan-kombu-1023-7735.webp",
+					"title": "File:Mannavanur Lake.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Mannavanur_Lake.jpg",
+					"author": "Harish Govindarajan",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 2.2,
+					"year": 2016
+				},
+				{
+					"file": "/photos/chakkillliyan-kombu-1023-7735-1.webp",
+					"title": "File:Mannavanur Lake 2017.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Mannavanur_Lake_2017.jpg",
+					"author": "Ankush Dey",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 6,
+					"year": 2017
+				},
+				{
+					"file": "/photos/chakkillliyan-kombu-1023-7735-2.webp",
+					"title": "File:Mountain View (210916549).jpeg",
+					"width": 1280,
+					"height": 853,
+					"page": "https://commons.wikimedia.org/wiki/File:Mountain_View_(210916549).jpeg",
+					"author": "Venkat Ballem",
+					"licence": "CC BY 3.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+					"km": 6,
+					"year": 2017
+				}
+			]
+		},
+		"chathurangapara-view-point-988-7722": {
+			"name": "Chathurangapara View Point",
+			"card": "/photos/chathurangapara-view-point-988-7722-card.webp",
+			"photos": [
+				{
+					"file": "/photos/chathurangapara-view-point-988-7722.webp",
+					"title": "File:Chathurangappara.jpg",
+					"width": 1280,
+					"height": 721,
+					"page": "https://commons.wikimedia.org/wiki/File:Chathurangappara.jpg",
+					"author": "തങ്കച്ചൻ നെല്ലിക്കുന്നേൽ",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 0.3,
+					"year": 2022
+				},
+				{
+					"file": "/photos/chathurangapara-view-point-988-7722-1.webp",
+					"title": "File:Chathurangappara ksrtmun2k24 (33).jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Chathurangappara_ksrtmun2k24_(33).jpg",
+					"author": "Vinayaraj",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 0,
+					"year": 2024
+				},
+				{
+					"file": "/photos/chathurangapara-view-point-988-7722-2.webp",
+					"title": "File:Chathurangapara panorama.jpg",
+					"width": 1280,
+					"height": 656,
+					"page": "https://commons.wikimedia.org/wiki/File:Chathurangapara_panorama.jpg",
+					"author": "Vis M",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 6,
+					"year": 2024
+				}
+			]
+		},
+		"danushkodi-panorama-915-7945": {
+			"name": "Danushkodi panorama",
+			"card": "/photos/danushkodi-panorama-915-7945-card.webp",
+			"photos": [
+				{
+					"file": "/photos/danushkodi-panorama-915-7945.webp",
+					"title": "File:Dark clouds during sunset in Dhanushkodi beach 1.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Dark_clouds_during_sunset_in_Dhanushkodi_beach_1.jpg",
+					"author": "IM3847",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 6,
+					"year": 2017
+				},
+				{
+					"file": "/photos/danushkodi-panorama-915-7945-1.webp",
+					"title": "File:Dhanuskodi sunset,tamilnadu - panoramio.jpg",
+					"width": 1280,
+					"height": 849,
+					"page": "https://commons.wikimedia.org/wiki/File:Dhanuskodi_sunset,tamilnadu_-_panoramio.jpg",
+					"author": "rajaraman sundaram",
+					"licence": "CC BY 3.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+					"km": 4.4,
+					"year": 2012
+				}
+			]
+		},
+		"devar-betta-1126-7658": {
+			"name": "Devar Betta",
+			"card": "/photos/devar-betta-1126-7658-card.webp",
+			"photos": [
+				{
+					"file": "/photos/devar-betta-1126-7658.webp",
+					"title": "File:Avalanche, Ooty 4.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Avalanche,_Ooty_4.jpg",
+					"author": "Jayashree Subramanian",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 2.3,
+					"year": 2019
+				},
+				{
+					"file": "/photos/devar-betta-1126-7658-1.webp",
+					"title": "File:Mesmerizing Nilgiris Avalanche Lake.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Mesmerizing_Nilgiris_Avalanche_Lake.jpg",
+					"author": "AnjaliYadav77",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 5.4,
+					"year": 2016
+				}
+			]
+		},
+		"dindi-reservoir-viewpoint-1654-7868": {
+			"name": "Dindi Reservoir Viewpoint",
+			"card": "/photos/dindi-reservoir-viewpoint-1654-7868-card.webp",
+			"photos": [
+				{
+					"file": "/photos/dindi-reservoir-viewpoint-1654-7868.webp",
+					"title": "File:Dindi Reservoir Srisailam Highway Telangana India.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Dindi_Reservoir_Srisailam_Highway_Telangana_India.jpg",
+					"author": "Kavali Chandrakanth KCK",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 0.1,
+					"year": 2025
+				}
+			]
+		},
+		"fatehdurg-1781-7309": {
+			"name": "Fatehdurg",
+			"card": "/photos/fatehdurg-1781-7309-card.webp",
+			"photos": [
+				{
+					"file": "/photos/fatehdurg-1781-7309.webp",
+					"title": "File:Bots are on golden sea.jpg",
+					"width": 1280,
+					"height": 617,
+					"page": "https://commons.wikimedia.org/wiki/File:Bots_are_on_golden_sea.jpg",
+					"author": "Rajas Bhingarde",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 1.3,
+					"year": 2015
+				},
+				{
+					"file": "/photos/fatehdurg-1781-7309-1.webp",
+					"title": "File:Suvarnadurg from the South as the British warships saw her - panoramio.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Suvarnadurg_from_the_South_as_the_British_warships_saw_her_-_panoramio.jpg",
+					"author": "Ashwin Baindur",
+					"licence": "CC BY 3.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+					"km": 0.8,
+					"year": 2008
+				}
+			]
+		},
+		"freakouts-glamping-zone-1481-7829": {
+			"name": "Freakouts Glamping Zone",
+			"card": "/photos/freakouts-glamping-zone-1481-7829-card.webp",
+			"photos": [
+				{
+					"file": "/photos/freakouts-glamping-zone-1481-7829.webp",
+					"title": "File:Gandikota Fort Cuddapah Andhra Pradesh PIC 0007.JPG",
+					"width": 1280,
+					"height": 920,
+					"page": "https://commons.wikimedia.org/wiki/File:Gandikota_Fort_Cuddapah_Andhra_Pradesh_PIC_0007.JPG",
+					"author": "PJeganathan",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 0.7,
+					"year": 2007
+				}
+			]
+		},
+		"galikonda-peak-1825-8296": {
+			"name": "Galikonda Peak",
+			"card": "/photos/galikonda-peak-1825-8296-card.webp",
+			"photos": [
+				{
+					"file": "/photos/galikonda-peak-1825-8296.webp",
+					"title": "File:Araku valley AP - panoramio.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Araku_valley_AP_-_panoramio.jpg",
+					"author": "rajaraman sundaram",
+					"licence": "CC BY 3.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+					"km": 4.8,
+					"year": 2016
+				},
+				{
+					"file": "/photos/galikonda-peak-1825-8296-1.webp",
+					"title": "File:Dense fog @ araku valley.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Dense_fog_@_araku_valley.jpg",
+					"author": "Gourab001",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 3.1,
+					"year": 2014
+				},
+				{
+					"file": "/photos/galikonda-peak-1825-8296-2.webp",
+					"title": "File:Nature of Araku Valley 01.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Nature_of_Araku_Valley_01.jpg",
+					"author": "Tarunsamanta",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 4,
+					"year": 2019
+				}
+			]
+		},
+		"guddada-rangaswamy-betta-1280-7572": {
+			"name": "Guddada Rangaswamy Betta",
+			"card": "/photos/guddada-rangaswamy-betta-1280-7572-card.webp",
+			"photos": [
+				{
+					"file": "/photos/guddada-rangaswamy-betta-1280-7572.webp",
+					"title": "File:Starry Night (6586335453).jpg",
+					"width": 1280,
+					"height": 848,
+					"page": "https://commons.wikimedia.org/wiki/File:Starry_Night_(6586335453).jpg",
+					"author": "Ashwin Kumar from Bangalore, India",
+					"licence": "CC BY-SA 2.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+					"km": 3.9,
+					"year": 2011
+				}
+			]
+		},
+		"horsley-hills-1365-7840": {
+			"name": "Horsley Hills",
+			"card": "/photos/horsley-hills-1365-7840-card.webp",
+			"photos": [
+				{
+					"file": "/photos/horsley-hills-1365-7840.webp",
+					"title": "File:BLUE MOUNTAINS^HORSLEY HILLS ,AP - panoramio.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:BLUE_MOUNTAINS%5EHORSLEY_HILLS_,AP_-_panoramio.jpg",
+					"author": "rajaraman sundaram",
+					"licence": "CC BY 3.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+					"km": 0.1,
+					"year": 2014
+				},
+				{
+					"file": "/photos/horsley-hills-1365-7840-1.webp",
+					"title": "File:Horsley Hills Andhra Pradesh JEG9179.JPG",
+					"width": 1280,
+					"height": 848,
+					"page": "https://commons.wikimedia.org/wiki/File:Horsley_Hills_Andhra_Pradesh_JEG9179.JPG",
+					"author": "PJeganathan",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 0.3,
+					"year": 2013
+				}
+			]
+		},
+		"kodikkal-kunnu-1141-7610": {
+			"name": "Kodikkal kunnu",
+			"card": "/photos/kodikkal-kunnu-1141-7610-card.webp",
+			"photos": [
+				{
+					"file": "/photos/kodikkal-kunnu-1141-7610.webp",
+					"title": "File:Poovaranthode river.JPG",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Poovaranthode_river.JPG",
+					"author": "Davidjose365",
+					"licence": "Public domain",
+					"licenceUrl": null,
+					"km": 3.9,
+					"year": 2019
+				}
+			]
+		},
+		"kundadri-1356-7517": {
+			"name": "Kundadri",
+			"card": "/photos/kundadri-1356-7517-card.webp",
+			"photos": [
+				{
+					"file": "/photos/kundadri-1356-7517.webp",
+					"title": "File:Kundadari hills.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Kundadari_hills.jpg",
+					"author": "Amishas157",
+					"licence": "CC BY-SA 3.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+					"km": 0,
+					"year": 2017
+				}
+			]
+		},
+		"kundurpi-kote-1430-7703": {
+			"name": "Kundurpi Kote",
+			"card": "/photos/kundurpi-kote-1430-7703-card.webp",
+			"photos": [
+				{
+					"file": "/photos/kundurpi-kote-1430-7703.webp",
+					"title": "File:KUNDURPI FORT Kundurpi (V), Kundurpi (M), Ananthapuramu (D).jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:KUNDURPI_FORT_Kundurpi_(V),_Kundurpi_(M),_Ananthapuramu_(D).jpg",
+					"author": "Arhav08",
+					"licence": "CC0",
+					"licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+					"km": 0.7,
+					"year": 2026
+				}
+			]
+		},
+		"madathumala-1242-7535": {
+			"name": "Madathumala",
+			"card": "/photos/madathumala-1242-7535-card.webp",
+			"photos": [
+				{
+					"file": "/photos/madathumala-1242-7535.webp",
+					"title": "File:Ranipuram-hill-station-kasaragod-24.jpg",
+					"width": 1280,
+					"height": 590,
+					"page": "https://commons.wikimedia.org/wiki/File:Ranipuram-hill-station-kasaragod-24.jpg",
+					"author": "Rajeshodayanchal",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 0,
+					"year": 2021
+				},
+				{
+					"file": "/photos/madathumala-1242-7535-1.webp",
+					"title": "File:Ranipuram Manimala Top 03.jpg",
+					"width": 1280,
+					"height": 720,
+					"page": "https://commons.wikimedia.org/wiki/File:Ranipuram_Manimala_Top_03.jpg",
+					"author": "Vijayanrajapuram",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 0,
+					"year": 2018
+				}
+			]
+		},
+		"magod-falls-viewpoint-1485-7475": {
+			"name": "Magod Falls Viewpoint",
+			"card": "/photos/magod-falls-viewpoint-1485-7475-card.webp",
+			"photos": [
+				{
+					"file": "/photos/magod-falls-viewpoint-1485-7475.webp",
+					"title": "File:Kuli magod falls.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Kuli_magod_falls.jpg",
+					"author": "Mr Sangamesh pallakki",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 5.3,
+					"year": 2020
+				}
+			]
+		},
+		"manna-malai-1010-7720": {
+			"name": "Manna Malai",
+			"card": "/photos/manna-malai-1010-7720-card.webp",
+			"photos": [
+				{
+					"file": "/photos/manna-malai-1010-7720.webp",
+					"title": "File:Gods own country.jpg",
+					"width": 1280,
+					"height": 720,
+					"page": "https://commons.wikimedia.org/wiki/File:Gods_own_country.jpg",
+					"author": "Amal ashok",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 6,
+					"year": 2017
+				},
+				{
+					"file": "/photos/manna-malai-1010-7720-1.webp",
+					"title": "File:Munnar Landscape.jpg",
+					"width": 1280,
+					"height": 853,
+					"page": "https://commons.wikimedia.org/wiki/File:Munnar_Landscape.jpg",
+					"author": "Nizharpadam",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 6,
+					"year": 2018
+				},
+				{
+					"file": "/photos/manna-malai-1010-7720-2.webp",
+					"title": "File:Meesapulimala Trekking route.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Meesapulimala_Trekking_route.jpg",
+					"author": "Athulvis",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 6,
+					"year": 2020
+				}
+			]
+		},
+		"meenuliyanpara-1000-7687": {
+			"name": "Meenuliyanpara",
+			"card": "/photos/meenuliyanpara-1000-7687-card.webp",
+			"photos": [
+				{
+					"file": "/photos/meenuliyanpara-1000-7687.webp",
+					"title": "File:Images from Thommankuthu Waterfalls IMG 20260626 143333511.jpg",
+					"width": 1280,
+					"height": 720,
+					"page": "https://commons.wikimedia.org/wiki/File:Images_from_Thommankuthu_Waterfalls_IMG_20260626_143333511.jpg",
+					"author": "Ranjithsiji",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 6,
+					"year": 2026
+				},
+				{
+					"file": "/photos/meenuliyanpara-1000-7687-1.webp",
+					"title": "File:Boulder - Thommankuthu - India - IMG 3568.jpg",
+					"width": 1280,
+					"height": 852,
+					"page": "https://commons.wikimedia.org/wiki/File:Boulder_-_Thommankuthu_-_India_-_IMG_3568.jpg",
+					"author": "Varghese K James",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 5.2,
+					"year": 2021
+				}
+			]
+		},
+		"mohini-betta-1459-7457": {
+			"name": "Mohini Betta",
+			"card": "/photos/mohini-betta-1459-7457-card.webp",
+			"photos": [
+				{
+					"file": "/photos/mohini-betta-1459-7457.webp",
+					"title": "File:... Yana Rocks (8286139115).jpg",
+					"width": 1280,
+					"height": 721,
+					"page": "https://commons.wikimedia.org/wiki/File:..._Yana_Rocks_(8286139115).jpg",
+					"author": "Dinesh Valke from Thane, India",
+					"licence": "CC BY-SA 2.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+					"km": 6,
+					"year": 2012
+				},
+				{
+					"file": "/photos/mohini-betta-1459-7457-1.webp",
+					"title": "File:... towards Yana Rocks (8287130524).jpg",
+					"width": 1280,
+					"height": 721,
+					"page": "https://commons.wikimedia.org/wiki/File:..._towards_Yana_Rocks_(8287130524).jpg",
+					"author": "Dinesh Valke from Thane, India",
+					"licence": "CC BY-SA 2.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+					"km": 6,
+					"year": 2012
+				},
+				{
+					"file": "/photos/mohini-betta-1459-7457-2.webp",
+					"title": "File:Mohini Shikara From Yana 13072019.jpg",
+					"width": 1280,
+					"height": 720,
+					"page": "https://commons.wikimedia.org/wiki/File:Mohini_Shikara_From_Yana_13072019.jpg",
+					"author": "Ranjithkumarj16",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 6,
+					"year": 2019
+				}
+			]
+		},
+		"mountain-view-1580-7417": {
+			"name": "Mountain view",
+			"card": "/photos/mountain-view-1580-7417-card.webp",
+			"photos": [
+				{
+					"file": "/photos/mountain-view-1580-7417.webp",
+					"title": "File:Sahyadri Northern Western Ghats Landscape IMG 20190529 094603 02.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Sahyadri_Northern_Western_Ghats_Landscape_IMG_20190529_094603_02.jpg",
+					"author": "Rohitjahnavi",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 0.8,
+					"year": 2019
+				}
+			]
+		},
+		"nagara-fort-1382-7503": {
+			"name": "Nagara Fort",
+			"card": "/photos/nagara-fort-1382-7503-card.webp",
+			"photos": [
+				{
+					"file": "/photos/nagara-fort-1382-7503.webp",
+					"title": "File:Shivappa Naik Fort (8322038986).jpg",
+					"width": 1280,
+					"height": 848,
+					"page": "https://commons.wikimedia.org/wiki/File:Shivappa_Naik_Fort_(8322038986).jpg",
+					"author": "Ashwin Kumar from Bangalore, India",
+					"licence": "CC BY-SA 2.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/2.0",
+					"km": 0.2,
+					"year": 2012
+				}
+			]
+		},
+		"palukachi-mala-1190-7585": {
+			"name": "Palukachi Mala",
+			"card": "/photos/palukachi-mala-1190-7585-card.webp",
+			"photos": [
+				{
+					"file": "/photos/palukachi-mala-1190-7585.webp",
+					"title": "File:Palukachipara (73816).jpg",
+					"width": 1280,
+					"height": 720,
+					"page": "https://commons.wikimedia.org/wiki/File:Palukachipara_(73816).jpg",
+					"author": "Nativeplants garden",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 6,
+					"year": 2025
+				}
+			]
+		},
+		"patthalmala-1215-7557": {
+			"name": "Patthalmala",
+			"card": "/photos/patthalmala-1215-7557-card.webp",
+			"photos": [
+				{
+					"file": "/photos/patthalmala-1215-7557.webp",
+					"title": "File:Ezharakund waterfalls, Paithalmala 9.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Ezharakund_waterfalls,_Paithalmala_9.jpg",
+					"author": "Nativeplants garden",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 0.8,
+					"year": 2024
+				}
+			]
+		},
+		"place-1423-7445": {
+			"name": "ಅಪ್ಸರಕೊಂಡ",
+			"card": "/photos/place-1423-7445-card.webp",
+			"photos": [
+				{
+					"file": "/photos/place-1423-7445.webp",
+					"title": "File:IMG beach1234.jpg",
+					"width": 1280,
+					"height": 720,
+					"page": "https://commons.wikimedia.org/wiki/File:IMG_beach1234.jpg",
+					"author": "Vikram singh",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 0.5,
+					"year": 2018
+				}
+			]
+		},
+		"rangana-fort-1608-7385": {
+			"name": "Rangana Fort",
+			"card": "/photos/rangana-fort-1608-7385-card.webp",
+			"photos": [
+				{
+					"file": "/photos/rangana-fort-1608-7385.webp",
+					"title": "File:Rangana Fort View.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Rangana_Fort_View.jpg",
+					"author": "Akki5",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 0.5,
+					"year": 2017
+				},
+				{
+					"file": "/photos/rangana-fort-1608-7385-1.webp",
+					"title": "File:Rangana Fort.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Rangana_Fort.jpg",
+					"author": "Akki5",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 0.5,
+					"year": 2017
+				}
+			]
+		},
+		"rani-jhari-1315-7541": {
+			"name": "Rani Jhari",
+			"card": "/photos/rani-jhari-1315-7541-card.webp",
+			"photos": [
+				{
+					"file": "/photos/rani-jhari-1315-7541.webp",
+					"title": "File:GIRISIRI HOMESTAY.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:GIRISIRI_HOMESTAY.jpg",
+					"author": "Pradyumna P Gowda",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 5.1,
+					"year": 2015
+				}
+			]
+		},
+		"sunrise-viewpoint-975-7689": {
+			"name": "Sunrise Viewpoint",
+			"card": "/photos/sunrise-viewpoint-975-7689-card.webp",
+			"photos": [
+				{
+					"file": "/photos/sunrise-viewpoint-975-7689.webp",
+					"title": "File:Calvari Mount View Point Idukki 0312.jpg",
+					"width": 1280,
+					"height": 853,
+					"page": "https://commons.wikimedia.org/wiki/File:Calvari_Mount_View_Point_Idukki_0312.jpg",
+					"author": "Vengolis",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 2,
+					"year": 2017
+				},
+				{
+					"file": "/photos/sunrise-viewpoint-975-7689-1.webp",
+					"title": "File:Nature @ease 3.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Nature_@ease_3.jpg",
+					"author": "WrantonPerez",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 6,
+					"year": 2021
+				},
+				{
+					"file": "/photos/sunrise-viewpoint-975-7689-2.webp",
+					"title": "File:Amazing vagamon.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Amazing_vagamon.jpg",
+					"author": "Rameshgowtham",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 1.5,
+					"year": 2017
+				}
+			]
+		},
+		"undrugonda-fort-1709-7968": {
+			"name": "Undrugonda Fort",
+			"card": "/photos/undrugonda-fort-1709-7968-card.webp",
+			"photos": [
+				{
+					"file": "/photos/undrugonda-fort-1709-7968.webp",
+					"title": "File:Undrugonda ruins and Narasimha temple, Suryapet district, Telangana 07.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Undrugonda_ruins_and_Narasimha_temple,_Suryapet_district,_Telangana_07.jpg",
+					"author": "P. Madhusudan",
+					"licence": "CC0",
+					"licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+					"km": 1.4,
+					"year": 2021
+				}
+			]
+		},
+		"view-point-955-7703": {
+			"name": "view point",
+			"card": "/photos/view-point-955-7703-card.webp",
+			"photos": [
+				{
+					"file": "/photos/view-point-955-7703.webp",
+					"title": "File:Parunthumpara, Kerala, India 2010.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Parunthumpara,_Kerala,_India_2010.jpg",
+					"author": "Reji Jacob at Malayalam Wikipedia",
+					"licence": "Public domain",
+					"licenceUrl": null,
+					"km": 0.2,
+					"year": 2010
+				},
+				{
+					"file": "/photos/view-point-955-7703-1.webp",
+					"title": "File:Paruthumpara View Point - panoramio (1).jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Paruthumpara_View_Point_-_panoramio_(1).jpg",
+					"author": "Jaseem Hamza",
+					"licence": "CC BY 3.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by/3.0",
+					"km": 6,
+					"year": 2011
+				},
+				{
+					"file": "/photos/view-point-955-7703-2.webp",
+					"title": "File:Manu Mathew Keerampanal Parunthumpara.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Manu_Mathew_Keerampanal_Parunthumpara.jpg",
+					"author": "Manu Mathew Keerampanal",
+					"licence": "CC BY 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by/4.0",
+					"km": 6,
+					"year": 2015
+				}
+			]
+		},
+		"vijaydurg-fort-1656-7333": {
+			"name": "Vijaydurg Fort",
+			"card": "/photos/vijaydurg-fort-1656-7333-card.webp",
+			"photos": [
+				{
+					"file": "/photos/vijaydurg-fort-1656-7333.webp",
+					"title": "File:Vijaygurg fort.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Vijaygurg_fort.jpg",
+					"author": "Mr.PhotoMN",
+					"licence": "CC BY-SA 4.0",
+					"licenceUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+					"km": 0.2,
+					"year": 2020
+				}
+			]
+		},
+		"yerragattu-gutta-1806-7953": {
+			"name": "Yerragattu Gutta",
+			"card": "/photos/yerragattu-gutta-1806-7953-card.webp",
+			"photos": [
+				{
+					"file": "/photos/yerragattu-gutta-1806-7953.webp",
+					"title": "File:Nature Glow.jpg",
+					"width": 1280,
+					"height": 960,
+					"page": "https://commons.wikimedia.org/wiki/File:Nature_Glow.jpg",
+					"author": "Sagar9666",
+					"licence": "CC0",
+					"licenceUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+					"km": 2.9,
+					"year": 2022
+				}
+			]
+		}
+	},
+	"none": [
+		"a-g-kodgi-residence-1361-7494",
+		"adda-konda-1769-8169",
+		"ambukuthi-mala-1163-7624",
+		"andra-fort-1835-8320",
+		"area-1200-7585",
+		"area-1225-7760",
+		"area-1235-7760",
+		"area-1255-7765",
+		"area-1255-7785",
+		"area-1260-7740",
+		"area-1260-7750",
+		"area-1265-7750",
+		"area-1275-7720",
+		"area-1275-7790",
+		"area-1275-7800",
+		"area-1285-7710",
+		"area-1290-7700",
+		"area-1290-7715",
+		"area-1290-7795",
+		"area-1290-7800",
+		"area-1290-7855",
+		"area-1295-7725",
+		"area-1295-7800",
+		"area-1300-7675",
+		"area-1300-7710",
+		"area-1300-7725",
+		"area-1300-7730",
+		"area-1305-7700",
+		"area-1305-7720",
+		"area-1305-7725",
+		"area-1320-7790",
+		"area-1325-7790",
+		"area-1325-7795",
+		"area-1330-7745",
+		"area-1330-7780",
+		"area-1330-7785",
+		"area-1330-7790",
+		"area-1345-7675",
+		"area-1345-7685",
+		"area-1345-7735",
+		"area-1345-7740",
+		"area-1350-7680",
+		"area-1350-7685",
+		"area-1350-7750",
+		"area-1350-7820",
+		"area-1355-7680",
+		"area-1355-7685",
+		"area-1355-7690",
+		"area-1355-7805",
+		"area-1355-7820",
+		"area-1360-7795",
+		"area-1365-7710",
+		"area-1365-7725",
+		"area-1375-7795",
+		"area-1380-7780",
+		"area-1380-7785",
+		"area-1385-7795",
+		"area-1390-7735",
+		"area-1390-7740",
+		"area-1395-7740",
+		"area-1395-7830",
+		"area-1400-7740",
+		"area-1410-7900",
+		"area-1430-7785",
+		"area-1440-7720",
+		"area-1440-7725",
+		"area-1440-7730",
+		"area-1440-7805",
+		"area-1620-7935",
+		"area-1625-7930",
+		"area-1625-7935",
+		"area-1630-7940",
+		"area-1635-7925",
+		"area-1635-7930",
+		"area-1640-7930",
+		"area-1660-7870",
+		"area-1665-7875",
+		"area-1670-7875",
+		"area-1680-7725",
+		"area-1685-7850",
+		"area-1690-7850",
+		"area-1695-7745",
+		"area-1695-7870",
+		"area-1700-7865",
+		"area-1700-7880",
+		"area-1705-7860",
+		"area-1705-7870",
+		"area-1710-7865",
+		"area-1725-7795",
+		"area-1725-7800",
+		"area-1725-7810",
+		"area-1730-7805",
+		"area-1730-7925",
+		"area-1730-7930",
+		"area-1735-7805",
+		"area-1735-7920",
+		"area-1740-7770",
+		"area-1740-7810",
+		"area-1745-7795",
+		"area-1745-7800",
+		"area-1750-7895",
+		"area-1750-7920",
+		"area-1760-7875",
+		"area-1760-7880",
+		"area-1770-7815",
+		"area-1770-7820",
+		"area-1770-7830",
+		"area-1770-7835",
+		"area-1770-7875",
+		"area-1775-7800",
+		"area-1775-7805",
+		"area-1775-7820",
+		"area-1780-7790",
+		"area-1780-7800",
+		"area-1780-7820",
+		"area-1780-7825",
+		"area-1780-7830",
+		"area-1785-7805",
+		"area-1785-7840",
+		"area-1785-7845",
+		"area-1790-7815",
+		"area-1805-7795",
+		"area-1810-7810",
+		"area-1815-8035",
+		"arma-konda-1823-8272",
+		"beach-road-1219-7513",
+		"bheemana-gudda-sunset-point-1446-7469",
+		"buggavagu-bridge-1759-8032",
+		"burju-1752-7918",
+		"dategad-1738-7386",
+		"devar-konda-1747-8165",
+		"devara-konda-1781-8154",
+		"fort-vetalgad-1607-7360",
+		"hanumanpalli-1694-7768",
+		"hill-1695-7885",
+		"irudi-ghati-1893-8375",
+		"jambi-dongar-1978-7996",
+		"kailasa-gudda-1468-7483",
+		"kallakotta-1051-7912",
+		"kapa-konda-1774-8196",
+		"kattathippara-918-7696",
+		"kavuthi-malai-1230-7901",
+		"kondakodima-hill-1712-8037",
+		"kopatti-1240-7559",
+		"kothakonda-peak-1804-7931",
+		"kotkamate-fort-1632-7349",
+		"lake-flats-1237-8005",
+		"madhu-makarand-gad-1785-7361",
+		"mahadev-gad-1597-7399",
+		"mahadevapatnam-fort-1060-7940",
+		"manmot-malai-1272-7910",
+		"manora-fort-1027-7931",
+		"mettukuzhy-view-point-973-7712",
+		"molainur-malai-1251-7887",
+		"morapu-malai-1152-7641",
+		"nochukuttal-malai-1239-7864",
+		"patel-fields-camp-site-1706-7793",
+		"place-1393-7718",
+		"place-1444-7495",
+		"place-920-7814",
+		"poltery-form-1841-7819",
+		"pullanparathattu-viewpoint-1206-7576",
+		"purnagad-fort-1681-7332",
+		"ramgad-1781-7335",
+		"ravikota-gutta-1789-8190",
+		"rayanappa-gadi-1806-7786",
+		"rooms-for-rent-1724-8024",
+		"shamgarh-fort-1908-7835",
+		"sharavati-river-viewpoint-1418-7488",
+		"tangrakottai-1201-7840",
+		"uland-1573-7421",
+		"utla-konda-1738-8188",
+		"vishalgad-fort-1690-7374",
+		"wild-camping-1718-7326"
+	]
+}

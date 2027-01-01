@@ -6,7 +6,6 @@
 	import { regionFiles } from '#lib/regions/files.ts';
 	import { regionById } from '#lib/regions/regions.ts';
 	import type { Forecasts } from '#lib/weather/destinations.ts';
-	import Header from '#lib/ui/Header.svelte';
 	import { place } from '#lib/ui/place.svelte.ts';
 	import YourTrip from '#lib/ui/YourTrip.svelte';
 
@@ -39,7 +38,6 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<Header />
 <main class="page">
 	<p><a href={back}>Back to the preview</a></p>
 	<p class="note" role="note">

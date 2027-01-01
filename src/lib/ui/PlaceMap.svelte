@@ -4,6 +4,7 @@
 	import glowUrl from '#content/sky-glow.png';
 	import { openFreeMap } from '#lib/map/openfreemap.ts';
 	import { REGION } from '#lib/map/region.ts';
+	import { repaintedPicture } from '#lib/map/repaint.ts';
 	import { glowPicture, mapStyle } from '#lib/map/style.ts';
 	import type { Pin } from '#lib/places/near.ts';
 
@@ -14,22 +15,30 @@
 	let map = $state.raw<MapView | null>(null);
 	let phase = $state<'loading' | 'ready' | 'failed'>('loading');
 
+	/** The glow picture in the map's colours, made on this page and let go with it. */
+	let repainted: string | null = null;
+
 	onMount(() => {
 		let closed = false;
 		void (async () => {
 			try {
 				// Over 250 KB, so it is fetched only here, after the list is already on screen.
-				const [loaded, worker] = await Promise.all([
+				const [loaded, worker, , picture] = await Promise.all([
 					import('maplibre-gl'),
 					import('maplibre-gl/dist/maplibre-gl-worker.mjs?url'),
-					import('maplibre-gl/dist/maplibre-gl.css')
+					import('maplibre-gl/dist/maplibre-gl.css'),
+					repaintedPicture(new URL(glowUrl, location.href).href)
 				]);
-				if (closed) return;
+				if (picture.startsWith('blob:')) repainted = picture;
+				if (closed) {
+					if (repainted) URL.revokeObjectURL(repainted);
+					return;
+				}
 				library = loaded;
 				loaded.setWorkerUrl(worker.default);
 				const view = new loaded.Map({
 					container: box,
-					style: mapStyle(openFreeMap, glowPicture(new URL(glowUrl, location.href).href, REGION)),
+					style: mapStyle(openFreeMap, glowPicture(picture, REGION)),
 					bounds: frame(),
 					fitBoundsOptions: { padding: { top: 48, right: 56, bottom: 84, left: 48 }, maxZoom: 9 },
 					maxBounds: [REGION.west, REGION.south, REGION.east, REGION.north],
@@ -52,6 +61,7 @@
 		return () => {
 			closed = true;
 			map?.remove();
+			if (repainted) URL.revokeObjectURL(repainted);
 		};
 	});
 
@@ -85,7 +95,7 @@
 	});
 </script>
 
-<div class="map stays-dark" role="region" aria-label="Map of places">
+<div class="map stays-light" role="region" aria-label="Map of places">
 	<div class="box" bind:this={box}></div>
 	{#if phase !== 'ready'}
 		<p role="status">{phase === 'loading' ? 'Opening the map…' : 'The map did not open. The list has every place.'}</p>
@@ -120,18 +130,19 @@
 		right: 0;
 		bottom: var(--credit-up, 0);
 		padding: 0.15rem 0.5rem;
-		background: rgb(7 9 16 / 0.75);
+		background: rgb(255 255 255 / 0.8);
 		color: var(--quiet);
 		font-size: var(--type-footnote);
 	}
 	.credit a {
 		color: inherit;
 	}
+	/* Zoom buttons: white, lifted off the map by a shadow, as on everyday street maps. */
 	.box :global(.maplibregl-ctrl-group) {
-		border: 1px solid var(--line);
 		border-radius: var(--radius-s);
 		overflow: hidden;
 		background: var(--raised);
+		box-shadow: 0 1px 4px rgb(0 0 0 / 0.28);
 	}
 	.box :global(.maplibregl-ctrl-group button) {
 		width: 2.75rem;
@@ -139,9 +150,6 @@
 	}
 	.box :global(.maplibregl-ctrl-group button + button) {
 		border-top-color: var(--line);
-	}
-	.box :global(.maplibregl-ctrl-icon) {
-		filter: invert(1);
 	}
 	.box :global(.pin) {
 		display: grid;
@@ -155,8 +163,10 @@
 	.box :global(.pin span) {
 		min-width: 1.75rem;
 		padding: 0.1rem 0.5rem;
-		border: 2px solid var(--ground);
+		border: 2px solid #ffffff;
+		border-radius: 8px;
 		background: var(--accent);
+		box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
 		color: var(--on-accent);
 		font: 500 var(--type-subhead) / 1.5 var(--numbers);
 		text-align: center;

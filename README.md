@@ -2,7 +2,7 @@
 
 Is tonight worth it, and where should I go? Cosmos helps ordinary people in India enjoy the night sky.
 
-This is a private project in early development. It is a website and an iPhone app built from the same code. It has five screens, for any Indian town, along a floating bar, and each opens with its question and a one- or two-word answer. **Home** shows the real sky as it looks in the city, away from it and above the clouds, with a cloud forecast, a verdict with reasons, how many stars you could see from your starting neighbourhood and in the darkest areas you can reach tonight, what to look for, and the next events. **Discover** finds the best nights and checked places within reach of a starting neighbourhood, in three groups, with a trip plan and a live-traffic link for each. Bengaluru (72 starting neighbourhoods) and Hyderabad (62) have no checked place yet, so Discover says so, and always plans the night for the darkest areas within reach, labelled as areas nobody has checked, and for a spot the person chooses, which stays on their device. Twelve Bengaluru leads wait for [phone calls](docs/reviews/bengaluru.md), and Hyderabad's nine drafts wait for a [second review](docs/reviews/hyderabad.md). **Planner** takes any spot in Telangana, Andhra Pradesh, Karnataka, Tamil Nadu, Maharashtra and Kerala, found by name however it is spelled or by coordinates, and any night: when the sky is at its best and why, a timeline from sunset to sunrise, the land around it, and what to look for, with nearby dark spots Cosmos found. It says first and loudest that nobody has checked the spot. **Events** rates meteor showers and eclipses for the next 12 months. **Explore** answers five questions beginners ask, and the Moon, five planets and the Orion Nebula can be seen up close. The design system (colours, Apple's text styles, spacing, corners, the bar of screens) is described in [DESIGN.md](docs/DESIGN.md).
+This is a private project in early development. It is a website and an iPhone app built from the same code, organised as four tabs. **Home** opens on tonight's real sky over the person's town, with a search for any place and a choice of Tonight, Tomorrow or This weekend; then the answer for that night in plain words, what to look for, how many stars you could see from your starting neighbourhood and the darkest areas you can reach, five ways in by what people want to see (dark skies, meteor showers, the Moon, planets, the Milky Way), dark places nearby and the coming events, each with its own page saying what is happening, when, where to go and how hard it is to see. **Explore** shows every dark place Cosmos found in Telangana, Andhra Pradesh, Karnataka, Tamil Nadu, Maharashtra and Kerala as photographs and on a map with the 2025 glow of town light, with filters in everyday words; each place has a page with its photographs (from Wikimedia Commons, credited), how dark it is in words, the chosen night hour by hour, the next two weeks, how to get there, and a section for the curious with the Bortle class and the numbers. Nobody has checked any place yet, and every card and page says so first. **Plans** turns a place and a night into a plan, kept on the device. **Saved** keeps places and events. The drive-time planner for Bengaluru (72 starting neighbourhoods) and Hyderabad (62) stays at `/discover`, linked from Explore. Twelve Bengaluru leads wait for [phone calls](docs/reviews/bengaluru.md), and Hyderabad's nine drafts wait for a [second review](docs/reviews/hyderabad.md). The design system (colours, the three typefaces, spacing, corners, the four tabs, photographs) is described in [DESIGN.md](docs/DESIGN.md).
 
 ## Run it
 
@@ -13,6 +13,8 @@ npm install
 npm run dev       # the site on http://localhost:5173, plus the weather service. Shows draft places,
                   # and /dev/plan previews Discover with invented places
 npm run place-status   # what each destination still needs before it may be published
+npm run place-photos   # photographs of places from Wikimedia Commons, slowly; look over the picks afterwards
+npm run sky-photos     # the seven hand-chosen photographs of kinds of sight
 npm test          # all tests, offline
 npm run check     # type checks
 npm run build     # static site in build/, refused if a draft place is in it
@@ -59,7 +61,10 @@ Both the site and the app's drawings run entirely on your device. Two things go 
 | `src/lib/coming-up` | The next 12 months, how often skies are clear, and what that screen says |
 | `src/lib/learn` | The five questions and the frame around each answer |
 | `src/lib/tonight` | What to look for, and everything the screen says |
-| `src/lib/ui` | The sky panel, time slider, town picker, the bar of screens, and the Discover screen's parts |
+| `src/lib/ui` | The sky panel, time slider, town picker, place and event cards, the search, the Explore map, and the Discover screen's parts |
+| `src/lib/places` | Every place Explore shows, their photographs, filters, and reading a place from an address |
+| `src/lib/keep` | Saved places and events, plans and places looked at lately, all kept on the device |
+| `src/lib/plans`, `src/lib/events` | A plan's timed steps from the night report; how hard an event is to see and where to go for it |
 | `src/lib/destinations` | Rules that decide whether a destination may be shown, what one still needs before publishing, and the check that keeps unpublished ones and leads out of the build |
 | `src/lib/regions` | Stargazing regions: the rules each must pass, which region a town or position uses, and reading their travel files |
 | `src/lib/planner` | The trip planner: darkness, weather, travel, horizon and events for each place and night, ranked with ranges, with an itinerary in plain words. Pure functions, shown by the Discover screen, and the comparison of its darkness model with what people saw. See [PLANNING_ENGINE.md](docs/PLANNING_ENGINE.md) |

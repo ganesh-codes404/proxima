@@ -1,16 +1,67 @@
-/* Cosmos's design system. Deep space and a planetarium's dome, with the calm of an aerospace control room: an
-   almost-black navy ground, two raised surfaces, fine lines, and two carefully kept accents. Indigo marks what can be
-   pressed and what is chosen; cyan marks what is good or happening now; lilac is a rare highlight. A muted amber
-   is the one warm colour, kept for cautions and anything Cosmos cannot vouch for.
+/* Cosmos's design system: a travel guide to the night sky. Deep navy, not black; one pale moonlight blue for what
+   can be pressed and chosen; one sodium amber kept for what Cosmos cannot vouch for. Places are shown by real
+   photographs and by the real sky above them, so the interface itself stays quiet.
 
-   Type is the device's own: SF Pro and SF Mono on Apple devices, the nearest system faces elsewhere. No font file
-   is downloaded. 1rem is the body size (17 px, as on iOS), and on iPhone it follows the reader's own text size.
-   Every size below is one of Apple's text styles. */
+   Three typefaces, each with one job. Instrument Serif names places and moments and carries the headings. Inter
+   carries everything a person reads and presses. IBM Plex Mono is the expert layer: numbers for the curious, only
+   inside sections that open on request. All three are bundled (SIL Open Font Licence), so no font is fetched from
+   anywhere else. 1rem is the body size (17 px, as on iOS), and on iPhone it follows the reader's own text size. */
+
+@font-face {
+	font-family: 'Instrument Serif';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/instrument-serif-latin.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'Instrument Serif';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/instrument-serif-latin-ext.woff2') format('woff2');
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: 'Inter';
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url('/fonts/inter-latin.woff2') format('woff2');
+	unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+	font-family: 'Inter';
+	font-style: normal;
+	font-weight: 100 900;
+	font-display: swap;
+	src: url('/fonts/inter-latin-ext.woff2') format('woff2');
+	unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+	font-family: 'IBM Plex Mono';
+	font-style: normal;
+	font-weight: 400;
+	font-display: swap;
+	src: url('/fonts/plex-mono-400.woff2') format('woff2');
+}
+@font-face {
+	font-family: 'IBM Plex Mono';
+	font-style: normal;
+	font-weight: 500;
+	font-display: swap;
+	src: url('/fonts/plex-mono-500.woff2') format('woff2');
+}
+
 :root {
 	/* Type */
-	--display: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-	--body: var(--display);
-	--numbers: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+	--serif: 'Instrument Serif', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+	--sans: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+	--mono: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+	--display: var(--sans); /* older parts of the sky panel and the timeline */
+	--body: var(--sans);
+	--numbers: var(--mono);
 	--type-caption-2: calc(11rem / 17);
 	--type-caption-1: calc(12rem / 17);
 	--type-footnote: calc(13rem / 17);
@@ -22,7 +73,12 @@
 	--type-title-2: calc(22rem / 17);
 	--type-title-1: calc(28rem / 17);
 	--type-large-title: 2rem;
-	--type-display: clamp(2rem, 1.4rem + 2.6vw, 3rem); /* a section's own headline */
+	/* The serif runs larger than the sans: it is narrow and light, and it is only ever a heading. */
+	--type-serif-card: calc(26rem / 17); /* a place or event on a card */
+	--type-serif-section: clamp(calc(30rem / 17), 1.3rem + 1.6vw, calc(40rem / 17)); /* a section's heading */
+	--type-serif-title: clamp(calc(40rem / 17), 1.4rem + 4vw, calc(64rem / 17)); /* a page's own name */
+	--type-serif-hero: clamp(calc(48rem / 17), 1.2rem + 6.4vw, calc(92rem / 17)); /* Home's headline */
+	--type-display: var(--type-serif-section);
 
 	/* Space, on a quarter-rem step */
 	--space-1: 0.25rem;
@@ -33,71 +89,93 @@
 	--space-6: 2rem;
 	--space-7: 3rem;
 	--space-8: 4rem;
+	--gutter: 1.25rem; /* the page's side margin */
+	--page: 76rem; /* the widest a page's content runs */
+	--measure: 40rem; /* the widest a column of reading runs */
 
-	/* Corners: small for controls, medium for cards and buttons, large for pictures, sheets and the bar of screens */
-	--radius-s: 8px;
-	--radius-m: 14px;
-	--radius-l: 28px;
+	/* Corners, by what a thing is: small for controls and labels, medium for cards and buttons, large for
+	   photographs, sheets and the tab bar. Chips and the search field are fully round. */
+	--radius-s: 10px;
+	--radius-m: 16px;
+	--radius-l: 24px;
+	--round: 999px;
 
 	/* Motion */
 	--ease: cubic-bezier(0.2, 0.7, 0.1, 1);
 	--spring: cubic-bezier(0.32, 1.25, 0.6, 1);
-	--bar: 0rem; /* the room the bar of screens takes along the bottom of phones */
+	--bar: 0rem; /* the room the tab bar takes along the bottom of phones */
 }
-/* Colour. Dark is the night itself and the default. Light is for reading by day: the same indigo, cyan, lilac and
-   amber, deepened until each reads on white. Pictures of the night sky (the sky, maps, the Moon and planets, the
-   drawings of space) are marked .stays-dark and keep the dark colours whatever the page is. */
+@media (min-width: 48rem) {
+	:root {
+		--gutter: 2rem;
+	}
+}
+
+/* Colour. Dark is the night itself and the default. Light is for planning by day: the same blue and amber,
+   deepened until each reads on white. Pictures of the night (the sky, photographs, the Moon and planets) are
+   marked .stays-dark and keep the dark colours whatever the page is. Maps are light street maps in either look,
+   marked .stays-light, so the controls and labels drawn over them take the light colours. */
 :root,
 .stays-dark {
-	--ground: #070910;
-	--raised: #101522; /* a surface */
-	--elevated: #171e2d; /* a surface above a surface */
-	--line: #232a3c;
-	--line-soft: #171c29;
-	--text: #f4f5ff;
-	--quiet: #8991a8;
-	--faint: var(--quiet); /* a third, dimmer text colour would be too faint to read on the raised surfaces */
-	--accent: #8b9dff; /* what can be pressed, and what is chosen */
+	--ground: #080d18; /* night: the page */
+	--raised: #111b2c; /* deep: cards and sheets */
+	--elevated: #18263b; /* dusk: a surface above a surface */
+	--line: #26354d;
+	--line-soft: #1a2639;
+	--text: #e9edf5; /* starlight */
+	--quiet: #95a3bc; /* haze: secondary text, 6:1 or more on every surface */
+	--faint: var(--quiet);
+	--accent: #a9c7ff; /* moonlight: what can be pressed, and what is chosen */
 	--accent-ink: var(--accent);
-	--accent-soft: rgb(139 157 255 / 0.14);
-	--on-accent: var(--ground);
-	--cyan: #55d6d2; /* good, checked, or happening now */
-	--highlight: #e7c7ff; /* rare */
-	--sodium: #e5b36b; /* cautions, and city light */
+	--accent-soft: rgb(169 199 255 / 0.12);
+	--on-accent: #080d18;
+	--cyan: #8fd8c6; /* good, or happening now */
+	--good: var(--cyan);
+	--highlight: #d6e4ff;
+	--sodium: #e8b36a; /* what Cosmos cannot vouch for, and cautions */
 	--warn: var(--sodium);
-	--glass: rgb(16 21 34 / 0.66);
-	--glass-line: rgb(244 245 255 / 0.09);
-
-	--maybe: #c9cde0; /* a maybe answer: softer than the text, plainer than a yes */
-	--answer-glow: rgb(7 9 16 / 0.55);
-	--shadow-float: 0 12px 32px rgb(0 0 0 / 0.5);
+	--glass: rgb(17 27 44 / 0.78);
+	--glass-line: rgb(233 237 245 / 0.08);
+	--scrim: rgb(8 13 24 / 0.62);
+	--maybe: #c8d2e4;
+	--answer-glow: rgb(8 13 24 / 0.55);
+	--shadow-float: 0 18px 40px rgb(2 5 12 / 0.55);
+	--shadow-card: 0 1px 0 rgb(233 237 245 / 0.04) inset;
 }
-:root[data-theme='light'] {
-	--ground: #f3f5fa;
+:root[data-theme='light'],
+.stays-light {
+	--ground: #f2f4f8;
 	--raised: #ffffff;
-	--elevated: #e9ecf5;
-	--line: #d2d7e5;
-	--line-soft: #e2e6ef;
-	--text: #0c0f1e;
-	--quiet: #4f566e;
-	--accent: #3c4ed4;
+	--elevated: #e7ecf4;
+	--line: #d3dae6;
+	--line-soft: #e3e8f0;
+	--text: #0b1324;
+	--quiet: #4b586f;
+	--accent: #2a56b0;
 	--accent-ink: var(--accent);
-	--accent-soft: rgb(60 78 212 / 0.1);
+	--accent-soft: rgb(42 86 176 / 0.09);
 	--on-accent: #ffffff;
-	--cyan: #08746f;
-	--highlight: #7a3cb0;
-	--sodium: #8f5300;
-	--glass: rgb(255 255 255 / 0.74);
-	--glass-line: rgb(12 15 30 / 0.09);
-	--maybe: #3b4260;
-	--answer-glow: rgb(60 78 212 / 0.12);
-	--shadow-float: 0 12px 32px rgb(20 26 60 / 0.16);
+	--cyan: #0c6d5c;
+	--highlight: #3a3f9e;
+	--sodium: #8a5200;
+	--glass: rgb(255 255 255 / 0.84);
+	--glass-line: rgb(11 19 36 / 0.08);
+	--scrim: rgb(8 13 24 / 0.55);
+	--maybe: #39455c;
+	--answer-glow: rgb(42 86 176 / 0.1);
+	--shadow-float: 0 16px 36px rgb(17 27 60 / 0.14);
+	--shadow-card: 0 1px 2px rgb(17 27 60 / 0.06);
 	color-scheme: light;
 }
 .stays-dark {
 	color: var(--text);
 	color-scheme: dark;
 }
+.stays-light {
+	color: var(--text);
+	color-scheme: light;
+}
+
 * {
 	box-sizing: border-box;
 	-webkit-tap-highlight-color: transparent;
@@ -108,8 +186,7 @@ html {
 	font-size: 106.25%; /* 17 px where the browser's own size is 16 px */
 	-webkit-text-size-adjust: 100%;
 }
-/* On iPhone and iPad, the body size is the reader's own choice of text size (Dynamic Type), and everything set in
-   rem follows it. */
+/* On iPhone and iPad, the body size is the reader's own choice of text size (Dynamic Type). */
 @supports (-webkit-touch-callout: none) {
 	html {
 		font: -apple-system-body;
@@ -118,53 +195,64 @@ html {
 html.sky-fills-screen {
 	overflow: hidden;
 }
-html.sky-fills-screen nav {
+html.sky-fills-screen nav.tabs {
 	visibility: hidden;
 }
 body {
 	margin: 0;
 	color: var(--text);
-	font: 400 var(--type-body) / 1.5 var(--body);
+	font: 400 var(--type-body) / 1.5 var(--sans);
+	font-feature-settings: 'cv11', 'ss01'; /* Inter's single-storey a and open digits read more gently */
 	-webkit-font-smoothing: antialiased;
+	text-rendering: optimizeLegibility;
 }
 h1,
 h2,
 h3,
-p {
+p,
+figure,
+ul,
+ol,
+dl,
+dd {
 	margin: 0;
 }
 h1,
 h2,
-.display {
-	font-family: var(--display);
-	font-weight: 700;
-	line-height: 1.1;
-	letter-spacing: -0.02em;
+.serif {
+	font-family: var(--serif);
+	font-weight: 400;
+	line-height: 1.02;
+	letter-spacing: -0.012em;
 	text-wrap: balance;
 }
 h1 {
-	font-size: var(--type-large-title);
+	font-size: var(--type-serif-title);
 }
 h2 {
-	font-size: var(--type-title-2);
-	letter-spacing: -0.01em;
+	font-size: var(--type-serif-section);
 }
 h3 {
-	font: 600 var(--type-headline) / 1.3 var(--body);
+	font: 600 var(--type-headline) / 1.3 var(--sans);
+	letter-spacing: -0.006em;
 }
-.outline {
-	color: var(--quiet);
+p {
+	text-wrap: pretty;
 }
 button,
 input,
-select {
+select,
+textarea {
 	font: inherit;
 	color: inherit;
 }
 button {
 	cursor: pointer;
 }
-/* Links inside sentences keep their underline: indigo alone is too close to white to tell them apart. */
+img {
+	display: block;
+	max-width: 100%;
+}
 a {
 	color: var(--accent-ink);
 	text-decoration-color: color-mix(in srgb, var(--accent-ink) 45%, transparent);
@@ -182,7 +270,9 @@ a:hover {
 	outline: 2px solid var(--accent);
 	outline-offset: 2px;
 }
-/* A folded section opens with a chevron that turns to point at what it opened. */
+
+/* A folded section: one row with its name, opened with a tap, its chevron on the right. Rows stack into a list
+   divided by fine lines. */
 summary {
 	list-style: none;
 	cursor: pointer;
@@ -205,8 +295,6 @@ summary::before {
 details[open] > summary::before {
 	rotate: 45deg;
 }
-/* A part most people can skip: one row with its name, opened with a tap, its chevron on the right. Rows stack
-   into a list divided by fine lines. */
 details.fold {
 	border-top: 1px solid var(--line);
 }
@@ -218,9 +306,9 @@ details.fold > summary {
 	align-items: center;
 	gap: var(--space-3);
 	min-height: 3.5rem;
-	padding: var(--space-2) 0;
+	padding: var(--space-3) 0;
 	color: var(--text);
-	font: 600 var(--type-headline) / 1.3 var(--body);
+	font: 600 var(--type-headline) / 1.3 var(--sans);
 }
 details.fold > summary::before {
 	order: 2;
@@ -236,12 +324,56 @@ details.fold > summary small {
 	display: block;
 	margin-top: 0.15rem;
 	color: var(--quiet);
-	font: 400 var(--type-subhead) / 1.3 var(--body);
+	font: 400 var(--type-subhead) / 1.35 var(--sans);
 }
 details.fold > .inside {
 	display: grid;
 	gap: var(--space-3);
 	padding: 0 0 var(--space-5);
+}
+
+/* The one thing to do. Pressing it gives way a little, as a real button would. */
+.btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: var(--space-2);
+	min-height: 3rem;
+	padding: 0 1.4rem;
+	border: 0;
+	border-radius: var(--radius-m);
+	background: var(--accent);
+	color: var(--on-accent);
+	font: 600 var(--type-body) / 1 var(--sans);
+	letter-spacing: -0.005em;
+	text-decoration: none;
+	white-space: nowrap;
+	transition:
+		scale 0.2s var(--ease),
+		filter 0.2s var(--ease),
+		background-color 0.2s var(--ease);
+}
+.btn:hover {
+	filter: brightness(1.06);
+}
+.btn:active {
+	scale: 0.97;
+	filter: brightness(0.94);
+}
+.btn.quiet-btn,
+.btn.ghost {
+	background: var(--raised);
+	color: var(--text);
+	box-shadow: inset 0 0 0 1px var(--line);
+}
+.btn svg {
+	width: 1.15em;
+	height: 1.15em;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.7;
+	stroke-linecap: round;
+	stroke-linejoin: round;
 }
 .text-button {
 	min-height: 2.75rem;
@@ -251,57 +383,71 @@ details.fold > .inside {
 	color: var(--accent-ink);
 	font-weight: 500;
 }
-/* The one thing to do on a screen. Pressing it gives way a little, as a real button would. */
-.btn {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	gap: var(--space-2);
-	min-height: 2.75rem;
-	padding: 0 1.25rem;
-	border: 0;
-	border-radius: var(--radius-m);
-	background: var(--accent);
-	color: var(--on-accent);
-	font: 600 var(--type-body) / 1 var(--body);
-	text-decoration: none;
-	transition:
-		scale 0.2s var(--ease),
-		filter 0.2s var(--ease),
-		background-color 0.2s var(--ease);
-}
-.btn:hover {
-	filter: brightness(1.08);
-}
-.btn:active {
-	scale: 0.97;
-	filter: brightness(0.92);
-}
-.btn.ghost {
-	background: var(--glass);
-	color: var(--text);
-	box-shadow: inset 0 0 0 1px var(--glass-line);
-	-webkit-backdrop-filter: blur(16px);
-	backdrop-filter: blur(16px);
-}
 .tool {
 	min-height: 2.75rem;
 	padding: 0 0.7rem;
 	border: 0;
 	background: none;
 	color: var(--text);
-	font: 500 var(--type-subhead) / 1 var(--body);
+	font: 500 var(--type-subhead) / 1 var(--sans);
 	white-space: nowrap;
 }
+/* A choice among a few: Tonight, Tomorrow, This weekend; or a filter. Round, and filled once chosen. */
+.chip {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	gap: var(--space-2);
+	min-height: 2.5rem;
+	padding: 0 1rem;
+	border: 1px solid var(--line);
+	border-radius: var(--round);
+	background: transparent;
+	color: var(--text);
+	font: 500 var(--type-subhead) / 1 var(--sans);
+	white-space: nowrap;
+	text-decoration: none;
+	transition:
+		background-color 0.2s var(--ease),
+		border-color 0.2s var(--ease),
+		color 0.2s var(--ease);
+}
+.chip:hover {
+	border-color: color-mix(in srgb, var(--accent) 55%, var(--line));
+}
+.chip[aria-pressed='true'],
+.chip[aria-current='true'],
+.chip:has(input:checked) {
+	border-color: var(--text);
+	background: var(--text);
+	color: var(--ground);
+}
+.chip input {
+	position: absolute;
+	opacity: 0;
+	pointer-events: none;
+}
+.chip:has(input:focus-visible) {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
 .quiet {
 	color: var(--quiet);
 }
-/* Measurements, times and positions are set in the monospaced face, so their digits line up. */
+.small {
+	font-size: var(--type-footnote);
+}
+/* Numbers for the curious: the expert layer, set in the monospaced face so digits line up. A beginner meets it
+   only after opening a section that offers it. */
 .number,
-dd,
-.when {
-	font-family: var(--numbers);
-	font-size: 0.94em;
+.tech {
+	font-family: var(--mono);
+	font-size: 0.92em;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -0.01em;
+}
+.tabular {
 	font-variant-numeric: tabular-nums;
 }
 .unseen {
@@ -310,78 +456,108 @@ dd,
 	height: 1px;
 	overflow: hidden;
 	clip-path: inset(50%);
+	white-space: nowrap;
 }
 .page {
-	max-width: 46rem;
+	width: 100%;
+	max-width: calc(var(--page) + 2 * var(--gutter));
 	margin: 0 auto;
-	padding: var(--space-6) 1.25rem var(--space-8);
+	padding: calc(5.5rem + env(safe-area-inset-top)) var(--gutter) var(--space-8); /* clear of the header */
 }
-/* Room for the floating bar of screens along the bottom of phones. */
+.page.narrow {
+	max-width: calc(48rem + 2 * var(--gutter));
+}
+/* Room for the floating tab bar along the bottom of phones. */
 @media (max-width: 47.99rem) {
 	:root {
-		--bar: calc(3.625rem + max(0.5rem, env(safe-area-inset-bottom) - 0.75rem) + 0.75rem);
+		--bar: calc(4rem + max(0.5rem, env(safe-area-inset-bottom) - 0.5rem) + 0.5rem);
 	}
 	body {
 		padding-bottom: var(--bar);
 	}
 }
 
-/* The question each screen answers, in plain words, above its answer. */
-.ask {
+/* A section's heading, with an optional way to see all of it on the right. */
+.section-head {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--space-4);
+	margin-bottom: var(--space-4);
+}
+.section-head p {
+	margin-top: var(--space-2);
 	color: var(--quiet);
-	font: 500 var(--type-body) / 1.3 var(--body);
 }
-/* The answer: as wide as the column allows (see fit.ts), rising once from the line it sits on, like a moonrise.
-   The better the answer, the brighter it is. */
-.big {
-	display: block;
-	font-family: var(--display);
-	font-size: clamp(4rem, 22vw, 11rem);
-	font-weight: 700;
-	line-height: 0.92;
-	letter-spacing: -0.045em;
-	white-space: nowrap;
+.section-head > a {
+	flex: none;
+	font-weight: 500;
+	text-decoration: none;
 }
-.big > span {
-	display: inline-block;
-	padding: 0.04em 0.04em 0.06em 0;
-	animation: moonrise 1.2s var(--ease) 0.1s both;
+/* A row that runs past the edge of a phone and scrolls sideways, each item snapping into place. */
+.rail {
+	display: grid;
+	grid-auto-flow: column;
+	grid-auto-columns: min(78%, 20rem);
+	gap: var(--space-4);
+	margin: 0 calc(-1 * var(--gutter));
+	padding: 0 var(--gutter) var(--space-2);
+	overflow-x: auto;
+	overscroll-behavior-x: contain;
+	scroll-padding-inline: var(--gutter);
+	scroll-snap-type: x mandatory;
+	scrollbar-width: none;
+	list-style: none;
 }
-.big.yes > span {
-	background: linear-gradient(180deg, var(--text) 30%, var(--highlight));
-	-webkit-background-clip: text;
-	background-clip: text;
-	color: transparent;
-	text-shadow: none; /* a shadow would show through the clear letters; over pictures, a soft drop shadow instead */
-	filter: drop-shadow(0 2px 14px var(--answer-glow));
+.rail::-webkit-scrollbar {
+	display: none;
 }
-.big.maybe {
+.rail > * {
+	scroll-snap-align: start;
+	min-width: 0;
+}
+
+/* The answer to a night, in a word. Its tone sets its colour: good is mint, a maybe is softer, a no is quiet. */
+.tone-yes {
+	color: var(--good);
+}
+.tone-maybe {
 	color: var(--maybe);
 }
-.big.no {
+.tone-no {
 	color: var(--quiet);
 }
-/* The word moves up while its lower edge stays clipped at the line it ends on, so it seems to rise from behind
-   a horizon. */
-@keyframes moonrise {
-	from {
-		translate: 0 105%;
-		clip-path: inset(-0.5em -0.5em 105% -0.5em);
-	}
-	to {
-		translate: 0 0;
-		clip-path: inset(-0.5em);
-	}
+
+/* A label that says how far Cosmos can vouch for something. Always visible, never folded away. Amber until
+   someone has checked; mint once they have. */
+.trust {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--space-2);
+	width: fit-content;
+	padding: 0.28rem 0.7rem 0.28rem 0.6rem;
+	border: 1px solid color-mix(in srgb, var(--sodium) 55%, transparent);
+	border-radius: var(--round);
+	color: var(--sodium);
+	font: 500 var(--type-footnote) / 1.25 var(--sans);
 }
-@media (prefers-reduced-motion: reduce) {
-	.big > span {
-		animation: none;
-	}
-	summary::before {
-		transition: none;
-	}
+.trust::before {
+	content: '';
+	flex: none;
+	width: 0.42rem;
+	height: 0.42rem;
+	border-radius: 50%;
+	background: var(--sodium);
 }
-/* Three readings side by side, read in a glance. One instrument panel, divided by fine lines. */
+.trust.checked {
+	border-color: color-mix(in srgb, var(--good) 55%, transparent);
+	color: var(--text);
+}
+.trust.checked::before {
+	background: var(--good);
+}
+
+/* Three readings side by side, read in a glance. */
 .glance {
 	display: grid;
 	grid-template-columns: repeat(3, 1fr);
@@ -402,42 +578,72 @@ dd,
 }
 .glance dd {
 	margin: var(--space-1) 0 0;
-	font: 600 var(--type-title-3) / 1.1 var(--display);
+	font: 600 var(--type-title-3) / 1.15 var(--sans);
 	letter-spacing: -0.01em;
-	text-align: left;
 }
 .glance dd small {
 	display: block;
 	margin-top: var(--space-1);
 	color: var(--quiet);
-	font: 400 var(--type-footnote) / 1.3 var(--numbers);
-	letter-spacing: 0;
+	font: 400 var(--type-footnote) / 1.3 var(--sans);
 }
-/* A label that says how far Cosmos can vouch for something. Always visible, never folded away. Amber and dashed
-   until someone has checked; cyan and solid once they have. */
-.trust {
-	display: inline-flex;
-	align-items: center;
-	gap: var(--space-2);
-	padding: 0.3rem 0.65rem 0.3rem 0.55rem;
-	border: 1px dashed var(--sodium);
-	border-radius: var(--radius-s);
-	color: var(--sodium);
-	font: 600 var(--type-footnote) / 1.25 var(--body);
+
+/* While something loads: a soft block in the place it will fill, so the page does not jump. */
+.loading-block {
+	border-radius: var(--radius-m);
+	background: linear-gradient(100deg, var(--raised) 30%, var(--elevated) 50%, var(--raised) 70%) 0 0 / 300% 100%;
+	animation: shimmer 1.6s linear infinite;
 }
-.trust::before {
-	content: '';
-	flex: none;
-	width: 0.45rem;
-	height: 0.45rem;
-	border-radius: 50%;
-	background: var(--sodium);
+@keyframes shimmer {
+	to {
+		background-position: -150% 0;
+	}
 }
-.trust.checked {
-	border-style: solid;
-	border-color: rgb(85 214 210 / 0.6);
-	color: var(--text);
+
+/* The older big answer, still used by the draft place page. */
+.ask {
+	color: var(--quiet);
+	font: 500 var(--type-body) / 1.3 var(--sans);
 }
-.trust.checked::before {
-	background: var(--cyan);
+.big {
+	display: block;
+	font-family: var(--serif);
+	font-size: clamp(4rem, 20vw, 9rem);
+	font-weight: 400;
+	line-height: 0.95;
+	letter-spacing: -0.02em;
+	white-space: nowrap;
+}
+.big > span {
+	display: inline-block;
+	padding: 0.04em 0.04em 0.06em 0;
+	animation: moonrise 1.2s var(--ease) 0.1s both;
+}
+.big.maybe {
+	color: var(--maybe);
+}
+.big.no {
+	color: var(--quiet);
+}
+/* The word moves up while its lower edge stays clipped at the line it ends on, so it rises from behind a horizon. */
+@keyframes moonrise {
+	from {
+		translate: 0 105%;
+		clip-path: inset(-0.5em -0.5em 105% -0.5em);
+	}
+	to {
+		translate: 0 0;
+		clip-path: inset(-0.5em);
+	}
+}
+@media (prefers-reduced-motion: reduce) {
+	.big > span,
+	.loading-block {
+		animation: none;
+	}
+	summary::before,
+	.chip,
+	.btn {
+		transition: none;
+	}
 }

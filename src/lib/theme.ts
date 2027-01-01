@@ -43,12 +43,12 @@ export function chooseAppearance(appearance: Appearance): Theme {
 let statusText: 'light' | 'dark' | null = null;
 /**
  * In the phone app, the clock and battery at the top must read against what lies under them: light text over a
- * dark page or a picture of the night sky, dark text over a light page. Called as the page scrolls.
+ * dark page or a picture of the night sky, dark text over a light page or a map. Called as the page scrolls.
  */
 export function syncStatusBar() {
 	if (!isApp) return;
 	const under = document.elementFromPoint(innerWidth / 2, 4);
-	const darkBehind = document.documentElement.dataset.theme !== 'light' || !!under?.closest('.stays-dark');
+	const darkBehind = under?.closest('.stays-light') ? false : document.documentElement.dataset.theme !== 'light' || !!under?.closest('.stays-dark');
 	const wanted = darkBehind ? 'light' : 'dark';
 	if (wanted === statusText) return;
 	statusText = wanted;

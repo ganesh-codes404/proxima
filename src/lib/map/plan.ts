@@ -8,8 +8,11 @@ import type { Position, Zones } from '../regions/travel.ts';
 
 export const PLAN_SOURCES = ['zones', 'zone-labels', 'areas', 'route'] as const;
 
-const LINE = '#eeebe4';
-const CASING = '#070910';
+/** Dark lines with a white edge, to read over the light street map and the glow alike. */
+const LINE = '#202124';
+const CASING = '#ffffff';
+/** The chosen route: a blue line with a white edge, as street maps draw directions. */
+const ROUTE = '#2a56b0';
 
 type Data = Exclude<Parameters<GeoJSONSource['setData']>[0], string>;
 
@@ -95,14 +98,14 @@ export function planLayers(): LayerSpecification[] {
 			type: 'line',
 			source: 'route',
 			layout: { 'line-join': 'round', 'line-cap': 'round' },
-			paint: { 'line-color': CASING, 'line-width': 7 }
+			paint: { 'line-color': CASING, 'line-width': 8 }
 		},
 		{
 			id: 'route',
 			type: 'line',
 			source: 'route',
 			layout: { 'line-join': 'round', 'line-cap': 'round' },
-			paint: { 'line-color': LINE, 'line-width': 3.5 }
+			paint: { 'line-color': ROUTE, 'line-width': 5 }
 		}
 	];
 }

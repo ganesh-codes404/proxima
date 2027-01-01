@@ -2,13 +2,14 @@ import { readFileSync } from 'node:fs';
 import { render } from 'svelte/server';
 import { describe, expect, test } from 'vitest';
 import { overlaySource, type RegionDarkness } from '#lib/map/darkness.ts';
-import { GLOW_YEAR, glowBand, glowShade } from '#lib/map/glow.ts';
+import { GLOW_ON_MAP, GLOW_YEAR, glowBand, glowLegend, glowPaint, glowShade } from '#lib/map/glow.ts';
 import { openFreeMap } from '#lib/map/openfreemap.ts';
 import { regions } from '#content/regions.ts';
 import { destinations } from '#content/destinations/index.ts';
 import bengaluruDarkness from '#content/regions/bengaluru/darkness.json' with { type: 'json' };
 import { boxContains, boxInside, INDIA_ONLY, inRegion, REGION } from '#lib/map/region.ts';
-import { glowPicture, mapStyle } from '#lib/map/style.ts';
+import { repaintGlow } from '#lib/map/repaint.ts';
+import { glowPicture, MAP, mapStyle } from '#lib/map/style.ts';
 import GlowCaption from '#lib/ui/GlowCaption.svelte';
 
 const darkness = bengaluruDarkness as RegionDarkness;
@@ -21,10 +22,17 @@ describe("India's border is never drawn wrongly", () => {
 		["a region's tiled overlay", tiled]
 	])('no layer of %s draws a border or names a country or state', (_, { layers: all }) => {
 		const layers = all.map((layer) => ('source-layer' in layer ? layer['source-layer'] : layer.type));
-		expect([...new Set(layers)].toSorted()).toEqual(['background', 'place', 'raster', 'transportation', 'water']);
-		const named = all.filter((layer) => layer.type === 'symbol').map((layer) => JSON.stringify(layer.filter));
+		// Land cover, parks and towns are filled shapes only; boundary, which holds borders, is never one of them.
+		expect([...new Set(layers)].toSorted()).toEqual(['background', 'landcover', 'landuse', 'park', 'place', 'raster', 'transportation', 'water', 'water_name', 'waterway']);
+		const symbols = all.filter((layer) => layer.type === 'symbol');
+		const named = symbols.filter((layer) => layer['source-layer'] === 'place').map((layer) => JSON.stringify(layer.filter));
 		expect(named).toHaveLength(3);
 		for (const filter of named) expect(filter).toMatch(/\["literal",\["(city|town|village)"\]\]/);
+		// The only other names are of the seas.
+		const others = symbols.filter((layer) => layer['source-layer'] !== 'place');
+		expect(others.map((layer) => [layer['source-layer'], JSON.stringify(layer.filter)])).toEqual([['water_name', '["in",["get","class"],["literal",["ocean","sea","bay"]]]']]);
+		for (const layer of all.filter((layer) => 'source-layer' in layer && ['landcover', 'landuse', 'park'].includes(layer['source-layer'] as string)))
+			expect(layer.type, layer.id).toBe('fill');
 	});
 
 	// Points just inside the nearest neighbours: Sri Lanka, Pakistan, Nepal and Bangladesh.
@@ -109,5 +117,62 @@ describe('darkness overlay', () => {
 			expect(place.change).not.toBeNull();
 			expect(place.change).toMatchObject({ fromYear, toYear });
 		}
+	});
+});
+
+describe('the glow on the light street map', () => {
+	const chunks = (png: Uint8Array) => {
+		const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
+		const found: Record<string, Uint8Array> = {};
+		for (let at = 8; at < png.length; at += 12 + view.getUint32(at))
+			found[String.fromCharCode(...png.subarray(at + 4, at + 8))] = png.subarray(at + 8, at + 8 + view.getUint32(at));
+		return found;
+	};
+
+	test.each(['sky-glow.png', 'sky-glow-wide.png'])('%s keeps every pixel and takes the map colours', (file) => {
+		const before = new Uint8Array(readFileSync(new URL(`../src/content/${file}`, import.meta.url)));
+		const after = repaintGlow(before);
+		const [old, now] = [chunks(before), chunks(after)];
+		expect(Object.keys(now)).toEqual(['IHDR', 'PLTE', 'tRNS', 'IDAT', 'IEND']);
+		expect(now.IDAT).toEqual(old.IDAT);
+		expect(now.IHDR).toEqual(old.IHDR);
+		const shades = now.PLTE!.length / 3;
+		expect(shades).toBe(64);
+		for (let i = 0; i < shades; i++) {
+			const [r, g, b, opacity] = glowPaint(i / (shades - 1));
+			expect([...now.PLTE!.subarray(i * 3, i * 3 + 3), now.tRNS![i]]).toEqual([r, g, b, opacity]);
+		}
+	});
+
+	test('a fresh copy of the picture checks out: every chunk carries a correct checksum', async () => {
+		const { crc32 } = await import('node:zlib');
+		const png = repaintGlow(new Uint8Array(readFileSync(new URL('../src/content/sky-glow.png', import.meta.url))));
+		const view = new DataView(png.buffer, png.byteOffset, png.byteLength);
+		for (let at = 8; at < png.length; at += 12 + view.getUint32(at)) {
+			const length = view.getUint32(at);
+			expect(view.getUint32(at + 8 + length)).toBe(crc32(png.subarray(at + 4, at + 8 + length)));
+		}
+	});
+
+	test('the countryside is left clear, and more town light is deeper and less see-through', () => {
+		expect(glowPaint(0)[3]).toBe(0);
+		expect(glowPaint(0.25)[3]).toBe(0);
+		const along = [0.3, 0.45, 0.6, 0.75, 0.9, 1].map(glowPaint);
+		const lightness = along.map(([r, g, b]) => r + g + b);
+		expect(lightness).toEqual(lightness.toSorted((a, b) => b - a));
+		const opacity = along.map(([, , , a]) => a);
+		expect(opacity).toEqual(opacity.toSorted((a, b) => a - b));
+	});
+
+	test('anything that is not a palette picture is left alone', () => {
+		const other = new Uint8Array([1, 2, 3, 4]);
+		expect(repaintGlow(other)).toBe(other);
+	});
+
+	test('the legend shows the same colours over the same land', () => {
+		const legend = glowLegend(MAP.land);
+		for (const [along, colour, opacity] of GLOW_ON_MAP.filter(([at], i) => i === 0 || at > 0.28))
+			expect(legend).toContain(`rgb(${colour.join(' ')} / ${opacity}) ${Math.round(along * 100)}%`);
+		expect(legend.endsWith(`, ${MAP.land}`)).toBe(true);
 	});
 });

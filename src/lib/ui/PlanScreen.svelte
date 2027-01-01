@@ -630,6 +630,7 @@
 	.split {
 		display: flex;
 		flex-direction: column;
+		padding-top: calc(4.25rem + env(safe-area-inset-top)); /* clear of the header */
 	}
 	.map {
 		order: -1;

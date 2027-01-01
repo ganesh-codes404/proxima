@@ -110,11 +110,13 @@ describe('the Home screen', () => {
 	const page = read('src/routes/+page.svelte');
 	const stars = read('src/lib/ui/StarsTonight.svelte');
 
-	test('opens with the date and the one big answer, and nothing else over the sky', () => {
-		// The town is in the header. The old title, a third headline over the answer, went in the simpler design.
-		expect(page).not.toContain('The night is yours.');
-		expect(page).toMatch(/class="dateline"/);
-		expect(page).toContain('ask="Is tonight worth it?"');
+	test('opens on the real sky with what Cosmos is for, a search and the night to choose, then the answer for that night', () => {
+		const [sky, rest] = page.split('</SkyPanel>');
+		expect(sky).toContain('The universe is closer than you think.');
+		expect(sky).toContain('<PlaceSearch large />');
+		for (const when of ['Tonight', 'Tomorrow', 'This weekend']) expect(page).toContain(`${when === 'This weekend' ? 'weekend' : when.toLowerCase()}: '${when}'`);
+		// The verdict for the chosen night comes first under the sky, before anything else on the page.
+		expect(rest!.indexOf('class="tonight"')).toBeLessThan(rest!.indexOf('class="kinds"'));
 		expect(page).toMatch(/<StarsTonight \{city\} \{moment\} haze=\{/);
 	});
 

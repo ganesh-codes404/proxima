@@ -5,7 +5,6 @@
 	import { regionFiles } from '#lib/regions/files.ts';
 	import { homeRegion, planningRegions } from '#lib/regions/regions.ts';
 	import { regionForecasts } from '#lib/weather/destinations.ts';
-	import Header from '#lib/ui/Header.svelte';
 	import { place } from '#lib/ui/place.svelte.ts';
 	import PlaceList from '#lib/ui/PlaceList.svelte';
 	import PlanScreen from '#lib/ui/PlanScreen.svelte';
@@ -44,7 +43,6 @@
 	<meta name="description" content="Checked places to see the stars near Indian cities, the best nights to go, and a plan for the trip." />
 </svelte:head>
 
-<Header />
 {#if home && files && place.now}
 	{#key home.id}
 		<PlanScreen

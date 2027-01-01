@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 
 const root = new URL('../src/', import.meta.url);
@@ -32,19 +32,26 @@ describe('outside services stay behind providers', () => {
 		expect(files.find(({ path }) => path === 'routes/+page.svelte')!.text).toMatch(/isApp \? createPhoneWeatherProvider\(\) : createWeatherProvider\(\)/);
 	});
 
-	test('type is the device\'s own: no font is downloaded or bundled', () => {
+	test('the three typefaces are bundled with the app, so no font is fetched from another site', () => {
 		const css = readFileSync(new URL('app.css', root), 'utf8');
 		const dependencies = JSON.parse(readFileSync(new URL('../package.json', root), 'utf8')).dependencies;
 		expect(Object.keys(dependencies).filter((name) => /font/.test(name))).toEqual([]);
-		expect(css).not.toMatch(/@import|@font-face|url\(/);
-		expect(css).toMatch(/--display: system-ui, -apple-system/);
-		expect(css).toMatch(/--numbers: ui-monospace/);
-		for (const { path, text } of files) expect(text, path).not.toMatch(/@font-face|fontsource|Eczar|Anek|Archivo|IBM Plex/);
+		expect(css).not.toMatch(/@import|fonts\.googleapis|fonts\.gstatic|https?:/);
+		const sources = [...css.matchAll(/src: url\('([^']+)'\)/g)].map(([, url]) => url);
+		expect(sources.length).toBeGreaterThanOrEqual(3);
+		for (const url of sources) {
+			expect(url).toMatch(/^\/fonts\/[a-z0-9-]+\.woff2$/);
+			expect(existsSync(new URL(`../static${url}`, root)), url).toBe(true);
+		}
+		expect(css).toMatch(/--serif: 'Instrument Serif'/);
+		expect(css).toMatch(/--sans: 'Inter'/);
+		expect(css).toMatch(/--mono: 'IBM Plex Mono'/);
+		for (const { path, text } of files) expect(text, path).not.toMatch(/@font-face|fontsource/);
 	});
 
 	test('only the map uses the map library and contacts the map service', () => {
 		const users = (pattern: RegExp) => files.filter(({ text }) => pattern.test(text)).map(({ path }) => path).toSorted();
-		expect(users(/(from|import\() ?'maplibre-gl/)).toEqual(['lib/map/darkness.ts', 'lib/map/plan.ts', 'lib/map/style.ts', 'lib/ui/DarknessMap.svelte', 'lib/ui/PlaceMap.svelte', 'lib/ui/PlanMap.svelte']);
+		expect(users(/(from|import\() ?'maplibre-gl/)).toEqual(['lib/map/darkness.ts', 'lib/map/plan.ts', 'lib/map/style.ts', 'lib/ui/DarknessMap.svelte', 'lib/ui/ExploreMap.svelte', 'lib/ui/PlaceMap.svelte', 'lib/ui/PlanMap.svelte']);
 		expect(users(/tiles\.openfreemap\.org/)).toEqual(['lib/map/openfreemap.ts']);
 	});
 

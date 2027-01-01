@@ -1,7 +1,8 @@
-import type { RasterSourceSpecification } from 'maplibre-gl';
+import type { AddProtocolAction, RasterSourceSpecification } from 'maplibre-gl';
 import type { BoundingBox, SkyGlow } from '../core/contracts.ts';
 import { glowBand, NATURAL_SKY } from './glow.ts';
 import type { GridLayout } from './grid.ts';
+import { repaintGlow } from './repaint.ts';
 
 /**
  * What the pipeline writes to src/content/regions/<id>/darkness.json: the 2025 sky glow read at each destination,
@@ -73,13 +74,17 @@ export function overlaySource({ overlay }: RegionDarkness, key: string): RasterS
 
 /**
  * Tiles for the map library's pmtiles protocol, from a region's overlay file on Cosmos itself. The file is small,
- * so it is fetched whole: that works wherever the app is served, with or without range requests.
+ * so it is fetched whole: that works wherever the app is served, with or without range requests. Each tile is
+ * repainted in the light map's colours on its way to the map (src/lib/map/repaint.ts).
  */
-export async function overlayTiles(url: string, key: string) {
+export async function overlayTiles(url: string, key: string): Promise<AddProtocolAction> {
 	const [{ PMTiles, Protocol }, response] = await Promise.all([import('pmtiles'), fetch(url)]);
 	if (!response.ok) throw new Error(`The overlay did not load: ${response.status}`);
 	const bytes = await response.arrayBuffer();
 	const protocol = new Protocol();
 	protocol.add(new PMTiles({ getKey: () => key, getBytes: async (offset, length) => ({ data: bytes.slice(offset, offset + length) }) }));
-	return protocol.tile;
+	return async (request, abort) => {
+		const found = await protocol.tilev4(request, abort);
+		return found.data instanceof Uint8Array ? { ...found, data: repaintGlow(found.data) } : (found as Awaited<ReturnType<AddProtocolAction>>);
+	};
 }

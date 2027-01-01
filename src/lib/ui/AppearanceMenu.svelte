@@ -30,6 +30,7 @@
 
 <style>
 	.appearance {
+		color: inherit;
 		display: grid;
 		place-items: center;
 		width: 2.75rem;
@@ -55,6 +56,7 @@
 		border-radius: var(--radius-m);
 		background: var(--elevated);
 		color: var(--text);
+		text-shadow: none;
 		box-shadow: var(--shadow-float);
 	}
 	fieldset {

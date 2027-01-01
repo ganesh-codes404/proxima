@@ -3,7 +3,8 @@
 	import { regions } from '#content/regions.ts';
 	import type { Destination, Region } from '#lib/core/contracts.ts';
 	import { shownDestinations } from '#lib/destinations/shown.ts';
-	import { GLOW_RAMP, GLOW_YEAR } from '#lib/map/glow.ts';
+	import { GLOW_YEAR, glowLegend } from '#lib/map/glow.ts';
+	import { MAP } from '#lib/map/style.ts';
 	import { byDrive, pinsFor, withinDrive } from '#lib/places/near.ts';
 	import * as words from '#lib/places/words.ts';
 	import DraftNote from './DraftNote.svelte';
@@ -37,7 +38,7 @@
 	const elsewhere = $derived(
 		now ? regions.filter(({ id, origins }) => id !== home?.id && (origins.length > 0 || shownDestinations(places, id, now).length > 0)) : []
 	);
-	const ramp = `linear-gradient(90deg, #070910, rgb(${GLOW_RAMP.from.join(' ')}) 25%, rgb(${GLOW_RAMP.to.join(' ')}))`;
+	const ramp = glowLegend(MAP.land);
 
 	async function showInList(ids: string[]) {
 		chosen = ids[0]!;

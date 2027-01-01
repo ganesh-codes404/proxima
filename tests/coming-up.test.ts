@@ -1,10 +1,11 @@
 import { existsSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
-import records from '#content/clear-nights.json' with { type: 'json' };
+import records from '#content/clear-odds.json' with { type: 'json' };
 import { meteorShowers } from '#content/meteor-showers.ts';
 import towns from '#content/towns.json' with { type: 'json' };
 import { months, moonPhases, nextGood, nextMilkyWay, yearAhead, type Entry } from '#lib/coming-up/calendar.ts';
-import { clearPct, type ClearNights } from '#lib/coming-up/clear-nights.ts';
+import { CLEAR_NIGHTS_SOURCE, clearPct, type ClearNights } from '#lib/coming-up/clear-nights.ts';
+import { typicalClearPct } from '#lib/weather/odds.ts';
 import { dayAndMonth, dayOnly, eventName, outOfTen, shortDay, sourceOf, whatToExpect, whenToLook } from '#lib/coming-up/words.ts';
 import { indiaDate } from '#lib/core/night.ts';
 import { topics } from '#lib/learn/topics.ts';
@@ -17,7 +18,7 @@ const leh = { lat: 34.16, lon: 77.58 };
 const kanyakumari = { lat: 8.08, lon: 77.55 };
 const ist = (text: string) => new Date(`${text}:00+05:30`);
 const NOW = ist('2026-12-19T22:00');
-const clear = records as ClearNights;
+const clear = records as unknown as ClearNights;
 const year = yearAhead(hyderabad, NOW, clear);
 const find = (entries: Entry[], id: string) => entries.find((entry) => entry.id.startsWith(id))!;
 
@@ -196,22 +197,24 @@ describe('the big answer on Coming up', () => {
 });
 
 describe('how often skies are clear', () => {
-	test('every listed town has a full record', () => {
+	test('every listed town has a full record, from 2017 to 2025 through the year', () => {
 		for (const [, name, , lat, lon] of towns as [number, string, string, number, number][]) {
-			const square = clear[`${Math.floor(lat)},${Math.floor(lon)}`];
-			expect(square?.map((months) => months.length), name).toEqual([12, 12]);
+			const square = clear.data[`${Math.floor(lat)},${Math.floor(lon)}`];
+			expect(square?.map((points) => points.length), name).toEqual([24, 24]);
 			expect(square!.flat().every((pct) => pct >= 0 && pct <= 100)).toBe(true);
 		}
+		expect(CLEAR_NIGHTS_SOURCE.years).toBe('2017 to 2025');
 	});
-	test('uses the right month and time of day, in India', () => {
-		const [evening, dawn] = clear['17,78']!;
-		expect(clearPct(clear, hyderabad, ist('2027-01-31T23:30'))).toBe(evening![0]);
-		expect(clearPct(clear, hyderabad, ist('2027-02-01T04:00'))).toBe(dawn![1]);
-		expect(evening![0]).toBeGreaterThan(50);
-		expect(evening![6]).toBeLessThan(10);
+	test('uses the right date and time of night, in India', () => {
+		// After midnight is still the night that began the evening before, and the hours before dawn have their own odds.
+		expect(clearPct(clear, hyderabad, ist('2027-01-31T23:30'))).toBe(Math.round(typicalClearPct(clear, hyderabad, '2027-01-31', 'evening')!));
+		expect(clearPct(clear, hyderabad, ist('2027-02-01T04:00'))).toBe(Math.round(typicalClearPct(clear, hyderabad, '2027-01-31', 'beforeDawn')!));
+		expect(clearPct(clear, hyderabad, ist('2027-01-15T21:00'))).toBeGreaterThan(50); // the clear winter
+		expect(clearPct(clear, hyderabad, ist('2027-07-15T21:00'))).toBeLessThan(10); // the monsoon
 	});
 	test('unknown places give null', () => expect(clearPct(clear, { lat: 0, lon: 0 }, NOW)).toBeNull());
 });
+
 
 test('the next Milky Way night is dark, Moonless and well up', () => {
 	for (const at of [hyderabad, leh, kanyakumari]) {

@@ -44,7 +44,7 @@ export function weatherFactor(outlooks: HourOutlook[], clearNights: ClearNights 
 			name: 'weather',
 			range: [0, 1],
 			known: 'unknown',
-			source: `${CLEAR_NIGHTS_SOURCE.name}, clear nights in 2021 to 2025`,
+			source: `${CLEAR_NIGHTS_SOURCE.name}, clear nights in ${CLEAR_NIGHTS_SOURCE.years}`,
 			sentence: sentences.weatherTypical(typical, date),
 			details: typical === null ? [] : [`${typical}% of nights clear in this one-degree square, this month and time of night.`]
 		};

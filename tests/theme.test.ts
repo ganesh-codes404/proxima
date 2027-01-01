@@ -14,7 +14,7 @@ function block(selector: string) {
 	return Object.fromEntries([...text.matchAll(/--([a-z-]+): ([^;]+);/g)].map(([, name, value]) => [name!, value!]));
 }
 const darkBlock = block(':root,\n.stays-dark');
-const lightBlock = block(":root[data-theme='light']");
+const lightBlock = block(":root[data-theme='light'],\n.stays-light");
 /** The colours a page shows, following one colour set as another; light falls back to what dark sets. */
 const resolved = (own: Record<string, string>) => {
 	const look = (name: string): string => {
@@ -122,13 +122,24 @@ describe('dark and light', () => {
 		const night = (path: string, marked: RegExp) => expect(read(path), path).toMatch(marked);
 		night('lib/ui/SkyPanel.svelte', /class=\{\['sky', 'stays-dark'/);
 		night('lib/ui/HorizonStrip.svelte', /class="horizon stays-dark"/);
-		for (const map of ['PlanMap', 'PlaceMap', 'DarknessMap']) night(`lib/ui/${map}.svelte`, /class="map stays-dark"/);
 		night('lib/ui/NightTimeline.svelte', /class="track stays-dark"/);
-		night('routes/explore/+page.svelte', /class="sky stays-dark"/);
+		// Photographs of places and of the sky, which are pictures of the night or of the land, never of the page.
+		night('lib/ui/PlaceCard.svelte', /class="picture stays-dark"/);
+		night('lib/ui/EventCard.svelte', /class="picture stays-dark"/);
+		night('routes/place/+page.svelte', /class=\{\['hero', 'stays-dark'/);
+		night('routes/event/+page.svelte', /class="hero stays-dark"/);
+		night('routes/events/+page.svelte', /class="milky-picture stays-dark"/);
 		night('routes/closer/[id]/+page.svelte', /class="space stays-dark"/);
 		night('lib/learn/Explainer.svelte', /<figure class="stays-dark">/);
 		// Inside them the dark colours come back, and the text with them.
 		expect(css).toMatch(/:root,\n\.stays-dark \{/);
 		expect(css).toMatch(/\.stays-dark \{\s*color: var\(--text\);\s*color-scheme: dark;/);
+	});
+
+	test('maps are light street maps in either look, and what is drawn over them takes the light colours', () => {
+		for (const map of ['PlanMap', 'PlaceMap', 'DarknessMap', 'ExploreMap']) expect(read(`lib/ui/${map}.svelte`), map).toMatch(/class="map stays-light"/);
+		expect(read('routes/explore/+page.svelte')).toMatch(/class="glow-toggle stays-light"/);
+		expect(css).toMatch(/:root\[data-theme='light'\],\n\.stays-light \{/);
+		expect(css).toMatch(/\.stays-light \{\s*color: var\(--text\);\s*color-scheme: light;/);
 	});
 });

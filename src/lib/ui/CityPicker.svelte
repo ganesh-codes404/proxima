@@ -1,5 +1,6 @@
 <script lang="ts">
-	import { cities, type City } from '#content/cities.ts';
+	import type { City } from '#content/cities.ts';
+	import majorCities from '#content/major-cities.json' with { type: 'json' };
 	import { loadTowns, nearestTown, searchTowns, type Town } from '#lib/towns.ts';
 
 	let { city, onchoose }: { city: City; onchoose: (city: City) => void } = $props();
@@ -9,6 +10,8 @@
 	let text = $state('');
 	let message = $state('');
 	let locating = $state(false);
+	// Until something is typed: the 63 major cities of the six states Cosmos maps, by state, from GeoNames.
+	const cities = (majorCities as unknown as { cities: (City & { formerName?: string })[] }).cities.toSorted((a, b) => a.state.localeCompare(b.state) || a.name.localeCompare(b.name));
 	const found = $derived(text.trim() ? searchTowns(towns, text) : cities);
 
 	async function open() {
@@ -56,20 +59,25 @@
 	}
 </script>
 
-<button type="button" class="text-button town" onclick={open} aria-haspopup="dialog" aria-label="{city.name}. Change city">{city.name}</button>
+<button type="button" class="town" onclick={open} aria-haspopup="dialog" aria-label="{city.name}. Change where you start">
+	<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" /><circle cx="12" cy="10" r="2.3" /></svg>
+	<span>{city.name}</span>
+	<svg class="chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5" /></svg>
+</button>
 
 <dialog bind:this={dialog} aria-labelledby="pick-city">
 	<form method="dialog">
-		<h2 id="pick-city">Where are you?</h2>
+		<h2 id="pick-city">Where do you start from?</h2>
 		<button class="text-button">Close</button>
 	</form>
 	<input type="search" bind:value={text} placeholder="Search for a town or city" aria-label="Search for a town or city" autocomplete="off" />
+	{#if !text.trim()}<p class="list-name">Major cities in the six states</p>{/if}
 	<p class="message" role="status">
 		{#if message}{message}{:else if text.trim() && towns.length && !found.length}No town matches "{text.trim()}". Try a larger town nearby.{/if}
 	</p>
 	<ul>
 		{#each found as town (town.id)}
-			<li><button type="button" onclick={() => choose(town)}>{town.name} <span>{town.state}</span></button></li>
+			<li><button type="button" onclick={() => choose({ id: town.id, name: town.name, state: town.state, at: town.at })}>{town.name} <span>{town.state}</span></button></li>
 		{/each}
 	</ul>
 	<button type="button" class="text-button" onclick={locate} disabled={locating}>
@@ -80,8 +88,39 @@
 
 <style>
 	.town {
-		min-width: 2.75rem;
-		text-align: right;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		min-height: 2.5rem;
+		max-width: 12rem;
+		padding: 0 0.7rem 0 0.6rem;
+		border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+		border-radius: var(--round);
+		background: none;
+		color: inherit;
+		font: 500 var(--type-subhead) / 1 var(--sans);
+	}
+	.town span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+	.town svg {
+		flex: none;
+		width: 1.05rem;
+		height: 1.05rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.7;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.town .chevron {
+		width: 0.9rem;
+		opacity: 0.7;
+	}
+	.town:hover {
+		border-color: color-mix(in srgb, currentColor 45%, transparent);
 	}
 	dialog {
 		width: min(28rem, calc(100vw - 1.5rem));
@@ -95,7 +134,7 @@
 		text-shadow: none;
 	}
 	dialog::backdrop {
-		background: rgb(7 9 16 / 0.8);
+		background: rgb(8 13 24 / 0.72);
 	}
 	form {
 		display: flex;
@@ -110,14 +149,21 @@
 		min-height: 3rem;
 		margin-top: 0.5rem;
 		padding: 0 0.9rem;
-		border: 1px solid var(--quiet);
-		border-radius: var(--radius-s);
+		border: 1px solid var(--line);
+		border-radius: var(--round);
 		background: var(--ground);
 	}
 	input::placeholder {
 		color: var(--quiet);
 	}
+	.list-name {
+		margin-top: var(--space-4);
+		color: var(--quiet);
+		font-size: var(--type-footnote);
+	}
 	ul {
+		max-height: 50svh;
+		overflow-y: auto;
 		margin: 0.25rem 0 0.5rem;
 		padding: 0;
 		list-style: none;

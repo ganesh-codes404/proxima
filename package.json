@@ -30,7 +30,9 @@
     "place-status": "node scripts/place-status.mjs",
     "darkness-check": "node scripts/darkness-check.mjs",
     "fixtures": "node scripts/fetch-jpl.mjs",
-    "pipeline-test": "cd pipeline && uv run pytest"
+    "pipeline-test": "cd pipeline && uv run pytest",
+    "place-photos": "node scripts/build-place-photos.mjs",
+    "sky-photos": "node scripts/build-sky-photos.mjs"
   },
   "devDependencies": {
     "@capacitor/cli": "9.2.0",

@@ -1,6 +1,5 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
-	import Header from '#lib/ui/Header.svelte';
 	import { topics, type Slug } from './topics.ts';
 
 	type Props = {
@@ -23,7 +22,6 @@
 	<meta name="description" content={topic.answer} />
 </svelte:head>
 
-<Header />
 <main class="page">
 	<h1>{topic.question}</h1>
 	<p class="answer">{topic.answer}</p>

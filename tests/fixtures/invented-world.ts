@@ -109,7 +109,7 @@ export function world(destinations: PublishedDestination[], nights: string[], fe
 		darkness: Object.fromEntries(destinations.map(({ id }) => [id, atlas(0.02)])),
 		horizons: Object.fromEntries(destinations.map(({ id }) => [id, flat()])),
 		forecasts: Object.fromEntries(destinations.map(({ id }) => [id, { fetchedAt, hours: nights.flatMap((date) => weather(date)) }])),
-		clearNights: { '12,77': [Array.from({ length: 12 }, () => 62), Array.from({ length: 12 }, () => 70)] },
+		clearNights: { data: { '12,77': [Array.from({ length: 24 }, () => 62), Array.from({ length: 24 }, () => 70)] } },
 		showers: meteorShowers
 	};
 }

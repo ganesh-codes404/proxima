@@ -12,7 +12,6 @@
 	import { tonight } from '#lib/sky/engine.ts';
 	import { ago, bestHours, clock, conditions, explain, verdictWord, weatherTrouble } from '#lib/tonight/words.ts';
 	import DraftNote from '#lib/ui/DraftNote.svelte';
-	import Header from '#lib/ui/Header.svelte';
 	import { place as shared } from '#lib/ui/place.svelte.ts';
 	import { judge, viewingHours } from '#lib/verdict/verdict.ts';
 	import { createWeatherProvider } from '#lib/weather/client.ts';
@@ -69,7 +68,6 @@
 	<meta name="description" content="Night access, facilities, darkness and tonight's forecast for {spot.name}, with how and when each fact was checked." />
 </svelte:head>
 
-<Header />
 <main class="page">
 	<p><a href="/discover{hash}">Back to Discover</a></p>
 	<h1>{spot.name}</h1>

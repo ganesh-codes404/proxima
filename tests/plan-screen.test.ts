@@ -326,7 +326,7 @@ describe('words on screen', () => {
 	});
 
 	test("the screens' own words are plain too", () => {
-		const sources = ['PlanScreen', 'OriginPicker', 'YourTrip', 'PlanMap', 'OpenCard', 'StarMeter', 'BigAnswer', 'Welcome'].map((name) => readFileSync(new URL(`../src/lib/ui/${name}.svelte`, import.meta.url), 'utf8'));
+		const sources = ['PlanScreen', 'OriginPicker', 'YourTrip', 'PlanMap', 'OpenCard', 'StarMeter', 'BigAnswer', 'PlaceCard', 'PlaceSearch', 'SaveButton', 'ExploreMap'].map((name) => readFileSync(new URL(`../src/lib/ui/${name}.svelte`, import.meta.url), 'utf8'));
 		const markup = sources.map((text) => text.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '')).join(' ').toLowerCase();
 		const plain = [...Object.values(words.whenWords), ...Object.values(words.goalWords), ...Object.values(words.overnightWords), ...Object.values(words.priorityWords), ...Object.values(words.categoryAbout), words.START_KM_NOTE];
 		for (const word of TECHNICAL) {

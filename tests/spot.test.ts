@@ -1,7 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { destinations } from '#content/destinations/index.ts';
-import clearNightsFile from '#content/clear-nights.json' with { type: 'json' };
+import clearNightsFile from '#content/clear-odds.json' with { type: 'json' };
 import placeIndexFile from '#content/states/places/index.json' with { type: 'json' };
 import outlineFile from '#content/states/outline.json' with { type: 'json' };
 import spotsFile from '#content/states/spots.json' with { type: 'json' };

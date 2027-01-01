@@ -11,6 +11,11 @@ export default defineConfig({
 				handleUnseenRoutes: ({ routes, message }) => {
 					if (routes.some((route) => route !== '/discover/[id]')) throw new Error(message);
 				},
+				// Cosmos keeps a page's choices after "#" (a place, a night, filters), never sent to any host. Those are not anchors.
+				// Any other link to a missing anchor is a mistake.
+				handleMissingId: ({ id, message }) => {
+					if (!id.includes('=')) throw new Error(message);
+				},
 				// The developer's own pages under /dev answer "not found" outside development, so they are left out of the
 				// finished site (src/routes/dev). Any other page that fails is a mistake.
 				handleHttpError: ({ path, status, message }) => {

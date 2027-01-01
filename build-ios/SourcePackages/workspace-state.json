@@ -1,0 +1,69 @@
+{
+  "object" : {
+    "artifacts" : [
+
+    ],
+    "dependencies" : [
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "capacitor-ios",
+          "kind" : "fileSystem",
+          "location" : "/Users/ganeshk/cosmos/ios/App/CapApp-SPM/symlinks/capacitor-ios",
+          "name" : "Capacitor"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/ganeshk/cosmos/ios/App/CapApp-SPM/symlinks/capacitor-ios"
+        },
+        "subpath" : "capacitor-ios"
+      },
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "capapp-spm",
+          "kind" : "fileSystem",
+          "location" : "/Users/ganeshk/cosmos/ios/App/CapApp-SPM",
+          "name" : "CapApp-SPM"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/ganeshk/cosmos/ios/App/CapApp-SPM"
+        },
+        "subpath" : "capapp-spm"
+      },
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "haptics",
+          "kind" : "fileSystem",
+          "location" : "/Users/ganeshk/cosmos/node_modules/@capacitor/haptics",
+          "name" : "CapacitorHaptics"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/ganeshk/cosmos/node_modules/@capacitor/haptics"
+        },
+        "subpath" : "haptics"
+      },
+      {
+        "basedOn" : null,
+        "packageRef" : {
+          "identity" : "status-bar",
+          "kind" : "fileSystem",
+          "location" : "/Users/ganeshk/cosmos/node_modules/@capacitor/status-bar",
+          "name" : "CapacitorStatusBar"
+        },
+        "state" : {
+          "name" : "fileSystem",
+          "path" : "/Users/ganeshk/cosmos/node_modules/@capacitor/status-bar"
+        },
+        "subpath" : "status-bar"
+      }
+    ],
+    "prebuilts" : [
+
+    ]
+  },
+  "version" : 7
+}

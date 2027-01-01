@@ -6,7 +6,6 @@
 	import { besideEarth, million, travelTime } from '#lib/closer/words.ts';
 	import { planetHours } from '#lib/tonight/looking.ts';
 	import { clock } from '#lib/tonight/words.ts';
-	import Header from '#lib/ui/Header.svelte';
 	import { place } from '#lib/ui/place.svelte.ts';
 	import WorldView from '#lib/ui/WorldView.svelte';
 
@@ -32,7 +31,6 @@
 		<img src={nebula} alt="The Orion Nebula: glowing pink and violet clouds of gas around a bright cluster of young stars." />
 	{/if}
 	<div class="over">
-		<Header />
 		<h1 class={{ plain: !world }}>{title}</h1>
 	</div>
 </div>

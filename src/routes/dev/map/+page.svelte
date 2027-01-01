@@ -1,7 +1,6 @@
 <script lang="ts">
 	import { dev } from '$app/env';
 	import type { RegionDarkness } from '#lib/map/darkness.ts';
-	import Header from '#lib/ui/Header.svelte';
 
 	// The development server hands these over straight from the source files. The build never sees them, so the
 	// finished site carries none of it: the bundler would keep files imported in the usual way, even here.
@@ -21,7 +20,6 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<Header />
 <main>
 	<h1>Developer map: Bengaluru</h1>
 	<p class="note" role="note">Only you can see this, because the app is running in development. It shows region data that is not in the app yet.</p>

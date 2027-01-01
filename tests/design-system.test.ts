@@ -10,74 +10,90 @@ const components = readdirSync(src, { recursive: true, encoding: 'utf8' })
 	.map((path) => ({ path, text: readFileSync(new URL(path, src), 'utf8') }));
 const styles = (text: string) => [...text.matchAll(/<style>([\s\S]*?)<\/style>/g)].map(([, style]) => style).join('\n');
 const markupOf = (text: string) => text.replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, '');
+const read = (path: string) => markupOf(readFileSync(new URL(path, src), 'utf8'));
+/** Markup with every "For the curious" section taken out: what a beginner meets without asking. */
+const withoutCurious = (markup: string) => markup.replace(/<details class="fold( curious)?">\s*<summary><span>For the curious[\s\S]*?<\/details>/g, '');
+/** Only the words on screen: code inside braces is not something a person reads. */
+function wordsOnly(markup: string) {
+	let text = markup;
+	for (let before = ''; before !== text; ) [before, text] = [text, text.replace(/\{[^{}]*\}/g, ' ')];
+	return text;
+}
 
-describe('the five screens', () => {
+describe('the four tabs', () => {
 	test('come in the order of the bar, and each one is a page that exists', () => {
 		expect(screens.map(({ name, path }) => [name, path])).toEqual([
 			['Home', '/'],
 			['Explore', '/explore'],
-			['Discover', '/discover'],
-			['Planner', '/planner'],
-			['Events', '/events']
+			['Plans', '/plans'],
+			['Saved', '/saved']
 		]);
 		for (const { path } of screens) expect(existsSync(new URL(`routes${path === '/' ? '' : path}/+page.svelte`, src)), path).toBe(true);
-		for (const { question } of screens) expect(question).toMatch(/^[A-Z][^?]+\?$/);
 	});
 
-	test('every address lights the screen it belongs to, and pages outside the five light none', () => {
+	test('every address lights the tab it belongs to, and pages outside the four light none', () => {
 		const lit = (path: string) => screens[screenAt(path)]?.name ?? null;
-		expect(['/', ''].map(lit)).toEqual(['Home', 'Home']);
-		expect(['/explore', '/learn/milky-way', '/closer/moon'].map(lit)).toEqual(['Explore', 'Explore', 'Explore']);
-		expect(['/discover', '/discover/some-place'].map(lit)).toEqual(['Discover', 'Discover']);
-		expect(lit('/planner')).toBe('Planner');
-		expect(lit('/events')).toBe('Events');
-		// A name that only starts like a screen's is not that screen, and the developer's pages are outside the five.
-		expect(['/discoverer', '/learning', '/dev/plan', '/dev/map'].map(lit)).toEqual([null, null, null, null]);
+		expect(['/', '', '/events', '/event'].map(lit)).toEqual(['Home', 'Home', 'Home', 'Home']);
+		expect(['/explore', '/place', '/discover', '/discover/some-place'].map(lit)).toEqual(['Explore', 'Explore', 'Explore', 'Explore']);
+		expect(['/plans', '/plans/new', '/plans/view'].map(lit)).toEqual(['Plans', 'Plans', 'Plans']);
+		expect(lit('/saved')).toBe('Saved');
+		// A name that only starts like a tab's is not that tab, and the developer's pages and old articles light none.
+		expect(['/explorer', '/planner', '/savedx', '/places', '/dev/plan', '/learn/milky-way', '/closer/moon'].map(lit)).toEqual([null, null, null, null, null, null, null]);
 	});
 
 	test('the old addresses are gone, and nothing links to them', () => {
 		for (const old of ['plan', 'coming-up']) expect(existsSync(new URL(`routes/${old}`, src)), old).toBe(false);
-		expect(existsSync(new URL('routes/learn/+page.svelte', src))).toBe(false);
-		// Learn's articles keep their addresses under /learn; only its index moved, to Explore.
-		for (const { path, text } of components) expect(text, path).not.toMatch(/href="\/(plan|coming-up)["/{#]|href="\/learn"|`\/plan\/|'\/plan'/);
-	});
-
-	test('the Planner screen says first that nobody has checked the spot, and writes no times of its own', () => {
-		const page = readFileSync(new URL('routes/planner/+page.svelte', src), 'utf8');
-		const words = markupOf(page);
-		expect(words).toContain('Nobody has checked this spot');
-		expect(words).toContain('Not confirmed.');
-		expect(words).toContain('Not checked: chosen from maps by Cosmos');
-		// The asterisk comes straight after the answer, before anything about the sky.
-		expect(words.indexOf('Nobody has checked this spot')).toBeLessThan(words.indexOf('The best time to look up'));
-		expect(words).not.toMatch(/\d{1,2}:\d{2}|\d\s?(am|pm)\b/); // every time comes from the night's report
-		for (const word of TECHNICAL) expect(words.toLowerCase(), word).not.toContain(word);
+		for (const { path, text } of components) expect(text, path).not.toMatch(/href="\/(plan|coming-up|planner)["/{#]|href="\/learn"|`\/plan\/|'\/plan'/);
 	});
 });
 
-describe('a simple front', () => {
-	const read = (path: string) => markupOf(readFileSync(new URL(path, src), 'utf8'));
-
-	test('what keeps people safe is never folded away: it comes before anything that opens with a tap', () => {
-		const planner = read('routes/planner/+page.svelte');
-		const firstFold = planner.indexOf('<details');
-		for (const words of ['Nobody has checked this spot', 'Not confirmed.', 'world.cautions', 'need a permit']) expect(planner.indexOf(words), words).toBeLessThan(firstFold);
-		expect(planner.slice(planner.indexOf('Other dark spots nearby'))).toMatch(/^[^<]*<\/h2>\s*<p class="trust">Not checked: chosen from maps by Cosmos/);
-		const card = read('lib/ui/OpenCard.svelte');
-		for (const words of ['{unchecked}', 'mustSay']) expect(card.indexOf(words), words).toBeLessThan(card.indexOf('<details'));
-		const discover = read('lib/ui/PlanScreen.svelte');
-		expect(discover.indexOf('stop only where you are allowed to be at night')).toBeLessThan(discover.indexOf('<details class="fold call-ahead">'));
+describe('what Cosmos cannot vouch for', () => {
+	test("a place's page says first that nobody has checked it, before anything that opens with a tap, and writes no times of its own", () => {
+		const page = read('routes/place/+page.svelte');
+		const firstFold = page.indexOf('<details');
+		expect(page).toContain('Nobody has checked this place');
+		for (const words of ['Nobody has checked this place', 'need a permit', 'world?.cautions', 'listed?.cautions']) {
+			expect(page.indexOf(words), words).toBeGreaterThan(-1);
+			expect(page.indexOf(words), words).toBeLessThan(firstFold);
+			expect(page.indexOf(words), words).toBeLessThan(page.indexOf('How dark is it?'));
+		}
+		// Every time comes from the night's report. The questions to ask a place before going are advice, not times.
+		expect(page.replace(/<ul class="inside asks">[\s\S]*?<\/ul>/, '')).not.toMatch(/\d{1,2}:\d{2}|\d\s?(am|pm)\b/);
 	});
 
-	test("the sky opens with one button, and its controls wait in the full view", () => {
-		const sky = read('lib/ui/SkyPanel.svelte');
-		const tools = sky.slice(sky.indexOf('<div class="tools"'));
-		const [everyday, full] = tools.split('{:else}');
-		expect(everyday).toContain('Explore the sky');
-		for (const control of ['Turn left', 'Where you are standing', 'tools?.()']) {
-			expect(everyday, control).not.toContain(control);
-			expect(full, control).toContain(control);
+	test('every card and list of places says they are not checked', () => {
+		expect(read('lib/ui/PlaceCard.svelte')).toContain('Not checked by Cosmos');
+		expect(read('routes/explore/+page.svelte')).toContain('Nobody has checked these places yet');
+		expect(read('routes/+page.svelte')).toContain('Nobody has checked them');
+		const plan = readFileSync(new URL('routes/plans/new/+page.svelte', src), 'utf8');
+		expect(plan).toContain('Nobody has checked this place: confirm it is open, safe and allowed at night before you go.');
+	});
+
+	test('a beginner never meets a technical word: numbers for the curious wait in a section that opens on request', () => {
+		for (const path of ['routes/place/+page.svelte', 'routes/event/+page.svelte', 'routes/+page.svelte', 'routes/explore/+page.svelte', 'routes/events/+page.svelte', 'lib/ui/PlaceCard.svelte', 'lib/ui/EventCard.svelte']) {
+			const words = wordsOnly(withoutCurious(read(path))).toLowerCase();
+			for (const word of [...TECHNICAL, 'bortle']) expect(words, `${path}: ${word}`).not.toContain(word);
 		}
+		// The expert layer is set in the monospaced face, and only there.
+		expect(read('routes/place/+page.svelte')).toMatch(/For the curious[\s\S]*class="tech"/);
+	});
+
+	test('the Explore map never shows another country: Sri Lanka is covered in the colour of the sea', async () => {
+		const { EXPLORE_MASK, EXPLORE_VIEW, boxContains } = await import('#lib/map/region.ts');
+		const { exploreStyle, glowPicture, SEA } = await import('#lib/map/style.ts');
+		const { openFreeMap } = await import('#lib/map/openfreemap.ts');
+		// Points just inside the nearest neighbours: Sri Lanka, Pakistan, Nepal and Bangladesh.
+		const [lanka, ...others] = [[9.8, 80.2], [24.4, 71], [26.4, 87], [21.7, 88.9]] as const;
+		for (const [lat, lon] of others) expect(boxContains(EXPLORE_VIEW, { lat, lon })).toBe(false);
+		expect(boxContains(EXPLORE_MASK, { lat: lanka[0], lon: lanka[1] })).toBe(true);
+		// Sri Lanka's southern tip and eastern coast, and none of India: Rameswaram, Dhanushkodi, Point Calimere.
+		for (const [lat, lon] of [[5.92, 80.59], [8.57, 81.23]] as const) expect(boxContains(EXPLORE_MASK, { lat, lon })).toBe(true);
+		for (const [lat, lon] of [[9.29, 79.31], [9.18, 79.42], [10.28, 79.86]] as const) expect(boxContains(EXPLORE_MASK, { lat, lon })).toBe(false);
+		const style = exploreStyle(openFreeMap, glowPicture('https://example.test/glow.png', EXPLORE_VIEW), EXPLORE_MASK);
+		const last = style.layers.at(-1)!;
+		expect(last).toMatchObject({ id: 'mask', type: 'fill', paint: { 'fill-color': SEA, 'fill-opacity': 1 } });
+		expect(read('lib/ui/ExploreMap.svelte')).toBeTruthy();
+		expect(readFileSync(new URL('lib/ui/ExploreMap.svelte', src), 'utf8')).toMatch(/maxBounds: \[west, south, east, north\]/);
 	});
 });
 
@@ -99,19 +115,58 @@ describe('the design system', () => {
 		}
 	});
 
-	test("the brief's colours, the one caution colour, and none of the old palette", () => {
+	test("the brief's colours: deep navy, moonlight blue, starlight text, and one amber for caution", () => {
 		const colour = (name: string) => css.match(new RegExp(`--${name}: (#[0-9a-f]{6});`))?.[1];
-		expect([colour('ground'), colour('raised'), colour('elevated')]).toEqual(['#070910', '#101522', '#171e2d']);
-		expect([colour('accent'), colour('cyan'), colour('highlight')]).toEqual(['#8b9dff', '#55d6d2', '#e7c7ff']);
-		expect([colour('text'), colour('quiet')]).toEqual(['#f4f5ff', '#8991a8']);
-		expect(colour('sodium')).toBe('#e5b36b');
-		for (const { path, text } of components) expect(styles(text), path).not.toMatch(/#7650f5|#a68cff|rgb\((118 80 245|166 140 255)|#05070c|#0e0f10|clip-path: polygon/i);
+		expect([colour('ground'), colour('raised'), colour('elevated')]).toEqual(['#080d18', '#111b2c', '#18263b']);
+		expect([colour('accent'), colour('text')]).toEqual(['#a9c7ff', '#e9edf5']);
+		expect(colour('sodium')).toBe('#e8b36a');
+		// None of the old palette, and no neon violet.
+		for (const { path, text } of components) expect(styles(text), path).not.toMatch(/#7650f5|#a68cff|#8b9dff|#070910|#05070c|#0e0f10|clip-path: polygon/i);
 	});
 
-	test('nothing glows violet, and the bar of screens can be read without its glass', () => {
+	test('the serif carries headings and names, never buttons; one family each for reading and for numbers', () => {
+		expect(css).toMatch(/h1,\nh2,\n\.serif \{\s*font-family: var\(--serif\);\s*font-weight: 400;/);
+		expect(css).toMatch(/\.btn \{[\s\S]*?font: 600 var\(--type-body\) \/ 1 var\(--sans\);/);
+		expect(css).toMatch(/\.number,\n\.tech \{\s*font-family: var\(--mono\);/);
+	});
+
+	test('nothing glows, and the tab bar can be read without its glass', () => {
 		const layout = readFileSync(new URL('routes/+layout.svelte', src), 'utf8');
 		expect(layout).toMatch(/prefers-reduced-transparency: reduce[\s\S]*background: var\(--raised\)/);
 		expect(layout).toMatch(/prefers-reduced-motion: reduce/);
 		expect(layout).toContain('aria-current');
+		expect(layout).toContain('Skip to content');
+	});
+
+	test("the sky opens with one button, and its controls wait in the full view", () => {
+		const sky = read('lib/ui/SkyPanel.svelte');
+		const tools = sky.slice(sky.indexOf('<div class="tools"'));
+		const [everyday, full] = tools.split('{:else}');
+		expect(everyday).toContain('Explore the sky');
+		for (const control of ['Turn left', 'Where you are standing', 'tools?.()']) {
+			expect(everyday, control).not.toContain(control);
+			expect(full, control).toContain(control);
+		}
+	});
+});
+
+describe('photographs', () => {
+	test('every photo is openly licensed, credited, kept with the app, and says how far from the place it was taken', async () => {
+		const { places } = (await import('#content/photos.json')).default as unknown as { places: Record<string, { card: string; photos: { file: string; author: string; licence: string; page: string; km: number }[] }> };
+		for (const [id, { card, photos }] of Object.entries(places)) {
+			expect(existsSync(new URL(`../static${card}`, src)), id).toBe(true);
+			for (const photo of photos) {
+				expect(existsSync(new URL(`../static${photo.file}`, src)), photo.file).toBe(true);
+				expect(photo.licence, id).toMatch(/^(CC BY(-SA)? \d|CC0|Public domain|PD)/i);
+				expect(photo.licence, id).not.toMatch(/\bNC\b|\bND\b/);
+				expect(photo.author.length, id).toBeGreaterThan(0);
+				expect(photo.page, id).toMatch(/^https:\/\/commons\.wikimedia\.org\/wiki\/File:/);
+				expect(photo.km, id).toBeLessThanOrEqual(6);
+			}
+		}
+		// The page shows the credit and the distance with the photo.
+		const page = readFileSync(new URL('routes/place/+page.svelte', src), 'utf8');
+		expect(page).toMatch(/Photo by <a href=\{photo\.page\}>\{photo\.author\}<\/a>, \{photo\.licence\}/);
+		expect(page).toContain('km away');
 	});
 });

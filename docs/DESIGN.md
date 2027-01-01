@@ -1,89 +1,111 @@
 # Design system
 
-Cosmos should feel like a planetarium crossed with an aerospace control room: deep space, fine lines, two calm accents, and the sky's own pictures doing the talking. The tokens live in [src/app.css](../src/app.css), and [tests/design-system.test.ts](../tests/design-system.test.ts) holds them in place. This is Phase 1 of the redesign, approved on 29 December 2026. The screens themselves are rebuilt in Phases 2 to 7 (see the end of this file).
+Cosmos should feel like opening a travel guide to the night sky, not a scientific instrument: deep navy, real photographs of real places, the real sky over your town, and plain words. The tokens live in [src/app.css](../src/app.css), and [tests/design-system.test.ts](../tests/design-system.test.ts) and [tests/theme.test.ts](../tests/theme.test.ts) hold them in place. This replaces the planetarium-and-control-room design of 29 December 2026; the owner asked for a complete overhaul of the frontend on 30 December 2026, from a brief asking for Airbnb's discovery, Apple's simplicity and Spotify's personalisation (see [decisions.md](decisions.md)).
+
+## Principles
+
+- **The real thing is the picture.** Home opens on tonight's real sky over the person's town. Places are shown by photographs people took near them, credited, with how far away each was taken. Events are shown by photographs of that kind of sight, which say they are not of this event. No picture stands in for something it is not.
+- **Words first, numbers on request.** A beginner reads sentences: "The Milky Way, faintly", "Worth it from 9:40 pm", "About 7 to 8 in 10 of the stars a truly dark sky shows". The Bortle class, Moon percentages, cloud percentages, darkness times and coordinates live in a section called **For the curious** on every page that has them, and only there are numbers set in the monospaced face.
+- **The serif names places and moments.** Instrument Serif carries headings, place names, event names and dates in a date block. It never sets a button, a label or a sentence.
+- **What Cosmos cannot vouch for is always visible.** Every card says "Not checked by Cosmos", every list says so once at the top, and a place's page opens its body with "Nobody has checked this place", before anything that folds. A plan carries the same line among its cautions.
+- **One moment of motion per screen**, plus motion that answers a touch: the headline rises over the sky on Home, photographs settle in, buttons give way slightly when pressed, folded sections turn their chevron, the tab bar's lit panel slides. All of it stops for people who ask for less motion.
 
 ## Colour
 
 | Token | Value | For |
 | --- | --- | --- |
-| `--ground` | #070910 | The page: almost-black navy |
-| `--raised` | #101522 | A surface: cards, panels |
-| `--elevated` | #171e2d | A surface above a surface |
-| `--line`, `--line-soft` | #232a3c, #171c29 | Fine borders and separators |
-| `--text` | #f4f5ff | Main text |
-| `--quiet` | #8991a8 | Secondary text. There is no third, dimmer text colour: it would fall below 4.5:1 on the raised surfaces |
-| `--accent` | #8b9dff | Indigo: what can be pressed, and what is chosen. Text on it is `--ground` (7.9:1) |
-| `--cyan` | #55d6d2 | What is good, checked or happening now |
-| `--highlight` | #e7c7ff | Lilac, rare: the end of the big answer's fade |
-| `--sodium` | #e5b36b | Amber, the one warm colour: cautions, "not checked" labels, and city light. Not in the brief; added so a caution never looks like decoration |
-| `--glass`, `--glass-line` | navy at 66%, white at 9% | The bar of screens and buttons over pictures, blurred behind |
+| `--ground` | #080d18 | Night: the page. Deep navy, never black |
+| `--raised` | #111b2c | Deep: cards and sheets |
+| `--elevated` | #18263b | Dusk: a surface above a surface |
+| `--line`, `--line-soft` | #26354d, #1a2639 | Fine borders and separators |
+| `--text` | #e9edf5 | Starlight: main text, 13:1 or more on every surface |
+| `--quiet` | #95a3bc | Haze: secondary text, 6:1 or more on every surface |
+| `--accent` | #a9c7ff | Moonlight: what can be pressed, and what is chosen. Text on it is `--ground` (11.4:1) |
+| `--good` (`--cyan`) | #8fd8c6 | A night worth going out for |
+| `--maybe` | #c8d2e4 | A maybe |
+| `--sodium` | #e8b36a | Amber, the one warm colour: "not checked", cautions and town light |
 
-The sky's own colours (stars, twilight, the Milky Way, the Moon) and the Learn diagrams are drawings, not interface, and keep their own colours. Nothing glows.
+The only gradients are inside pictures: the real twilight in the sky, and the soft fade under a photograph's words. Frosted glass is kept for the tab bar and for small controls over photographs.
 
 ### Light
 
-Dark is the default and the night's own look. A light look is there for reading by day, chosen from the round button at the top right of every screen: Dark, Light, or Same as this phone (the default, which follows the device as it changes). The choice stays on the device under `cosmos:appearance`, and a few lines at the top of [src/app.html](../src/app.html) apply it before the page is drawn, so a light page never flashes dark.
+Dark is the default and the night's own look. A light look is there for planning by day, chosen from the round button at the top right of every screen: Dark, Light, or Same as this phone. The choice stays on the device under `cosmos:appearance`, and a few lines at the top of [src/app.html](../src/app.html) apply it before the page is drawn.
 
 | Token | Light value |
 | --- | --- |
-| `--ground`, `--raised`, `--elevated` | #f3f5fa, #ffffff, #e9ecf5 |
-| `--line`, `--line-soft` | #d2d7e5, #e2e6ef |
-| `--text`, `--quiet` | #0c0f1e, #4f566e |
-| `--accent` | #3c4ed4, with white text on it |
-| `--cyan`, `--highlight`, `--sodium` | #08746f, #7a3cb0, #8f5300: the same teal, lilac and amber, deepened until each reads at 4.5:1 or more on white |
+| `--ground`, `--raised`, `--elevated` | #f2f4f8, #ffffff, #e7ecf4 |
+| `--line`, `--line-soft` | #d3dae6, #e3e8f0 |
+| `--text`, `--quiet` | #0b1324, #4b586f |
+| `--accent` | #2a56b0, with white text on it |
+| `--good`, `--sodium` | #0c6d5c, #8a5200 |
 
-Anything that pictures the night keeps the dark colours in either look, by carrying the class `stays-dark`: the sky panel, the Explore Milky Way picture, the close-up pages, the maps, the horizon strip, the timeline's bars, and the Learn drawings (on a light page they sit on a dark card). Inside it the tokens take their dark values again. [tests/theme.test.ts](../tests/theme.test.ts) checks that both looks keep every text colour readable and that the early script agrees with the app. In the phone app, the clock and battery at the top follow what lies under them: light over a picture of the sky or a dark page, dark over a light page.
-
-Links inside sentences keep an underline, because indigo is only 2.3:1 against white text and colour alone would not tell them apart.
+Anything that pictures the night keeps the dark colours in either look, by carrying the class `stays-dark`: the sky panel, photographs of places and events, the horizon strip and the timeline's bars. Maps are the other way round: light street maps in either look, carrying `stays-light`, so their zoom buttons, pins and the Town light switch take the light colours.
 
 ## Type
 
-The device's own fonts: SF Pro and SF Mono on Apple devices, the nearest system faces elsewhere. No font file is downloaded or bundled; SF Pro's licence does not allow bundling it into a web page. The monospaced face is for measurements, times and positions (`.number`, `dd`, `.when`), so their digits line up.
+| Face | Role |
+| --- | --- |
+| Instrument Serif 400 | Headings (`h1`, `h2`, `.serif`), place and event names, the wordmark, day numbers |
+| Inter, variable | Everything a person reads and presses. Lined-up digits (`.tabular`) for times in sentences |
+| IBM Plex Mono 400 and 500 | Numbers for the curious (`.tech`, `.number`), the timeline's hours and the horizon's degrees |
 
-1rem is the body size, 17 px, as on iOS. On iPhone and iPad it is the reader's own text size (Dynamic Type, through `font: -apple-system-body`), and everything set in rem follows it.
+All three are bundled in `static/fonts` (SIL Open Font Licence, kept in [licences](licences)), so no font is fetched from another site. 1rem is the body size, 17 px, as on iOS, and on iPhone and iPad it follows the reader's own text size.
 
-| Token | Points | Apple's style |
+| Token | Size | For |
 | --- | --- | --- |
-| `--type-caption-2` | 11 | Caption 2 |
-| `--type-caption-1` | 12 | Caption 1 |
-| `--type-footnote` | 13 | Footnote |
-| `--type-subhead` | 15 | Subheadline |
-| `--type-callout` | 16 | Callout |
-| `--type-body`, `--type-headline` | 17 | Body; Headline at weight 600 |
-| `--type-title-3` | 20 | Title 3 |
-| `--type-title-2` | 22 | Title 2 |
-| `--type-title-1` | 28 | Title 1 |
-| `--type-large-title` | 34 | Large Title |
-| `--type-display` | 34 to 51 | A section's own headline, growing with the window |
+| `--type-caption-2` to `--type-large-title` | 11 to 34 pt | Apple's text styles, as before, for all sans text |
+| `--type-serif-card` | 26 pt | A place or event on a card |
+| `--type-serif-section` | 30 to 40 pt | A section's heading |
+| `--type-serif-title` | 40 to 64 pt | A page's own name |
+| `--type-serif-hero` | 48 to 92 pt | Home's headline |
 
-Every component takes its sizes from these tokens; a test refuses any other rem size. The big answer (`.big`, see [BigAnswer.svelte](../src/lib/ui/BigAnswer.svelte)) is the exception by design: as wide as its column allows (see [fit.ts](../src/lib/ui/fit.ts)), bold, tightly spaced, rising once from its baseline.
+## Space, corners and layout
 
-## Space, corners and motion
+- **Space:** a quarter-rem step, `--space-1` (0.25rem) to `--space-8` (4rem). `--gutter` is the page's side margin, 1.25rem on phones and 2rem on wide screens. `--page` (76rem) is the widest a page runs, `--measure` (40rem) the widest a column of reading runs. Text is left-aligned everywhere.
+- **Corners, by what a thing is:** `--radius-s` (10 px) for controls, labels and thumbnails; `--radius-m` (16 px) for cards and buttons; `--radius-l` (24 px) for large photographs, sheets and the tab bar; chips and the search field are fully round.
+- **Rails:** a row of cards that runs past the edge of a phone and snaps into place (`.rail`). On wide screens the five ways in on Home become one row.
 
-- **Space:** a quarter-rem step, `--space-1` (0.25rem) to `--space-8` (4rem).
-- **Corners:** three sizes, chosen by what a thing is, not applied to everything. `--radius-s` (8 px) for controls, chips, labels and inputs; `--radius-m` (14 px) for buttons and cards; `--radius-l` (28 px) for pictures, sheets and the bar of screens.
-- **Motion:** one orchestrated moment per screen (the big answer's rise) and motion that answers a touch: buttons give way slightly when pressed, folded sections turn their chevron, the bar's lit panel slides with a slight spring. All of it stops for people who ask for less motion, and the bar loses its glass for people who ask for less transparency.
+## The four tabs
 
-## The bar of screens
+A floating glass bar along the bottom of phones, and a glass capsule in the header on wide screens. Pressing the tab you are on takes you back to its top.
 
-A floating glass bar along the bottom of phones, and a glass capsule along the top of wide screens. Its lit panel slides to the screen you are on. Pressing the screen you are already on takes you back to its top, as on iPhone, and in the app every press is felt.
+| Tab | Address | Holds |
+| --- | --- | --- |
+| Home | `/`, `/events`, `/event#id=…` | The real sky over the town on the night chosen (Tonight, Tomorrow, This weekend), the headline, a search for any place, the answer for that night, what to look for, how many stars, five ways in by what people want to see, dark places nearby, and coming events. Events and each event's page belong here |
+| Explore | `/explore`, `/place#…`, `/discover` | Every dark place Cosmos found in the six states, as photographs and on a map with the 2025 glow of town light, with filters in everyday words (Nearby, Weekend getaway, Dark skies, Easy to reach, Best views, Great for beginners). A place's page, and the drive-time planner for Bengaluru and Hyderabad, belong here |
+| Plans | `/plans`, `/plans/new#…`, `/plans/view#id=…` | Nights out the person planned. A plan is made in seven steps on one page: where, which night, will the sky be good, when to look up, getting there, the plan, save it |
+| Saved | `/saved` | Saved places and events, the next plan, and places looked at lately |
 
-| Screen | Address | Its question | Now | Rebuilt in |
-| --- | --- | --- | --- | --- |
-| Home | `/` | Is tonight worth it? | The date and the answer over tonight's sky, with one button into the full sky; the week's nights; why, in three readings; how many stars you could see from your start and in the darkest areas you can reach; what to look for; the next two events. Rise and set times, the rules and the credits fold away | Done (Phase 2), made simpler 30 December 2026 |
-| Explore | `/explore` | What am I looking at? | Learn's five questions. Articles stay at `/learn/…`; close-ups at `/closer/…` light this screen | Phase 3 |
-| Discover | `/discover` | Where should I go? | The answer and one question, where you start. Once it is chosen, the trip folds to one line ("From 2nd Block. The next 7 nights, by car, up to 3 hours."), and the darkest areas follow, each with its full plan folded. Your own spot, reading the map and the sources are rows at the end | Phase 4 |
-| Planner | `/planner` | How will the night be? | Any spot in six states, found by name or coordinates, on any night: the answer, then the oversized amber asterisk (nobody has checked the spot), the best hours, and a timeline from sunset to sunrise. How dark it is, the land around, the Milky Way's heart and what to look for are rows that open; unchecked dark spots nearby follow | Phase 5, built December 2026 |
-| Events | `/events` | What is worth waiting for? | The next event over its sky, what is worth a look this year, then the year as one row a month, naming its events; this month is open | Phase 6 |
+Choices and places live in the address after "#", which browsers never send to any host. Everything kept (saved items, plans, places looked at) stays on the device, in the browser's storage.
 
-The drawings follow the look of Apple's symbols but are Cosmos's own: Apple's symbols may only be used in native apps.
+The Learn articles (`/learn/…`) and the close-ups (`/closer/…`) still work at their addresses, outside the four tabs. The old Planner address sends its links to the place page, which runs the same night report.
 
-## Simple first
+## Photographs
 
-Each screen opens with its answer and one thing to do. What most people will not need is still there, one tap away, in a row that opens: `details.fold` in [src/app.css](../src/app.css), a name on the left and a chevron on the right, with an optional second line saying what is inside. The sky is a picture until it is opened: the time it shows and one "Explore the sky" button sit under it, and the turning arrows, where you are standing, holding the phone up and the time slider live in the full view.
+- **Places:** `npm run place-photos` ([scripts/build-place-photos.mjs](../scripts/build-place-photos.mjs)) asks Wikimedia Commons for geotagged photographs within 6 km of each place, keeps only open licences that allow reuse with credit (CC BY, CC BY-SA, CC0, public domain), leaves out pictures of living things, maps, rooms, people and vehicles, and saves small copies in `static/photos`. A person then looks over the picks: titles turned down are listed in `scripts/place-photos-rejects.json` and never picked again, and a place left without a good photo shows "No photo of this place yet" rather than a borrowed view. Each photo keeps its author, licence, year and distance, and the place's page shows them.
+- **Kinds of sight:** `npm run sky-photos` ([scripts/build-sky-photos.mjs](../scripts/build-sky-photos.mjs)) downloads seven photographs chosen by hand from NASA's image library (public domain) and Wikimedia Commons (CC BY 4.0), each with a caption saying what it shows.
+
+## Maps
+
+Every map (Explore, the Places map, the Plan map and the developer's darkness map) is a light street map in the familiar colours of everyday map apps, the same in the dark and the light look, drawn from Cosmos's own short list of layers ([src/lib/map/style.ts](../src/lib/map/style.ts), `MAP`):
+
+| Colour | Value | For |
+| --- | --- | --- |
+| Land, towns | #f1f3f4, #e8eaed | The ground, and built-up areas a shade darker |
+| Woods, parks | #d4ead0, #c6e6c1 | Forest, and protected land |
+| Water | #aadaff | Sea, lakes and rivers, with the seas named in blue italics |
+| Highways | #fde293 with a #eab94e edge | Motorways and trunk roads |
+| Roads | #ffffff with a #d5d8dc edge | Every other road |
+| Names | #202124, #3c4043, #5f6368 on a white halo | Cities, towns, villages |
+
+Over it, places are round dots with a white edge, a deeper blue the darker their sky, and the starting point is a ring. Zoom buttons and the Town light switch are white, lifted off the map by a shadow. On the Plan map the drive-time lines are dark with a white edge and the chosen route is blue.
+
+The glow of town light is the 2025 sky glow. Its pictures and the regions' overlay tiles keep their navy-to-white ramp in their bytes; as each loads, [src/lib/map/repaint.ts](../src/lib/map/repaint.ts) swaps its palette for `GLOW_ON_MAP` ([src/lib/map/glow.ts](../src/lib/map/glow.ts)), leaving every pixel as it was. The countryside, below about half a natural sky's light, is left clear; then the glow warms from pale yellow through amber to deep orange-brown, darker and less see-through as town light grows. Every legend draws the same colours over the same land (`glowLegend`).
+
+Explore's map covers the six states. No rectangle that holds Tamil Nadu's coast can leave out northern Sri Lanka, so `exploreStyle` draws one shape over Sri Lanka in the colour of the sea, above everything: no border, name or glow of another country ever shows. Every other neighbour lies outside its bounds. No layer draws a border: land cover, parks and towns are filled shapes only, and the only names are of cities, towns, villages and seas ([tests/map.test.ts](../tests/map.test.ts)). The glow is switched on and off with "Town light".
 
 ## Rules that do not change with the look
 
 - No sample or invented data anywhere. An empty screen says what is missing and what to do.
-- What Cosmos cannot vouch for is always visible: the amber `.trust` label, restricted land, the draft notice. Only caveats fold away.
-- Contrast of at least 4.5:1 for text on every surface, visible keyboard focus, and names for every control.
+- Contrast of at least 4.5:1 for text on every surface, visible keyboard focus, a "Skip to content" link, and names for every control.
+- Links inside sentences keep an underline.

@@ -57,7 +57,7 @@
 	});
 </script>
 
-<div class="map stays-dark" role="region" aria-label="Map of town light around {name}">
+<div class="map stays-light" role="region" aria-label="Map of town light around {name}">
 	<div class="box" bind:this={box}></div>
 	{#if phase !== 'ready'}
 		<p role="status">{phase === 'loading' ? 'Opening the map…' : 'The map did not open.'}</p>
@@ -97,25 +97,23 @@
 		right: 0;
 		bottom: 0;
 		padding: 0.15rem 0.5rem;
-		background: rgb(7 9 16 / 0.75);
+		background: rgb(255 255 255 / 0.8);
 		color: var(--quiet);
 		font-size: var(--type-footnote);
 	}
 	.credit a {
 		color: inherit;
 	}
+	/* Zoom buttons: white, lifted off the map by a shadow, as on everyday street maps. */
 	.box :global(.maplibregl-ctrl-group) {
-		border: 1px solid var(--line);
 		border-radius: var(--radius-s);
 		overflow: hidden;
 		background: var(--raised);
+		box-shadow: 0 1px 4px rgb(0 0 0 / 0.28);
 	}
 	.box :global(.maplibregl-ctrl-group button) {
 		width: 2.75rem;
 		height: 2.75rem;
-	}
-	.box :global(.maplibregl-ctrl-icon) {
-		filter: invert(1);
 	}
 	section {
 		max-width: 46rem;

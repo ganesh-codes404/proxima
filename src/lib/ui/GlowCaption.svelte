@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { GLOW_RAMP } from '#lib/map/glow.ts';
+	import { glowLegend } from '#lib/map/glow.ts';
+	import { MAP } from '#lib/map/style.ts';
 
 	/** The year the light stands for, from the overlay's own record. */
 	let { dataYear }: { dataYear: number } = $props();
 
-	const ramp = `linear-gradient(90deg, #070910, rgb(${GLOW_RAMP.from.join(' ')}) 25%, rgb(${GLOW_RAMP.to.join(' ')}))`;
+	const ramp = glowLegend(MAP.land);
 </script>
 
 <div class="caption">

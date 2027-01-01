@@ -678,7 +678,7 @@
 	.words {
 		margin-bottom: 8rem;
 	}
-	.words :global(:is(button, a)),
+	.words :global(:is(button, a, input, label, .search)),
 	.over button,
 	.tools :global(:is(button, a, input, label)) {
 		pointer-events: auto;
@@ -746,7 +746,7 @@
 	}
 	.sign {
 		fill: var(--faint);
-		font: 400 var(--type-caption-2) var(--numbers);
+		font: 500 var(--type-caption-2) var(--body);
 		stroke: none;
 	}
 	.sign.main {
@@ -760,9 +760,9 @@
 	}
 	.tools {
 		width: 100%;
-		max-width: 46rem;
+		max-width: calc(var(--page) + 2 * var(--gutter));
 		margin: auto auto 0;
-		padding: 0 1.25rem 0.75rem;
+		padding: 0 var(--gutter) 0.75rem;
 	}
 	.small .tools {
 		padding-bottom: 0.25rem;
@@ -781,7 +781,7 @@
 		flex: 0 1 9.5rem;
 		white-space: nowrap;
 		color: var(--quiet);
-		font: 400 var(--type-footnote) var(--numbers);
+		font: 500 var(--type-footnote) var(--body);
 		text-align: center;
 	}
 	.over .aim {
@@ -858,7 +858,7 @@
 	}
 	.calm p {
 		color: var(--quiet);
-		font: 400 var(--type-footnote) var(--numbers);
+		font: 500 var(--type-footnote) var(--body);
 	}
 	.calm .btn {
 		display: inline-flex;

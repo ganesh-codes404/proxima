@@ -2,7 +2,6 @@
 	import { dev } from '$app/env';
 	import { regionById } from '#lib/regions/regions.ts';
 	import { regionFiles } from '#lib/regions/files.ts';
-	import Header from '#lib/ui/Header.svelte';
 	import { place } from '#lib/ui/place.svelte.ts';
 	import PlanScreen from '#lib/ui/PlanScreen.svelte';
 
@@ -23,7 +22,6 @@
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<Header />
 <p class="note" role="note">
 	<strong>Invented places.</strong> Only you can see this, because the app is running in development. The places, their trips, darkness, hills and weather
 	are all invented, to check the Plan screen before any real place is published. The starting neighbourhoods, travel-time lines and darkness map are real.

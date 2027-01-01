@@ -1,6 +1,7 @@
 // Draws the place list's sky glow picture and prints the level at each destination. Run by hand, only when the
 // sky glow changes:
 //   npm run sky-glow
+//   npm run sky-glow -- --wide   the picture under Explore's map instead: all the six states, at half the detail
 // It reads the 2025 sky glow the pipeline makes into its cache (pipeline/cosmos_pipeline/skyglow.py): the 2015 world
 // atlas of sky brightness (https://doi.org/10.5880/GFZ.1.4.2016.001, CC BY-NC 4.0) raised by the growth of NASA
 // Black Marble satellite light from 2014 to 2025. Any pipeline step that reads the sky glow makes it.
@@ -8,7 +9,7 @@ import { closeSync, openSync, readFileSync, readSync, writeFileSync } from 'node
 import { crc32, deflateSync } from 'node:zlib';
 import { destinations } from '../src/content/destinations/index.ts';
 import { GLOW_RAMP, glowBand, glowShade, NATURAL_SKY } from '../src/lib/map/glow.ts';
-import { REGION } from '../src/lib/map/region.ts';
+import { REGION, STATES_GLOW } from '../src/lib/map/region.ts';
 
 const folder = new URL('../pipeline/cache/skyglow/', import.meta.url);
 const made = JSON.parse(readFileSync(new URL('made.json', folder), 'utf8'));
@@ -42,18 +43,23 @@ function pixel(column, row) {
 }
 const brightness = ({ lat, lon }) => pixel(Math.floor((lon - LEFT) / CELL), Math.floor((TOP - lat) / CELL));
 
+// The six states fill the sky glow's own extent; Explore draws it at half the detail, which a whole-state view cannot show.
+const WIDE = process.argv.includes('--wide');
+const BOX = WIDE ? STATES_GLOW : REGION;
+const STEP = WIDE ? 2 : 1;
+
 // Web maps stretch north and south, so rows are spaced the way the map draws them.
 const stretch = (lat) => Math.asinh(Math.tan((lat * Math.PI) / 180));
 const flatten = (y) => (Math.atan(Math.sinh(y)) * 180) / Math.PI;
-const [top, bottom] = [stretch(REGION.north), stretch(REGION.south)];
-const width = Math.round((REGION.east - REGION.west) / CELL);
-const height = Math.round((width * (top - bottom)) / (((REGION.east - REGION.west) * Math.PI) / 180));
+const [top, bottom] = [stretch(BOX.north), stretch(BOX.south)];
+const width = Math.round((BOX.east - BOX.west) / (CELL * STEP));
+const height = Math.round((width * (top - bottom)) / (((BOX.east - BOX.west) * Math.PI) / 180));
 const SHADES = 64;
 const rows = Buffer.alloc(height * (width + 1));
 for (let y = 0; y < height; y++) {
 	const lat = flatten(top - ((y + 0.5) / height) * (top - bottom));
 	for (let x = 0; x < width; x++) {
-		const value = brightness({ lat, lon: REGION.west + (x + 0.5) * CELL });
+		const value = brightness({ lat, lon: BOX.west + (x + 0.5) * CELL * STEP });
 		rows[y * (width + 1) + 1 + x] = Math.round(glowShade(value / NATURAL_SKY) * (SHADES - 1));
 	}
 }
@@ -79,8 +85,9 @@ const picture = Buffer.concat([
 	chunk('IDAT', deflateSync(rows, { level: 9 })),
 	chunk('IEND', Buffer.alloc(0))
 ]);
-writeFileSync(new URL('../src/content/sky-glow.png', import.meta.url), picture);
+writeFileSync(new URL(WIDE ? '../src/content/sky-glow-wide.png' : '../src/content/sky-glow.png', import.meta.url), picture);
 console.log(`Drew ${width} by ${height}, ${Math.round(picture.length / 1024)} KB`);
+if (WIDE) process.exit(0);
 for (const { id, at } of destinations) {
 	const value = brightness(at);
 	console.log(`${id}: level ${glowBand(value)}, ${(value / NATURAL_SKY).toFixed(2)} times a natural sky, in ${made.year}`);

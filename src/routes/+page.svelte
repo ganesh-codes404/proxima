@@ -8,31 +8,38 @@
 	import * as words from '#lib/tonight/words.ts';
 	import { yearAhead, type Entry } from '#lib/coming-up/calendar.ts';
 	import { loadClearNights, type ClearNights } from '#lib/coming-up/clear-nights.ts';
-	import { dayAndMonth, dayOnly, eventName, ratingWord } from '#lib/coming-up/words.ts';
 	import { isApp } from '#lib/app.ts';
-	import { closerTo, worldFor } from '#lib/closer/worlds.ts';
 	import { litAt } from '#lib/coming-up/calendar.ts';
-	import BigAnswer from '#lib/ui/BigAnswer.svelte';
-	import GlobeThumb from '#lib/ui/GlobeThumb.svelte';
-	import Header from '#lib/ui/Header.svelte';
+	import { kmFrom, loadCatalogue, loadPhotos, type Photos, type Place } from '#lib/places/catalogue.ts';
+	import { skyPhoto, type SkyPhotoKey } from '#lib/places/sky-photos.ts';
+	import { bestWindow, chanceFor } from '#lib/tonight/chances.ts';
+	import ClearChance from '#lib/ui/ClearChance.svelte';
+	import EventCard from '#lib/ui/EventCard.svelte';
 	import MoonFace from '#lib/ui/MoonFace.svelte';
+	import PlaceCard from '#lib/ui/PlaceCard.svelte';
+	import PlaceSearch from '#lib/ui/PlaceSearch.svelte';
 	import { place } from '#lib/ui/place.svelte.ts';
 	import SkyPanel, { type Gaze } from '#lib/ui/SkyPanel.svelte';
 	import StarsTonight from '#lib/ui/StarsTonight.svelte';
 	import { hourAt } from '#lib/planner/haze.ts';
-	import TimeSlider from '#lib/ui/TimeSlider.svelte';
 	import { judge, viewingHours } from '#lib/verdict/verdict.ts';
 	import { createWeatherProvider } from '#lib/weather/client.ts';
 	import { createPhoneWeatherProvider } from '#lib/weather/on-phone.ts';
 
+	// Home: what Cosmos is for, in the first few seconds. The real sky over your town on the night you choose, a way to
+	// find somewhere to see it from, and what is worth going out for. Everything is worked out on this device; only
+	// the forecast for the town's 10 km square is asked for.
+
 	const weatherProvider = isApp ? createPhoneWeatherProvider() : createWeatherProvider();
 	const ASK_AGAIN_AFTER = 3_600_000;
+	const NEAR_KM = 260;
 
+	type When = 'tonight' | 'tomorrow' | 'weekend';
 	const city = $derived(place.city);
 	const now = $derived(place.now);
-	let chosenDate = $state<string | null>(null);
-	let chosenTime = $state.raw<Date | null>(null);
+	let when = $state<When>('tonight');
 	let chosenGaze = $state.raw<Gaze | null>(null);
+	let chosenTime = $state.raw<Date | null>(null);
 	let weather = $state.raw<Result<HourWeather[]> | null>(null); // null while asking
 	let askedAt = 0;
 	let askedFor = '';
@@ -48,17 +55,41 @@
 			return { night, date: night.date, isTonight: i === 0, outlook: judge(night, hours, time), growing: litAt(addHours(night.date, 1)) > litAt(addHours(night.date, 0)) };
 		});
 	});
+	/** Saturday night is the weekend's night; on a Saturday, that is tonight. */
+	const weekendDate = $derived(week.find(({ date }) => new Date(`${date}T12:00:00Z`).getUTCDay() === 6)?.date ?? null);
+	const chosenDate = $derived(when === 'tonight' ? week[0]?.date : when === 'tomorrow' ? week[1]?.date : weekendDate);
 	const shown = $derived(week.find(({ date }) => date === chosenDate) ?? week[0]);
 	const outlook = $derived(shown?.outlook.known ? shown.outlook : null);
 	const best = $derived(outlook?.best ?? null);
-	const planetTimes = $derived(shown ? planets.map((planet) => ({ planet, up: planetHours(planet, city.at, shown.night) })) : []);
 	const evening = $derived(shown && now && eveningOf(shown.night, best, now));
 	const things = $derived(evening ? whatToSee(city.at, evening) : []);
-	const reply = $derived(shown ? words.shortAnswer(shown.outlook, shown) : null);
-	const goFor = $derived(shown ? words.forWhat(shown.outlook, things) : null);
 	const seen = $derived(evening && words.conditions(hours, evening));
+	const planetTimes = $derived(shown ? planets.map((planet) => ({ planet, up: planetHours(planet, city.at, shown.night) })) : []);
 
-	// The moment the night is shown at until someone chooses a time: now, or half an hour into the best hours.
+	/** The chance of a clear evening, or of clear hours before dawn when those are much likelier: from the four models up to a week ahead. */
+	const chance = $derived.by(() => {
+		if (!shown || !firstNight) return null;
+		const ask = (window: 'evening' | 'beforeDawn') =>
+			chanceFor({ hours, outlook: null, file: records, at: city.at, date: shown.date, today: firstNight.date, window });
+		return bestWindow(ask('evening'), ask('beforeDawn'));
+	});
+
+	/** The night in one plain line: the answer, then when. */
+	const verdict = $derived.by(() => {
+		if (!shown) return null;
+		const o = shown.outlook;
+		if (!weather) return { answer: 'Checking the clouds…', tone: 'plain', line: `Asking for the forecast over ${city.name}.` };
+		if (!o.known) {
+			if (o.reason === 'nearly-over') return { answer: 'Nearly morning', tone: 'plain', line: 'The sky is about to get light. Tomorrow night is next.' };
+			return { answer: 'Forecast not ready', tone: 'plain', line: weather.ok ? 'The forecast does not reach this night yet. The sky itself is below.' : words.weatherTrouble(weather.reason) };
+		}
+		const from = best ? words.clock(best.from) : null;
+		if (o.verdict === 'worth-it') return { answer: from ? `Worth it from ${from}` : 'Worth it', tone: 'yes', line: words.forWhat(o, things) ?? 'A clear, dark stretch of sky.' };
+		if (o.verdict === 'maybe') return { answer: from ? `Maybe, from ${from}` : 'Maybe', tone: 'maybe', line: words.forWhat(o, things) ?? 'Some cloud or haze may get in the way.' };
+		return { answer: shown.isTonight ? 'Not tonight' : 'Skip this night', tone: 'no', line: words.betterNight(week, shown.date) ?? 'Cloud or rain are likely through the dark hours.' };
+	});
+
+	// The moment the sky is shown at until someone chooses: now, or half an hour into the best hours.
 	const moment = $derived.by(() => {
 		if (!shown || !now) return null;
 		const viewing = viewingHours(shown.night);
@@ -70,8 +101,6 @@
 	const thisHour = $derived(
 		time && hours.find((hour) => Date.parse(hour.time) <= time.getTime() && time.getTime() < Date.parse(hour.time) + 3_600_000)
 	);
-	// Until someone chooses, face the first thing worth seeing that is up. The key is plain text, so the
-	// view turns when the night, town or suggestions change, and not on every tick of the clock.
 	const openingKey = $derived([shown?.date, city.id, ...things.map((thing) => thing.id)].join());
 	const opening = $derived<Gaze>({ ids: openingKey.split(',').slice(2) });
 
@@ -80,170 +109,123 @@
 		const asked = city;
 		askedFor = asked.id;
 		const answer = await weatherProvider.forecast(roundPoint(asked.at));
-		if (asked.id !== city.id) return; // the city changed while waiting
-		// Keep showing a forecast we already have if a later refresh fails.
+		if (asked.id !== city.id) return;
 		if (answer.ok || !weather?.ok) weather = answer;
 	}
 	function tryAgain() {
 		weather = null;
 		void askWeather();
 	}
-	function chooseNight(date: string) {
-		stop();
-		chosenDate = date;
+	function choose(next: When) {
+		when = next;
 		chosenTime = chosenGaze = null;
 	}
-
-	// Runs when the page opens, when the town changes, and every minute after that.
 	$effect(() => {
 		const { city, now } = place;
 		if (!now) return;
 		untrack(() => {
 			if (city.id !== askedFor) {
-				chosenDate = chosenTime = chosenGaze = null;
+				chosenTime = chosenGaze = null;
 				tryAgain();
 			} else if (Date.now() - askedAt > ASK_AGAIN_AFTER) void askWeather();
-			if (chosenDate && chosenDate < nightOf(now)) chooseNight(nightOf(now));
 		});
 	});
 
 	let records = $state.raw<ClearNights | null>(null);
+	let catalogue = $state.raw<Place[] | null>(null);
+	let photos = $state.raw<Record<string, Photos>>({});
+	let catalogueFailed = $state(false);
 	onMount(() => {
 		void loadClearNights().then((loaded) => (records = loaded), () => {});
+		void loadCatalogue().then((loaded) => (catalogue = loaded), () => (catalogueFailed = true));
+		void loadPhotos().then((loaded) => (photos = loaded), () => {});
 		const backOnline = () => void (weather?.ok || tryAgain());
 		window.addEventListener('online', backOnline);
 		return () => window.removeEventListener('online', backOnline);
 	});
-	const today = $derived(firstNight?.date);
-	// The next two events worth a look, from the same year of events as the Events screen.
-	const upcoming = $derived<Entry[]>(today && records ? yearAhead(city.at, new Date(), records).filter(({ rating }) => rating !== 'skip').slice(0, 2) : []);
+	const upcoming = $derived<Entry[]>(firstNight && records ? yearAhead(city.at, new Date(), records).filter(({ rating }) => rating !== 'skip').slice(0, 3) : []);
 
-	// Playing runs from now, or from sunset, to sunrise in about half a minute.
-	let playing = $state(false);
-	let playFrame = 0;
-	function stop() {
-		playing = false;
-		cancelAnimationFrame(playFrame);
-	}
-	function play() {
-		if (playing) return stop();
-		if (!shown?.night.sunset || !shown.night.sunrise || !time) return;
-		const [from, until] = [shown.night.sunset.getTime(), shown.night.sunrise.getTime()];
-		let at = time.getTime() > until - 1_800_000 ? from : Math.max(from, time.getTime());
-		playing = true;
-		let before = performance.now();
-		const step = (now: number) => {
-			at += (Math.min(60, now - before) / 28_000) * (until - from);
-			before = now;
-			chosenTime = new Date(Math.min(at, until));
-			if (at >= until) stop();
-			else playFrame = requestAnimationFrame(step);
-		};
-		playFrame = requestAnimationFrame(step);
-	}
-	onMount(() => stop);
+	/** The dark places within a long day's drive: those someone has photographed first, then the darkest, then the nearest. */
+	const nearby = $derived.by(() => {
+		if (!catalogue) return [];
+		const rank = { excellent: 0, good: 1, 'some-glow': 2, bright: 3 } as const;
+		return catalogue
+			.map((p) => ({ place: p, km: kmFrom(p, city.at) }))
+			.filter(({ km, place }) => km <= NEAR_KM && (place.level === 'excellent' || place.level === 'good'))
+			.toSorted((a, b) => Number(!photos[a.place.id]) - Number(!photos[b.place.id]) || rank[a.place.level] - rank[b.place.level] || a.km - b.km)
+			.slice(0, 8);
+	});
 
 	let top: HTMLElement;
 	async function findInSky(thing: ThingToSee) {
-		stop();
 		chosenTime = thing.time;
 		chosenGaze = { ids: [thing.id] };
 		await tick();
-		const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-		top.scrollIntoView({ behavior: still ? 'auto' : 'smooth' });
-		top.focus({ preventScroll: true });
+		top.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
 	}
 
-	const nightWord = $derived(shown?.isTonight ? 'tonight' : shown ? `on ${words.weekday(shown.date)}` : '');
+	const kinds: { key: SkyPhotoKey; name: string; href: string; line: string }[] = [
+		{ key: 'dark-skies', name: 'Dark skies', href: '/explore#f=dark', line: 'Places far from town light' },
+		{ key: 'meteors', name: 'Meteor showers', href: '/events#meteors', line: 'Shooting stars, by the dozen' },
+		{ key: 'moon', name: 'Moon watching', href: '/events#moon', line: 'Phases, eclipses, moonrise' },
+		{ key: 'planets', name: 'Planets', href: '/events#planets', line: 'Which are up, and when' },
+		{ key: 'milky-way', name: 'Milky Way', href: '/events#milky-way', line: 'The best months and places' }
+	];
+	const whenWords: Record<When, string> = { tonight: 'Tonight', tomorrow: 'Tomorrow', weekend: 'This weekend' };
+	const nightName = $derived(shown?.isTonight ? 'Tonight' : shown ? words.weekday(shown.date) : 'Tonight');
 	const clockOr = (moment: Date | null) => (moment ? words.clock(moment) : 'Not this night');
+	const hero = skyPhoto('hero');
 </script>
 
 <svelte:head>
-	<title>Cosmos: is tonight worth it?</title>
-	<meta name="description" content="Find out if tonight's sky over your Indian town is worth stepping out for, and what to look for." />
-	<meta name="theme-color" content="#070910" />
+	<title>Cosmos: find beautiful night skies</title>
+	<meta name="description" content="Find beautiful night skies near you, discover dark places to go, and plan a night under the stars, anywhere in India." />
+	<meta name="theme-color" content="#080d18" />
 </svelte:head>
 
-<div class="top" bind:this={top} tabindex="-1">
-	<SkyPanel
-		{city}
-		{time}
-		{things}
-		gaze={chosenGaze ?? opening}
-		cloudPct={thisHour?.cloudPct ?? null}
-		haze={thisHour?.haze ?? null}
-		opening
-	>
-		<Header />
-		<div class="answer">
-			{#if shown}<p class="dateline">{words.fullDate(shown.date)}</p>{/if}
-			{#if !shown}
-				<BigAnswer ask="Is tonight worth it?" answer="Looking…" heading={false}>
-					<p>Working out tonight's sky…</p>
-					<noscript><p>Cosmos works out the sky in your browser, so it needs JavaScript.</p></noscript>
-				</BigAnswer>
-			{:else if !weather}
-				<BigAnswer ask={words.askFor(shown)} answer="Checking…" heading={false} largest={80}>
-					<p role="status">Checking the clouds over {city.name}…</p>
-				</BigAnswer>
-			{:else if reply}
-				<BigAnswer ask={words.askFor(shown)} answer={reply.answer} tone={reply.tone} heading={false} largest={88}>
-					{#if goFor}<p class="for">{goFor}</p>{/if}
-					<p class="hours" role="status">
-						{#if shown.outlook.known && best}
-							{words.bestHours(best, now!)}
-						{:else if shown.outlook.known}
-							{words.betterNight(week, shown.date) ?? 'Choose another night below.'}
-						{:else if shown.outlook.reason === 'nearly-over'}
-							Choose another night below.
-						{:else}
-							The sky is still right. Only the weather is missing.
-						{/if}
-					</p>
-				</BigAnswer>
-			{/if}
+<div class="hero" bind:this={top}>
+	<SkyPanel {city} {time} {things} gaze={chosenGaze ?? opening} cloudPct={thisHour?.cloudPct ?? null} haze={thisHour?.haze ?? null} opening>
+		<div class="intro">
+			<h1>The universe is closer than you think.</h1>
+			<p class="lede">Find beautiful night skies, discover incredible places and plan your next adventure.</p>
+			<div class="find">
+				<PlaceSearch large />
+				<div class="when" role="group" aria-label="Which night">
+					{#each Object.entries(whenWords) as [value, label] (value)}
+						<button type="button" class="chip" aria-pressed={when === value} onclick={() => choose(value as When)}>{label}</button>
+					{/each}
+				</div>
+			</div>
 		</div>
-		{#snippet tools()}
-			{#if shown && time}
-				<TimeSlider
-					night={shown.night}
-					{time}
-					weather={hours}
-					{playing}
-					onplay={play}
-					onchange={(next) => {
-						stop();
-						chosenTime = next;
-					}}
-				/>
-			{/if}
-		{/snippet}
 	</SkyPanel>
 </div>
 
-<main>
-	{#if shown && time && now}
-		<fieldset class="nights">
-			<legend>This week</legend>
+<main class="page">
+	<!-- Tonight's sky, in words: the answer for the chosen night, why, and what to look for. -->
+	<section class="tonight" aria-labelledby="tonight-heading">
+		<div class="tonight-head">
 			<div>
-				{#each week as { date, isTonight, outlook, night, growing } (date)}
-					<label class={outlook.known ? outlook.verdict : ''}>
-						<input type="radio" name="night" value={date} checked={date === shown.date} onchange={() => chooseNight(date)} />
-						<span>{isTonight ? 'Tonight' : words.weekday(date, 'short')}</span>
-						<i><MoonFace lit={night.moonLit} {growing} /></i>
-						<small>{outlook.known ? words.verdictWord[outlook.verdict] : weather ? 'Unknown' : '…'}</small>
-					</label>
-				{/each}
+				<h2 id="tonight-heading">{nightName} in {city.name}</h2>
+				{#if shown}<p class="quiet">{words.fullDate(shown.date)}</p>{/if}
 			</div>
-		</fieldset>
+			<a class="btn" href="/explore#f=dark{chosenDate ? `&date=${chosenDate}` : ''}">Find a dark place</a>
+		</div>
 
-		<section class="why">
-			{#if weather && !weather.ok}
-				<h2>The cloud forecast is missing</h2>
-				<p>{words.weatherTrouble(weather.reason)}</p>
-				<button type="button" class="text-button" onclick={tryAgain}>Try again</button>
-			{:else if outlook && seen}
-				<h2>{{ yes: 'Why yes?', maybe: 'Why maybe?', no: 'Why not?', plain: 'Why?' }[reply?.tone ?? 'plain']}</h2>
+		{#if !shown}
+			<div class="verdict loading-block" style:height="7rem" aria-hidden="true"></div>
+			<p class="unseen" role="status">Working out the sky…</p>
+			<noscript><p>Cosmos works out the sky on your device, so it needs JavaScript.</p></noscript>
+		{:else if verdict}
+			<div class="verdict">
+				<p class={['answer', `tone-${verdict.tone}`]} role="status">{verdict.answer}</p>
+				<p class="line">{verdict.line}</p>
+				{#if chance && weather}<div class="chance"><ClearChance {chance} /></div>{/if}
+				{#if weather && !weather.ok}
+					<button type="button" class="btn quiet-btn" onclick={tryAgain}>Try again</button>
+				{/if}
+			</div>
+
+			{#if seen && outlook}
 				<dl class="glance">
 					{#each words.glance(seen, shown.night.moonLit) as fact (fact.name)}
 						<div>
@@ -255,383 +237,414 @@
 						</div>
 					{/each}
 				</dl>
-				{#each outlook.reasons as reason (reason)}
-					<p>{words.explain(reason, seen, shown.night, best)}</p>
-				{/each}
-			{:else if weather}
-				<h2>No verdict for this night</h2>
-				<p>
-					{!shown.outlook.known && shown.outlook.reason === 'nearly-over'
-						? 'The sky is about to get light.'
-						: 'The forecast does not cover enough of this night yet.'}
-				</p>
 			{/if}
-			{#if weather?.ok && evening}
-				<p class="credit">Forecast by <a href={weather.provenance.url}>Open-Meteo.com</a>, fetched {words.ago(new Date(weather.provenance.asOf), now)}.</p>
-			{/if}
-			<details class="fold">
-				<summary>More about this night</summary>
-				<div class="inside">
-					<p>
-						The Moon is {Math.round(shown.night.moonLit * 100)}% lit {nightWord}.
-						{#if shown.night.darkFrom && shown.night.darkUntil}
-							The sky is fully dark from {words.clock(shown.night.darkFrom)} to {words.clock(shown.night.darkUntil)}.
-						{/if}
-						{#if weather?.ok && evening}
-							The forecast above is for {words.clock(evening.from)} to {words.clock(evening.until)}.
-						{/if}
-					</p>
-					<dl class="times">
-						<div><dt>Moon rises</dt><dd>{clockOr(shown.night.moonrise)}</dd></div>
-						<div><dt>Moon sets</dt><dd>{clockOr(shown.night.moonset)}</dd></div>
-						{#each planetTimes as { planet, up } (planet)}
-							<div><dt>{planet}</dt><dd>{up ? `${words.clock(up.from)} to ${words.clock(up.until)}` : 'Not visible'}</dd></div>
-						{/each}
-					</dl>
-					<p class="quiet">Planet times are when each one is well clear of the horizon in a dark sky.</p>
-					{#if outlook && !outlook.hazeKnown}
-						<p class="quiet">There is no haze forecast for this night yet, so it is not counted.</p>
-					{/if}
-					<h3>How Cosmos decides</h3>
-					<p>
-						<strong>Worth it</strong> means at least two hours in a row, starting before 1 am, with cloud at 30% or less, rain unlikely and the
-						air fairly clean. <strong>Maybe</strong> means patchy cloud, some haze, a small chance of rain, or a sky that only clears late.
-						<strong>Skip</strong> means none of that. These rules are a starting point, and a forecast can be wrong, so look up before you go.
-					</p>
-					<p><a href="/learn/good-nights">Why are some nights better?</a></p>
-					<p><a href="/learn/moon-phases">Why does the Moon change shape?</a></p>
-				</div>
-			</details>
-		</section>
 
-		<StarsTonight {city} {moment} haze={moment ? (hourAt(hours, moment)?.haze ?? null) : null} />
-
-		{#if things.length}
-			<section>
-				<h2>What to look for</h2>
-				{#if shown.outlook.known && shown.outlook.verdict === 'skip'}
-					<p class="quiet">If the sky clears after all, try these.</p>
-				{/if}
-				<ul class="things">
-					{#each things as thing (thing.id)}
-						<li>
-							<div class="picture">
-								{#if worldFor(thing.id)}
-									<a href={closerTo(thing.id)} tabindex="-1" aria-hidden="true"><GlobeThumb world={worldFor(thing.id)!} {city} time={thing.time} size={96} /></a>
-								{:else}
-									<svg viewBox="0 0 80 80" aria-hidden="true"><path d="M22 18l8 20M58 16l-6 24M30 38l11 3 11-1M34 58l7-17 11-1 8 20" /><g>{#each [[22, 18], [58, 16], [30, 38], [41, 41], [52, 40], [34, 58], [60, 60]] as [x, y], i (i)}<circle cx={x} cy={y} r={i > 1 && i < 5 ? 1.8 : 2.6} />{/each}</g></svg>
-								{/if}
-							</div>
-							<h3>{thing.name}</h3>
-							<p class="when">{words.roughly(thing.time)}, {words.whereabouts(thing)}</p>
-							<p class="about">{thing.find}</p>
-							<p class="actions">
-								<button type="button" class="text-button" aria-label="Show {thing.name} in the sky" onclick={() => findInSky(thing)}>
-									Show in the sky
+			{#if things.length}
+				<div class="look">
+					<h3>Look for</h3>
+					<ul>
+						{#each things.slice(0, 4) as thing (thing.id)}
+							<li>
+								<button type="button" onclick={() => findInSky(thing)}>
+									<strong>{thing.name}</strong>
+									<span>{words.roughly(thing.time)}, {words.whereabouts(thing)}</span>
 								</button>
-								{#if closerTo(thing.id)}<a href={closerTo(thing.id)}>{thing.id === 'orion' ? 'See the nebula inside it' : 'See it up close'}</a>{/if}
-							</p>
-						</li>
-					{/each}
-				</ul>
-			</section>
-		{/if}
+							</li>
+						{/each}
+					</ul>
+				</div>
+			{/if}
 
-		{#if upcoming.length}
-			<section class="coming">
-				<h2>Coming up</h2>
-				<ol class="events">
-					{#each upcoming as entry (entry.id)}
-						<li class={entry.rating}>
-							<span class="date"><b>{dayAndMonth(entry).day}</b>{dayAndMonth(entry).month}</span>
-							<span class="what"><strong>{eventName(entry.event)}</strong><small>{ratingWord[entry.rating]}, {dayOnly(entry)}</small></span>
-						</li>
-					{/each}
-				</ol>
-				<p><a href="/events">See every event for the next 12 months</a></p>
-			</section>
-		{/if}
-
-		<details class="fold sources">
-			<summary>About this sky, and credits</summary>
-			<div class="inside">
-				<p>
-					The sky is worked out on your device for {city.name} on {words.fullDate(shown.date)}. The Moon and planets are drawn larger than they look, and the
-					Milky Way brighter, closer to what a camera sees than what eyes do. The boulders, the shapes of the clouds and the city's lights are only drawings.
-				</p>
-				<p>
-					Milky Way and Moon: <a href="https://svs.gsfc.nasa.gov/4851">NASA's Scientific Visualization Studio</a>, with star data from ESA/Gaia/DPAC. Stars: <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>. Towns: <a href="https://www.geonames.org/">GeoNames</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>.
-				</p>
+			<div class="folds">
+				<details class="fold">
+					<summary><span>For the curious<small>The Moon, full darkness and planet times, and the forecast's numbers</small></span></summary>
+					<div class="inside">
+						<dl class="facts">
+							<div><dt>Moon lit</dt><dd class="tech">{Math.round(shown.night.moonLit * 100)}%</dd></div>
+							<div><dt>Moon rises</dt><dd class="tech">{clockOr(shown.night.moonrise)}</dd></div>
+							<div><dt>Moon sets</dt><dd class="tech">{clockOr(shown.night.moonset)}</dd></div>
+							<div><dt>Fully dark</dt><dd class="tech">{shown.night.darkFrom && shown.night.darkUntil ? `${words.clock(shown.night.darkFrom)} to ${words.clock(shown.night.darkUntil)}` : 'Not this night'}</dd></div>
+							{#if seen}
+								<div><dt>Cloud</dt><dd class="tech">{words.range(seen.cloud)}</dd></div>
+								<div><dt>Chance of rain</dt><dd class="tech">{Math.round(seen.rain)}%</dd></div>
+								{#if seen.haze !== null}<div><dt>Haze (aerosol depth)</dt><dd class="tech">{seen.haze.toFixed(2)}</dd></div>{/if}
+								{#if seen.pm25 !== null}<div><dt>PM2.5</dt><dd class="tech">{Math.round(seen.pm25)} µg/m³</dd></div>{/if}
+							{/if}
+							{#each planetTimes as { planet, up } (planet)}
+								<div><dt>{planet}</dt><dd class="tech">{up ? `${words.clock(up.from)} to ${words.clock(up.until)}` : 'Not visible'}</dd></div>
+							{/each}
+						</dl>
+						{#if outlook}
+							{#each outlook.reasons as reason (reason)}
+								{#if seen}<p>{words.explain(reason, seen, shown.night, best)}</p>{/if}
+							{/each}
+						{/if}
+						<p class="quiet small">“Fully dark” is astronomical darkness, when the Sun is 18° below the horizon. Planet times are when each is well clear of the horizon in a dark sky.</p>
+						{#if weather?.ok && now}
+							<p class="quiet small">Cloud is the mean of four weather models (Open-Meteo’s best match, ECMWF, GFS and JMA), by <a href={weather.provenance.url}>Open-Meteo.com</a>, fetched {words.ago(new Date(weather.provenance.asOf), now)}. The chance of a clear sky is fitted on every night of 2025 in the six states, against NASA POWER’s satellite record; the usual odds for each date come from 2017 to 2025.</p>
+						{/if}
+					</div>
+				</details>
+				<details class="fold">
+					<summary><span>How Cosmos decides<small>What “worth it” and “maybe” mean</small></span></summary>
+					<div class="inside">
+						<p><strong>Worth it</strong> means at least two hours in a row, starting before 1 am, with cloud at 30% or less, rain unlikely and the air fairly clean. <strong>Maybe</strong> means patchy cloud, some haze, a small chance of rain, or a sky that only clears late. These rules are a starting point, and a forecast can be wrong, so look up before you go.</p>
+					</div>
+				</details>
 			</div>
-		</details>
+		{/if}
+	</section>
+
+	{#if shown}
+		<div class="stars-tonight"><StarsTonight {city} {moment} haze={moment ? (hourAt(hours, moment)?.haze ?? null) : null} /></div>
 	{/if}
+
+	<!-- Five ways in, by what people want to see. -->
+	<section class="kinds" aria-labelledby="kinds-heading">
+		<h2 id="kinds-heading" class="unseen">What would you like to see?</h2>
+		<ul class="rail">
+			{#each kinds as kind (kind.key)}
+				{const photo = $derived(skyPhoto(kind.key))}
+				<li>
+					<a href={kind.href} class="kind stays-dark">
+						{#if photo}<img src={photo.card} alt="" loading="lazy" decoding="async" />{/if}
+						<span class="kind-words"><strong>{kind.name}</strong><small>{kind.line}</small></span>
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</section>
+
+	<section aria-labelledby="near-heading">
+		<div class="section-head">
+			<div>
+				<h2 id="near-heading">Dark skies near {city.name}</h2>
+				<p>The darkest places Cosmos found within about {NEAR_KM} km. Nobody has checked them yet, so read each one before you go.</p>
+			</div>
+			<a href="/explore">See all</a>
+		</div>
+		{#if catalogueFailed}
+			<p role="alert">The places did not load. Check your connection, then reload the page.</p>
+		{:else if !catalogue}
+			<div class="rail" aria-hidden="true">{#each [0, 1, 2] as i (i)}<div class="loading-block" style:aspect-ratio="4 / 6"></div>{/each}</div>
+		{:else if nearby.length}
+			<ul class="rail places">
+				{#each nearby as { place: p, km }, i (p.id)}
+					<li><PlaceCard place={p} photos={photos[p.id] ?? null} {km} size="rail" eager={i < 2} /></li>
+				{/each}
+			</ul>
+		{:else}
+			<div class="empty">
+				<p>Cosmos has not found a dark place within {NEAR_KM} km of {city.name} yet. It maps Telangana, Andhra Pradesh, Karnataka, Tamil Nadu, Maharashtra and Kerala so far.</p>
+				<a class="btn quiet-btn" href="/explore">Explore all places</a>
+			</div>
+		{/if}
+	</section>
+
+	<section aria-labelledby="events-heading">
+		<div class="section-head">
+			<div>
+				<h2 id="events-heading">Coming up in the sky</h2>
+				<p>Rated for {city.name}, with how often its skies are clear at that time of year.</p>
+			</div>
+			<a href="/events">All events</a>
+		</div>
+		{#if !records}
+			<div class="events-grid" aria-hidden="true">{#each [0, 1, 2] as i (i)}<div class="loading-block" style:height="16rem"></div>{/each}</div>
+		{:else if upcoming.length}
+			<ul class="events-grid">
+				{#each upcoming as entry, i (entry.id)}<li class={{ first: i === 0 }}><EventCard {entry} town={city.name} compact={i > 0} /></li>{/each}
+			</ul>
+		{:else}
+			<p class="quiet">Nothing in the next 12 months is worth planning for from {city.name}.</p>
+		{/if}
+	</section>
+
+	<details class="fold credits">
+		<summary><span>About this sky, and credits</span></summary>
+		<div class="inside">
+			<p class="small">The sky is worked out on your device for {city.name}. The Moon and planets are drawn larger than they look, and the Milky Way brighter, closer to what a camera sees than what eyes do. The boulders and the shapes of the clouds are only drawings.</p>
+			<p class="small">Milky Way and Moon: <a href="https://svs.gsfc.nasa.gov/4851">NASA's Scientific Visualization Studio</a>, with star data from ESA/Gaia/DPAC. Stars: <a href="https://github.com/ofrohn/d3-celestial">d3-celestial</a>. Towns: <a href="https://www.geonames.org/">GeoNames</a>, CC BY 4.0.</p>
+			<p class="small">Photographs of places are from Wikimedia Commons, each credited on the place's page. {#each kinds as kind (kind.key)}{const photo = $derived(skyPhoto(kind.key))}{#if photo}{kind.name}: <a href={photo.page}>{photo.author}</a>, {photo.licence}. {/if}{/each}{#if hero}Opening photograph: <a href={hero.page}>{hero.author}</a>, {hero.licence}.{/if}</p>
+		</div>
+	</details>
 </main>
 
 <style>
-	.top:focus {
-		outline: none;
-	}
-	.answer,
-	main {
+	/* The headline sits over tonight's real sky, below the header, in the page's own column. */
+	.intro {
 		width: 100%;
-		max-width: 46rem;
+		max-width: calc(var(--page) + 2 * var(--gutter));
 		margin: 0 auto;
-		padding-inline: 1.25rem;
+		padding: calc(5.5rem + env(safe-area-inset-top)) var(--gutter) 0;
+		text-shadow: 0 1px 24px rgb(8 13 24 / 0.6);
 	}
-	.answer {
-		padding-top: 0.6rem;
-		text-shadow: 0 0 18px rgb(7 9 16 / 0.75);
+	h1 {
+		max-width: 11ch;
+		font-size: var(--type-serif-hero);
+		line-height: 0.96;
+		letter-spacing: -0.02em;
+		animation: rise 1.4s var(--ease) 0.15s both;
 	}
-	.dateline {
-		color: rgb(244 245 255 / 0.75);
-		font: 400 var(--type-footnote) / 1.3 var(--numbers);
-		letter-spacing: 0.02em;
-	}
-	/* The screen's title, edge to edge in its column (fit.ts), and the one heavy word on the page. */
-	.answer .for {
+	.lede {
+		max-width: 30rem;
+		margin-top: var(--space-4);
+		color: #c9d3e5;
 		font-size: var(--type-title-3);
-		line-height: 1.35;
+		line-height: 1.4;
+		animation: rise 1.4s var(--ease) 0.3s both;
 	}
-	.answer .hours {
-		margin-top: 0.3rem;
-		color: rgb(244 245 255 / 0.8);
-		font: 400 var(--type-subhead) / 1.4 var(--numbers);
+	.find {
+		display: grid;
+		gap: var(--space-3);
+		max-width: 34rem;
+		margin-top: var(--space-6);
+		text-shadow: none;
 	}
-	/* Beside the sky on wide screens, above it on phones. */
-	@media (min-width: 64rem) {
-		.answer {
-			max-width: 80rem;
+	.when {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--space-2);
+	}
+	.when .chip {
+		border-color: rgb(233 237 245 / 0.28);
+		background: rgb(8 13 24 / 0.35);
+		color: #e9edf5;
+		-webkit-backdrop-filter: blur(8px);
+		backdrop-filter: blur(8px);
+	}
+	.when .chip[aria-pressed='true'] {
+		border-color: #e9edf5;
+		background: #e9edf5;
+		color: #080d18;
+	}
+	@keyframes rise {
+		from {
+			opacity: 0;
+			translate: 0 0.6em;
 		}
 	}
+	@media (prefers-reduced-motion: reduce) {
+		h1,
+		.lede {
+			animation: none;
+		}
+	}
+
 	main {
-		padding-block: 1.25rem 3rem;
+		display: grid;
+		gap: var(--space-8);
+		padding-top: var(--space-6);
 	}
-	section {
-		margin-top: 3.25rem;
-		padding-top: 1.1rem;
-		border-top: 1px solid var(--line);
+	/* Tonight */
+	.tonight {
+		display: grid;
+		gap: var(--space-5);
+		max-width: 52rem;
 	}
-	h2 {
-		margin-bottom: 0.8rem;
+	.tonight-head {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: end;
+		justify-content: space-between;
+		gap: var(--space-4);
 	}
-	section > p + p {
-		margin-top: 0.4rem;
+	.tonight-head .quiet {
+		margin-top: var(--space-2);
 	}
-	.nights {
-		min-width: 0;
-		margin: 0;
+	.verdict {
+		display: grid;
+		gap: var(--space-2);
+		justify-items: start;
+	}
+	.answer {
+		font: 600 var(--type-title-1) / 1.1 var(--sans);
+		letter-spacing: -0.02em;
+	}
+	.answer.tone-plain {
+		color: var(--text);
+	}
+	.chance {
+		margin-top: var(--space-2);
+	}
+	.line {
+		max-width: var(--measure);
+		font-size: var(--type-title-3);
+		line-height: 1.4;
+		color: var(--text);
+	}
+	.glance .moon {
+		display: inline-block;
+		width: 1em;
+		height: 1em;
+		margin-right: 0.35em;
+		vertical-align: -0.12em;
+	}
+	.look h3 {
+		margin-bottom: var(--space-2);
+	}
+	.look ul {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+		gap: var(--space-2);
 		padding: 0;
-		border: 0;
+		list-style: none;
 	}
-	.nights legend {
-		padding: 0 0 0.5rem;
+	.look button {
+		display: grid;
+		gap: 0.15rem;
+		width: 100%;
+		min-height: 3.5rem;
+		padding: var(--space-3) var(--space-4);
+		border: 1px solid var(--line);
+		border-radius: var(--radius-m);
+		background: var(--raised);
+		text-align: left;
+		transition: border-color 0.2s var(--ease);
+	}
+	.look button:hover {
+		border-color: var(--accent);
+	}
+	.look strong {
+		font-weight: 600;
+	}
+	.look span {
 		color: var(--quiet);
 		font-size: var(--type-subhead);
 	}
-	.nights div {
-		display: grid;
-		grid-template-columns: repeat(7, minmax(4.9rem, 1fr));
-		margin-inline: -1.25rem;
-		padding: 2px 1.25rem;
-		overflow-x: auto;
-		scrollbar-width: none;
+	/* Wide screens: the answer on the left, what to look for beside it. */
+	@media (min-width: 64rem) {
+		.tonight {
+			grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+			column-gap: var(--space-8);
+			align-items: start;
+			max-width: none;
+		}
+		.tonight-head {
+			grid-column: 1 / -1;
+		}
+		.tonight > :global(*):not(.tonight-head):not(.look) {
+			grid-column: 1;
+		}
+		.look {
+			grid-column: 2;
+			grid-row: 2 / span 3;
+		}
+		.look ul {
+			grid-template-columns: 1fr;
+		}
 	}
-	.nights label {
+	.facts {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(12rem, 1fr));
+		gap: var(--space-3) var(--space-5);
+	}
+	.facts dt {
+		color: var(--quiet);
+		font-size: var(--type-footnote);
+	}
+	.facts dd {
+		margin-top: 0.1rem;
+	}
+
+	/* The five kinds of sight */
+	.kinds .rail {
+		grid-auto-columns: min(42%, 13rem);
+	}
+	.kind {
 		position: relative;
-		display: grid;
-		justify-items: center;
-		gap: 0.45rem;
-		padding: 0.7rem 0.25rem 0.75rem;
-		border: 1px solid var(--line-soft);
-		border-radius: var(--radius-s);
-		border-left-width: 0;
-		color: var(--quiet);
-		font-size: var(--type-subhead);
-		line-height: 1.2;
-		cursor: pointer;
+		display: block;
+		overflow: hidden;
+		aspect-ratio: 3 / 4;
+		border-radius: var(--radius-m);
+		background: linear-gradient(180deg, #121d31, #0b1220);
+		color: var(--text);
+		text-decoration: none;
 	}
-	.nights label:first-child {
-		border-left-width: 1px;
-	}
-	.nights i {
-		width: 1.9rem;
-	}
-	.nights input {
+	.kind img {
 		position: absolute;
 		inset: 0;
 		width: 100%;
 		height: 100%;
-		margin: 0;
-		opacity: 0;
-		cursor: pointer;
+		object-fit: cover;
+		transition: scale 0.6s var(--ease);
 	}
-	.nights small {
+	.kind:hover img {
+		scale: 1.04;
+	}
+	.kind::after {
+		content: '';
+		position: absolute;
+		inset: 45% 0 0;
+		background: linear-gradient(transparent, rgb(8 13 24 / 0.85));
+	}
+	.kind-words {
+		position: absolute;
+		z-index: 1;
+		inset: auto var(--space-3) var(--space-3);
+		display: grid;
+		gap: 0.15rem;
+	}
+	.kind strong {
+		font: 400 var(--type-serif-card) / 1 var(--serif);
+	}
+	.kind small {
+		color: #c9d3e5;
 		font-size: var(--type-footnote);
 	}
-	.nights .worth-it small {
-		color: var(--text);
-		font-weight: 600;
-	}
-	.nights label:has(:checked) {
-		color: var(--text);
-		background: var(--accent-soft);
-		box-shadow: inset 0 0 0 1px var(--accent);
-	}
-	.nights label:has(:focus-visible) {
-		outline: 2px solid var(--accent-ink);
-		outline-offset: -4px;
-	}
-	.glance {
-		margin: 0.2rem 0 1.1rem;
-	}
-	.glance > div {
-		position: relative;
-	}
-	.moon {
-		position: absolute;
-		top: var(--space-3);
-		right: var(--space-3);
-		width: 1.6rem;
-	}
-	.times div {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		gap: 1rem;
-		padding: 0.6rem 0;
-		border-bottom: 1px solid var(--line-soft);
-	}
-	.times dt {
-		color: var(--quiet);
-	}
-	.times dd {
-		margin: 0;
-		font-size: var(--type-subhead);
-		text-align: right;
-	}
-	.things {
-		display: grid;
-		grid-auto-flow: column;
-		grid-auto-columns: min(80%, 18rem);
-		gap: 0.75rem;
-		margin: 1.25rem -1.25rem 0;
-		padding: 0 1.25rem 0.5rem;
-		overflow-x: auto;
-		scroll-snap-type: x mandatory;
-		scroll-padding-inline: 1.25rem;
-		scrollbar-width: none;
-		list-style: none;
-	}
-	.things li {
-		display: flex;
-		flex-direction: column;
-		padding: 0 1rem 0.4rem;
-		border: 1px solid var(--line);
-		border-radius: var(--radius-m);
-		overflow: hidden;
-		background: var(--raised);
-		scroll-snap-align: start;
-	}
-	.picture {
-		display: grid;
-		place-items: center;
-		height: 7.5rem;
-		margin: 0 -1rem 0.5rem;
-		background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--accent) 13%, transparent), transparent 62%);
-	}
-	.picture svg {
-		width: 6rem;
-		fill: none;
-		stroke: color-mix(in srgb, var(--text) 35%, transparent);
-		stroke-width: 0.8;
-	}
-	.picture circle {
-		fill: var(--text);
-		stroke: none;
-	}
-	.when {
-		margin: 0.15rem 0 0.4rem;
-		color: var(--quiet);
-		font-size: var(--type-subhead);
-	}
-	.about {
-		flex: 1;
-		font-size: var(--type-subhead);
-	}
-	.actions {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0 1.25rem;
-	}
-	.actions a {
-		display: inline-flex;
-		align-items: center;
-		min-height: 2.75rem;
-	}
-	@media (min-width: 48rem) {
-		.things {
+	@media (min-width: 64rem) {
+		.kinds .rail {
 			grid-auto-flow: row;
-			grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-			margin-inline: 0;
-			padding-inline: 0;
+			grid-template-columns: repeat(5, 1fr);
+			margin: 0;
+			padding: 0;
 			overflow: visible;
 		}
 	}
-	.events {
+
+	.places {
+		grid-auto-columns: min(72%, 18rem);
+	}
+	.empty {
 		display: grid;
-		margin: 0 0 var(--space-5);
+		gap: var(--space-4);
+		justify-items: start;
+		max-width: var(--measure);
+		padding: var(--space-5);
+		border: 1px dashed var(--line);
+		border-radius: var(--radius-m);
+	}
+	/* The next event large, with its photograph; the ones after it compact beside it. */
+	.events-grid {
+		display: grid;
+		gap: var(--space-3);
 		padding: 0;
 		list-style: none;
 	}
-	.events li {
-		display: grid;
-		grid-template-columns: 3.5rem 1fr;
-		align-items: center;
-		gap: var(--space-4);
-		padding: var(--space-3) 0;
-		border-bottom: 1px solid var(--line-soft);
+	.events-grid .first {
+		margin-bottom: var(--space-3);
 	}
-	.events .date {
-		display: grid;
-		justify-items: center;
-		padding: var(--space-2) 0;
-		border: 1px solid var(--line);
-		border-radius: var(--radius-s);
-		color: var(--quiet);
-		font: 500 var(--type-caption-1) / 1.1 var(--numbers);
+	@media (min-width: 56rem) {
+		.events-grid {
+			grid-template-columns: 1.2fr 1fr;
+			align-items: start;
+			column-gap: var(--space-6);
+		}
+		.events-grid .first {
+			grid-row: span 3;
+			margin: 0;
+		}
 	}
-	.events .date b {
-		color: var(--text);
-		font: 700 var(--type-title-2) / 1.1 var(--display);
+	.section-head > div {
+		max-width: var(--measure);
 	}
-	.events .worth-it .date {
-		border-color: color-mix(in srgb, var(--cyan) 50%, transparent);
+	.credits,
+	.stars-tonight {
+		max-width: 52rem;
 	}
-	.events .what {
-		display: grid;
-		gap: 0.1rem;
-	}
-	.events small {
-		color: var(--quiet);
-		font-size: var(--type-subhead);
-	}
-	/* What most people will not need folds away: a line to open it, its words a tap later. */
-	details .inside {
-		display: grid;
-		gap: var(--space-3);
-		padding: var(--space-2) 0 var(--space-3);
-	}
-	details h3 {
-		margin-top: var(--space-2);
-	}
-	.credit {
-		margin-top: var(--space-3);
-		color: var(--quiet);
-		font-size: var(--type-footnote);
-	}
-	.sources {
-		margin-top: 3rem;
-		color: var(--quiet);
-		font-size: var(--type-subhead);
+	@media (prefers-reduced-motion: reduce) {
+		.kind img {
+			transition: none;
+		}
 	}
 </style>

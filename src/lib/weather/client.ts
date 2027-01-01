@@ -1,3 +1,4 @@
+import type { Outlook } from '../../../worker/outlook.ts';
 import type { DestinationWeatherProvider, HourWeather, Result, WeatherProvider } from '../core/contracts.ts';
 
 type Answer = { ok: true; asOf: string; hours: HourWeather[] } | { ok: false; reason: 'limit-reached' | 'unavailable' };
@@ -65,6 +66,30 @@ export function createWeatherProvider(request: typeof fetch = fetch): WeatherPro
 				return answerOf((await response.json()) as Answer);
 			} catch {
 				return { ok: false, reason: 'unavailable' };
+			}
+		}
+	};
+}
+
+/** The odds of a clear night for up to three months ahead (worker/outlook.ts). */
+export type { NightOdds, Outlook, WindowOdds } from '../../../worker/outlook.ts';
+export type OutlookAnswer = Outlook | { ok: false; reason: 'offline' | 'unavailable' | 'limit-reached' };
+export type OutlookProvider = { outlook(at: { lat: number; lon: number }): Promise<OutlookAnswer> };
+
+/**
+ * Asks Cosmos's own weather service for the outlook of a rounded square. A failure always comes back as a reason,
+ * never as an error, and nothing about who asked is sent.
+ */
+export function createOutlookProvider(request: typeof fetch = fetch): OutlookProvider {
+	return {
+		async outlook({ lat, lon }) {
+			try {
+				const response = await request(`/api/outlook?lat=${lat}&lon=${lon}`, { signal: AbortSignal.timeout(20_000) });
+				const body = (await response.json()) as Outlook;
+				if (body.ok && Array.isArray(body.nights)) return body;
+				return { ok: false, reason: body.ok ? 'unavailable' : body.reason };
+			} catch {
+				return { ok: false, reason: offline() ? 'offline' : 'unavailable' };
 			}
 		}
 	};
